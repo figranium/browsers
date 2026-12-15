@@ -61,7 +61,8 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ status, onSubmit, onTwoFactorSu
             <CanvasDotGrid canvasOffset={{ x: 0, y: 0 }} canvasScale={1} viewportRef={viewportRef} />
             <div className="w-[400px] max-w-[calc(100%-40px)] glass-card auth-card-opaque p-10 rounded-[48px] space-y-8 relative">
                 <div className="text-center space-y-3">
-                    <img src="/figranium_logo.svg" alt="Figranium Browsers" className="h-24 mx-auto object-contain theme-logo" style={{ color: 'var(--app-logo)' }} />
+                    <div className="auth-brand"><img src="/figranium_icon.svg" alt="" className="theme-logo" /> Browsers</div>
+                    <h1>{status === 'setup' ? 'Create your account' : status === 'two_factor' ? 'Verify your identity' : 'Sign in'}</h1>
                 </div>
 
                 <form onSubmit={handleSubmit} className="space-y-8">
@@ -201,7 +202,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ status, onSubmit, onTwoFactorSu
                         type="submit"
                         disabled={busy}
                         aria-busy={busy}
-                        className="shine-effect w-full theme-accent-bg py-4 rounded-2xl font-bold text-xs tracking-[0.3em] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-default flex items-center justify-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                        className="w-full theme-accent-bg py-4 rounded-2xl font-bold text-xs tracking-[0.3em] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-default flex items-center justify-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                     >
                         {busy && (
                             <div className="w-4 h-4 border-2 border-current/10 border-t-current rounded-full animate-spin" />

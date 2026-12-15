@@ -12,17 +12,8 @@ interface TaskCardProps {
     onDeleteTask: (id: string) => void;
 }
 
-const getFavicon = (url: string) => {
-    if (!url) return null;
-    // ⚡ Bolt: Optimized regex-based domain extraction is ~3x faster than new URL().hostname
-    const match = url.match(/^(?:https?:\/\/)?(?:[^@\n]+@)?(?:www\.)?([^:/\n?]+)/im);
-    if (!match) return null;
-    const domain = match[1];
-    return `https://www.google.com/s2/favicons?domain=${domain}&sz=64`;
-};
-
 const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) => {
-    const favicon = getFavicon(task.url);
+
     const [menuPosition, setMenuPosition] = useState<{ top: number; right: number } | null>(null);
     const [copiedItem, setCopiedItem] = useState<'share' | 'api' | null>(null);
     const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -57,7 +48,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
         <>
             <div className="fixed inset-0 z-40" onClick={() => setMenuPosition(null)} />
             <div
-                className="fixed z-50 w-[210px] bg-[#0b0b0b] border border-white/10 rounded-xl shadow-2xl p-2 text-xs font-bold tracking-wide text-white/80"
+                className="task-menu fixed z-50 w-[210px] border border-white/10 rounded-xl shadow-2xl p-2 text-xs font-bold tracking-wide text-white/80"
                 style={{ top: menuPosition.top, right: menuPosition.right }}
                 role="menu"
                 aria-label={`Actions for ${task.name || 'Untitled Task'}`}
@@ -88,7 +79,8 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
     return (
         <>
         <div
-            className="app-list-row group grid grid-cols-[minmax(260px,1.7fr)_110px_100px_minmax(150px,0.8fr)_44px] items-center gap-4 px-5 py-4 max-lg:grid-cols-[minmax(240px,1fr)_100px_44px] max-sm:grid-cols-[1fr_auto] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/30"
+            className="task-row"
+            data-mode={task.mode}
             onClick={() => onEditTask(task)}
             onKeyDown={(event) => {
                 if (event.target !== event.currentTarget) return;
@@ -101,40 +93,19 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
             tabIndex={0}
             aria-label={`Open ${task.name || 'Untitled Task'}`}
         >
-            <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl theme-input border theme-border flex items-center justify-center overflow-hidden shrink-0">
-                    {favicon ? (
-                        <img
-                            src={favicon}
-                            alt=""
-                            className="w-6 h-6 object-contain"
-                            onError={(e) => {
-                                (e.target as HTMLImageElement).style.display = 'none';
-                            }}
-                        />
-                    ) : (
-                        <TablerIcon name="public" className="theme-text-faint text-lg" />
-                    )}
-                </div>
-                <div className="min-w-0">
-                    <h3 className="text-sm font-bold theme-text truncate" title={task.name || 'Untitled'}>{task.name || 'Untitled'}</h3>
-                    <p className="mt-1 text-[11px] theme-text-faint truncate"><UrlVariableDisplay value={task.url} emptyLabel="Target undefined" /></p>
-                </div>
+            <span className="task-symbol">
+                <TablerIcon name={task.mode === 'scrape' ? 'data_object' : task.mode === 'headful' ? 'open_in_browser' : 'account_tree'} />
+            </span>
+            <div className="min-w-0">
+                <h3 className="truncate" title={task.name}>{task.name || 'Untitled'}</h3>
+                <p className="truncate"><UrlVariableDisplay value={task.url} emptyLabel="Target undefined" /></p>
             </div>
-
-            <div className="max-sm:hidden">
-                <span className="app-badge">{formatLabel(task.mode)}</span>
+            <span className="task-mode">{formatLabel(task.mode)}</span>
+            <div className="task-details">
+                <strong>{task.actions?.length || 0} {task.actions?.length === 1 ? 'action' : 'actions'}</strong>
+                <small>{scheduleEnabled ? 'Scheduled' : 'Manual'}</small>
             </div>
-
-            <div className="text-[11px] theme-text-muted max-lg:hidden">
-                <span className="font-bold theme-text">{task.actions?.length || 0}</span> actions
-            </div>
-
-            <div className="min-w-0 max-lg:hidden">
-                <div className="text-[11px] theme-text-muted truncate">{scheduleEnabled ? 'Scheduled' : 'Manual'}</div>
-                <div className="text-[10px] theme-text-faint truncate mt-1">{lastOpened}</div>
-            </div>
-
+            <small className="task-date">{lastOpened}</small>
             <div className="flex items-center justify-end gap-2">
                 <button
                     onClick={(event) => {

@@ -9,7 +9,8 @@ import VersionPanel from './settings/VersionPanel';
 import ThemePanel from './settings/ThemePanel';
 import SystemPanel, { CaptchaAssistancePanel } from './settings/SystemPanel';
 import { APP_BUILD_CHANNEL, APP_BUILD_COMMIT, APP_VERSION, PLAYWRIGHT_VERSION } from '../utils/appInfo';
-import TablerIcon from './TablerIcon';
+import { Navigation } from 'bubblgum';
+import { IconKey, IconLink, IconWorld, IconShield, IconPalette, IconInfoCircle, IconUserCircle, IconSettings } from '@tabler/icons-react';
 import { isCloud } from '../platform/runtime';
 import AccountPanel from './settings/AccountPanel';
 import { useTheme } from '../hooks/useTheme';
@@ -18,15 +19,15 @@ import { formatLabel } from '../utils/taskUtils';
 
 type SettingsSection = 'api-keys' | 'connections' | 'user-agent' | 'proxies' | 'advanced' | 'appearance' | 'about' | 'account';
 
-const SETTINGS_SECTIONS: { id: SettingsSection; label: string; icon: string }[] = [
-    { id: 'api-keys', label: 'API Keys', icon: 'key' },
-    { id: 'connections', label: 'Connections', icon: 'link' },
-    { id: 'user-agent', label: 'User Agent', icon: 'language' },
-    { id: 'proxies', label: 'Proxies', icon: 'security' },
-    { id: 'appearance', label: 'Appearance', icon: 'palette' },
-    { id: 'about', label: 'About', icon: 'info' },
-    { id: 'account', label: 'Account', icon: 'user-circle' },
-    { id: 'advanced', label: 'Advanced', icon: 'settings-cog' },
+const SETTINGS_SECTIONS: { id: SettingsSection; label: string; icon: typeof IconKey }[] = [
+    { id: 'api-keys', label: 'API Keys', icon: IconKey },
+    { id: 'connections', label: 'Connections', icon: IconLink },
+    { id: 'user-agent', label: 'User Agent', icon: IconWorld },
+    { id: 'proxies', label: 'Proxies', icon: IconShield },
+    { id: 'appearance', label: 'Appearance', icon: IconPalette },
+    { id: 'about', label: 'About', icon: IconInfoCircle },
+    { id: 'account', label: 'Account', icon: IconUserCircle },
+    { id: 'advanced', label: 'Advanced', icon: IconSettings },
 ];
 
 const SETTINGS_DESCRIPTIONS: Record<SettingsSection, string> = {
@@ -522,17 +523,12 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
     return (
         <div className="settings-shell animate-in fade-in duration-500">
-            <nav className="settings-nav" aria-label="Settings sections">
-                <div className="settings-nav-title">Settings</div>
-                <div className="settings-nav-list">
-                    {SETTINGS_SECTIONS.filter(item => isCloud ? item.id !== 'advanced' : item.id !== 'account').map((item) => (
-                        <button key={item.id} onClick={() => selectSection(item.id)} className={`settings-nav-item ${section === item.id ? 'settings-nav-item-active' : ''}`} aria-current={section === item.id ? 'page' : undefined}>
-                            <TablerIcon name={item.icon} className="text-lg" />
-                            <span>{item.label}</span>
-                        </button>
-                    ))}
-                </div>
-            </nav>
+            <div className="settings-nav filter-track">
+                <Navigation label="Settings sections" density="compact" value={section}
+                    onChange={value => selectSection(value as SettingsSection)}
+                    items={SETTINGS_SECTIONS.filter(item => isCloud ? item.id !== 'advanced' : item.id !== 'account')
+                        .map(({ id, label, icon }) => ({ value: id, label, icon }))} />
+            </div>
 
             <main className="app-page custom-scrollbar">
                 <div className="app-page-inner !max-w-[1120px] settings-content">

@@ -34,7 +34,7 @@ const ResultsDrawer: React.FC<ResultsDrawerProps> = ({
 }) => {
     return (
         <div
-            className={`editor-results-drawer fixed top-10 right-0 h-[calc(100%-2.5rem)] w-[420px] max-w-[90vw] bg-[#080808] border-l border-white/10 shadow-2xl transition-transform duration-500 ease-in-out z-40 transform ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
+            aria-label="Task results" role="region" className={`editor-results-drawer fixed right-0 w-[420px] max-w-[90vw]  transition-transform duration-500 ease-in-out z-40 transform ${isOpen ? 'translate-x-0' : 'translate-x-full'}`}
         >
             <button
                 onClick={onToggle}
@@ -42,7 +42,7 @@ const ResultsDrawer: React.FC<ResultsDrawerProps> = ({
                 aria-label={isOpen ? "Close Results Drawer" : "Open Results Drawer"}
                 title={isOpen ? "Close Results Drawer" : "Open Results Drawer"}
             >
-                <TablerIcon name="drag_indicator" className={`text-white/30 text-xl transition-transform duration-500 ${isOpen ? 'rotate-180' : ''}`} />
+                <TablerIcon name="data_object" className={`text-white/30 text-xl transition-transform duration-500 ${isOpen ? 'rotate-180' : ''}`} />
             </button>
             <div className="h-full w-full overflow-y-auto custom-scrollbar p-4">
                 <ResultsPane

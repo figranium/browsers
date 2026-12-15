@@ -518,11 +518,7 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                     −
                 </button>
                 <button
-                    onClick={() => {
-                        canvas.setCanvasScale(1);
-                        const vp = canvas.canvasViewportRef.current;
-                        canvas.setCanvasOffset({ x: ((vp ? vp.clientWidth : 1000) - 400) / 2, y: 20 });
-                    }}
+                    onClick={canvas.centerCanvas}
                     className="editor-floating-button w-8 h-8 rounded-lg transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2"
                     aria-label="Reset zoom and center"
                     title="Reset zoom and center"

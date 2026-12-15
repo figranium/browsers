@@ -560,8 +560,7 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                 <div className="relative z-10 flex flex-col items-center pointer-events-none" style={{ paddingTop: '60px', minWidth: '500px' }}>
                     <div
                         data-interactive-target="true"
-                        style={{ backgroundColor: 'var(--app-surface-2)' }}
-                        className="canvas-execution-card w-[384px] border border-white/20 hover:border-white/50 rounded-2xl select-none cursor-pointer relative z-10 pointer-events-auto transition-colors duration-150 group/exec shadow-lg"
+                        className="canvas-execution-card w-[384px] select-none cursor-pointer relative z-10 pointer-events-auto transition-colors duration-150 group/exec shadow-lg"
                     >
                         <button
                             type="button"
@@ -576,30 +575,30 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                                     className="text-base shrink-0 transition-transform duration-150 group-hover/exec:scale-110"
                                     style={{ color: 'var(--action-icon-wait)' }}
                                 />
-                                <span className="text-xs font-bold tracking-wide text-white truncate">
+                                <span className="text-base font-bold theme-text truncate">
                                     On Execution
                                 </span>
                             </span>
 
                             <span className="block px-4 pb-3.5 space-y-2.5">
-                                <span className="flex items-center gap-2.5 rounded-xl bg-[var(--app-input)] border border-white/10 px-3 py-2 min-w-0">
+                                <span className="flex items-center gap-2.5 rounded-full theme-surface px-4 py-3 min-w-0">
                                     <TablerIcon name="language" className="text-xs text-white/40 shrink-0" />
                                     {currentTask.url ? (
                                         <span className="text-xs text-white/80 font-mono truncate" title={currentTask.url}>
                                             {formatCompactExecutionUrl(currentTask.url, 38)}
                                         </span>
                                     ) : (
-                                        <span className="text-xs text-white/40 italic truncate">
-                                            Set start URL...
+                                        <span className="text-sm theme-text-muted truncate">
+                                            Set a starting URL
                                         </span>
                                     )}
                                 </span>
 
-                                <span className="flex items-center justify-between gap-2 text-[11px] text-white/50">
+                                <span className="flex items-center justify-between gap-2 text-sm theme-text-muted">
                                     <span className="flex items-center gap-2 min-w-0">
                                         <span className="inline-flex items-center gap-1 truncate">
                                             <TablerIcon name={currentTask.mode === 'scrape' ? 'language' : 'ads_click'} className="text-xs text-white/40 shrink-0" />
-                                            {currentTask.mode === 'scrape' ? 'Scrape Mode' : 'Agent Mode'}
+                                            {currentTask.mode === 'scrape' ? 'Scrape' : currentTask.mode === 'headful' ? 'Headful' : 'Agent'}
                                         </span>
                                         {currentTask.wait ? (
                                             <>
@@ -622,7 +621,7 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                         <button
                             type="button"
                             onClick={() => onOpenCabinet('mode')}
-                            className="absolute top-2 right-3 rounded-lg p-1.5 text-white/50 hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--app-accent)]"
+                            className="absolute top-3 right-4 rounded-full p-2 theme-text-muted hover:text-white focus-visible:outline-2 focus-visible:outline-[var(--app-accent)]"
                             title="Task Settings"
                             aria-label="Open Task Settings"
                         >
