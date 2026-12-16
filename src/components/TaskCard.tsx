@@ -57,26 +57,26 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
         <>
             <div className="fixed inset-0 z-40" onClick={() => setMenuPosition(null)} />
             <div
-                className="fixed z-50 w-[210px] bg-[#0b0b0b] border border-white/10 rounded-xl shadow-2xl p-2 text-xs font-bold tracking-wide text-white/80"
+                className="fixed z-50 w-[210px] bg-[var(--app-surface-2)] rounded-[20px] p-2 text-xs font-medium theme-text"
                 style={{ top: menuPosition.top, right: menuPosition.right }}
                 role="menu"
                 aria-label={`Actions for ${task.name || 'Untitled Task'}`}
                 onClick={(event) => event.stopPropagation()}
             >
-                <button onClick={() => { setMenuPosition(null); onEditTask(task); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 transition-colors flex items-center gap-2.5" role="menuitem">
-                    <TablerIcon name="open_in_new" className="text-sm text-white/40" />
+                <button onClick={() => { setMenuPosition(null); onEditTask(task); }} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors flex items-center gap-2.5" role="menuitem">
+                    <TablerIcon name="open_in_new" className="text-sm theme-text-faint" />
                     Open
                 </button>
-                <button onClick={() => copyMenuValue('share')} className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 transition-colors flex items-center gap-2.5" role="menuitem">
-                    <TablerIcon name={copiedItem === 'share' ? 'check' : 'link'} className={copiedItem === 'share' ? 'text-sm text-green-400' : 'text-sm text-white/40'} />
+                <button onClick={() => copyMenuValue('share')} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors flex items-center gap-2.5" role="menuitem">
+                    <TablerIcon name={copiedItem === 'share' ? 'check' : 'link'} className={copiedItem === 'share' ? 'text-sm text-green-400' : 'text-sm theme-text-faint'} />
                     {copiedItem === 'share' ? 'Link copied' : 'Copy Link'}
                 </button>
-                <button onClick={() => copyMenuValue('api')} className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 transition-colors flex items-center gap-2.5" role="menuitem">
-                    <TablerIcon name={copiedItem === 'api' ? 'check' : 'data_object'} className={copiedItem === 'api' ? 'text-sm text-green-400' : 'text-sm text-white/40'} />
+                <button onClick={() => copyMenuValue('api')} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors flex items-center gap-2.5" role="menuitem">
+                    <TablerIcon name={copiedItem === 'api' ? 'check' : 'data_object'} className={copiedItem === 'api' ? 'text-sm text-green-400' : 'text-sm theme-text-faint'} />
                     {copiedItem === 'api' ? 'API URL copied' : 'Copy API URL'}
                 </button>
                 <div className="my-1 border-t border-white/10" />
-                <button onClick={() => { setMenuPosition(null); if (task.id) onDeleteTask(task.id); }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 transition-colors text-red-400 flex items-center gap-2.5" role="menuitem">
+                <button onClick={() => { setMenuPosition(null); if (task.id) onDeleteTask(task.id); }} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors text-red-400 flex items-center gap-2.5" role="menuitem">
                     <TablerIcon name="delete" className="text-sm text-red-400/70" />
                     Delete
                 </button>
@@ -102,7 +102,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
             aria-label={`Open ${task.name || 'Untitled Task'}`}
         >
             <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-xl theme-input border theme-border flex items-center justify-center overflow-hidden shrink-0">
+                <div className="w-10 h-10 flex items-center justify-center shrink-0">
                     {favicon ? (
                         <img
                             src={favicon}

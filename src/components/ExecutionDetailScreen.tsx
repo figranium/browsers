@@ -187,8 +187,8 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                             <div className="app-metric-label">{label}</div>
                             {index === 0 ? (
                                 <div className="mt-3">
-                                    {phase === 'queued' ? <span role="status" aria-label="Queued" title="Queued"><TablerIcon name="hourglass_empty" className="text-xl text-amber-400" /><span className="sr-only">Queued</span></span>
-                                        : phase === 'running' ? <span role="status" aria-label="Running" title="Running"><TablerIcon name="progress_activity" className="text-xl text-blue-400 animate-spin" /><span className="sr-only">Running</span></span>
+                                    {phase === 'queued' ? <span role="status" className="text-xs theme-text-muted">Queued</span>
+                                        : phase === 'running' ? <span role="status" className="text-xs theme-text-muted">Running</span>
                                             : outcome ? <OutcomeIcon outcome={outcome} /> : null}
                                 </div>
                             ) : (

@@ -1,7 +1,8 @@
+import { Checkbox } from 'bubblgum';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TablerIcon from '../TablerIcon';
 import { ConfirmRequest } from '../../types';
-import CustomSelect from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 import { FIPTCHA_VERSION } from '../../utils/appInfo';
 import { isCloud } from '../../platform/runtime';
 import TwoFactorPanel from './TwoFactorPanel';
@@ -183,7 +184,7 @@ export default function SystemPanel({ onConfirm, onNotify, onLogout }: { onConfi
         <TwoFactorPanel onNotify={onNotify} />
         <section className="app-panel p-7">
             <h3 className="text-sm font-bold theme-text">Data retention</h3><p className="text-xs theme-text-faint mt-1">Captures and execution history older than this period are deleted automatically.</p>
-            <div className="mt-5 flex flex-wrap gap-3 items-center"><CustomSelect value={choice} options={RETENTION_OPTIONS} onChange={setChoice} ariaLabel="Data retention period" disabled={saving} className="min-w-36" /><button type="button" disabled={saving} onClick={saveRetention} className="app-button-primary disabled:opacity-50">Save retention</button></div>
+            <div className="mt-5 flex flex-wrap gap-3 items-center"><BubblgumSelect value={choice} options={RETENTION_OPTIONS} onChange={setChoice} ariaLabel="Data retention period" disabled={saving} className="min-w-36" /><button type="button" disabled={saving} onClick={saveRetention} className="app-button-primary disabled:opacity-50">Save retention</button></div>
             <p className="mt-4 text-xs theme-text-faint">Last cleanup: {data?.cleanup?.lastRunAt ? new Date(data.cleanup.lastRunAt).toLocaleString() : 'not run yet'} · {data?.cleanup?.deletedCaptures ?? 0} captures and {data?.cleanup?.deletedExecutions ?? 0} executions removed.</p>
         </section>
         <section className="app-panel p-7">
@@ -194,10 +195,10 @@ export default function SystemPanel({ onConfirm, onNotify, onLogout }: { onConfi
                     ['tasks', 'Tasks'], ['executions', 'Executions'], ['captures', 'Captures'],
                     ['apiKeys', 'API Keys'], ['cookies', 'Cookie states'], ['connections', 'Connections']
                 ].map(([key, label]) => (
-                    <label key={key} className="flex items-center gap-3 rounded-xl border theme-border px-4 py-3 text-sm theme-text cursor-pointer">
-                        <input type="checkbox" checked={!!exportSelection[key]} onChange={(event) => setExportSelection((current) => ({ ...current, [key]: event.target.checked }))} className="size-4 accent-blue-600" />
-                        <span>{label}</span>
-                    </label>
+                    <div key={key} className="bg-compact-choice rounded-full bg-[var(--app-input)] px-4">
+                        <Checkbox label={label} checked={!!exportSelection[key]}
+                            onChange={checked => setExportSelection(current => ({ ...current, [key]: checked }))} />
+                    </div>
                 ))}
             </div>
             <p className="mt-4 text-xs theme-text-faint">Archives include API key values, session cookies, and connection tokens. Store exported ZIP files securely.</p>

@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const { window } = new JSDOM('<div id="root"></div>', { url: 'https://workspace.test/', pretendToBeVisual: true });
-for (const key of ['window', 'document', 'location', 'history', 'localStorage', 'sessionStorage', 'navigator', 'HTMLElement', 'Element', 'Node', 'HTMLInputElement', 'HTMLTextAreaElement', 'SVGElement', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'CustomEvent', 'Event', 'MouseEvent', 'KeyboardEvent']) {
+for (const key of ['window', 'document', 'location', 'history', 'localStorage', 'sessionStorage', 'navigator', 'HTMLElement', 'Element', 'Node', 'HTMLInputElement', 'HTMLSelectElement', 'HTMLTextAreaElement', 'SVGElement', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'CustomEvent', 'Event', 'MouseEvent', 'KeyboardEvent']) {
     Object.defineProperty(globalThis, key, { value: window[key], configurable: true });
 }
 globalThis.matchMedia = window.matchMedia = () => ({matches: false, addEventListener() {}, removeEventListener() {}});
@@ -113,6 +113,17 @@ try {
         await find('aside button[data-testid="sidebar-dashboard"]');
         assert.equal(document.querySelector('h1').textContent, 'Overview');
         assert.equal(document.querySelectorAll('.app-list-row').length, 2);
+        const sort = await find('button[role="combobox"][aria-label="Sort Tasks"]');
+        sort.focus();
+        sort.click();
+        await wait(() => sort.getAttribute('aria-expanded') === 'true', 'Sort opens');
+        const nameOption = await wait(() => [...document.querySelectorAll('[role="option"]')].find(option => option.textContent.trim() === 'Name'), 'Sort by name');
+        nameOption.click();
+        await wait(() => sort.textContent.includes('Name') && sort.getAttribute('aria-expanded') === 'false', 'Sort choice updates');
+        sort.click();
+        await wait(() => sort.getAttribute('aria-expanded') === 'true', 'Sort reopens');
+        sort.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await wait(() => sort.getAttribute('aria-expanded') === 'false', 'Escape dismisses sort menu');
         window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
         const search = await find('input[aria-label="Search Tasks"]');
         assert.equal(document.activeElement, search);

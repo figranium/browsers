@@ -368,7 +368,7 @@ const ScheduleTab: React.FC<ScheduleTabProps> = ({ currentTask, onUpdateTask }) 
                         <div>
                             <div className="flex items-center gap-1.5">
                                 <span className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Last Run</span>
-                                <OutcomeIcon outcome={normalizeTaskOutcome(schedule.lastRunStatus)} className="text-base" />
+                                <OutcomeIcon outcome={normalizeTaskOutcome(schedule.lastRunStatus)} />
                             </div>
                             <p className="text-xs text-[var(--app-text)] mt-0.5">{new Date(schedule.lastRun).toLocaleString()}</p>
                         </div>

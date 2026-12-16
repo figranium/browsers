@@ -7,7 +7,7 @@ import { Execution, Task } from '../types';
 import TablerIcon from './TablerIcon';
 import TaskCard from './TaskCard';
 import { normalizeTaskOutcome } from '../utils/taskOutcome';
-import CustomSelect from './common/CustomSelect';
+import BubblgumSelect from './common/BubblgumSelect';
 import CreateTaskSplitButton from './CreateTaskSplitButton';
 import type { MarketplaceTemplate } from './TemplateGallery';
 import UrlVariableDisplay from './UrlVariableDisplay';
@@ -189,7 +189,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                                     <input ref={searchInputRef} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search Tasks…  /" className="app-input-control w-full pl-9 pr-8" aria-label="Search Tasks" />
                                     {searchQuery ? <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 theme-text-faint" aria-label="Clear search"><TablerIcon name="close" className="text-sm" /></button> : null}
                                 </label>
-                                <CustomSelect
+                                <BubblgumSelect
                                     value={sortBy}
                                     onChange={setSortBy}
                                     options={[

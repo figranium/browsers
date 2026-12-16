@@ -1,3 +1,5 @@
+import { IconButton } from 'bubblgum';
+import { IconPlus } from '@tabler/icons-react';
 import React from 'react';
 import TablerIcon from './TablerIcon';
 
@@ -23,14 +25,9 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onNewTask, currentScreen 
             </button>
 
             <div className="flex-1 flex flex-col gap-6">
-                <button
-                    onClick={onNewTask}
-                    className="w-12 h-12 rounded-2xl cursor-pointer flex items-center justify-center border theme-border bg-[var(--app-border)] theme-text transition-all hover:bg-[var(--app-glass-card-hover)] hover:border-[var(--app-border-strong)] focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                    title="New Task (Alt/Option + N)"
-                    aria-label="New Task (Alt/Option + N)"
-                >
-                    <TablerIcon name="add" className="text-2xl theme-text" />
-                </button>
+                <span className="bg-sidebar-create">
+                    <IconButton icon={IconPlus} label="New Task (Alt/Option + N)" title="New Task (Alt/Option + N)" onClick={onNewTask} />
+                </span>
 
                 {([
                     ['dashboard', 'home', 'Dashboard (Alt/Option + 1)'],

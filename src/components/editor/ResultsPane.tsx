@@ -6,7 +6,7 @@ import CaptureCard from '../CaptureCard';
 import CodeEditor from '../CodeEditor';
 import JSZip from 'jszip';
 import FileTypeIcon from '../FileTypeIcon';
-import { normalizeTaskOutcome, taskOutcomeIcon, taskOutcomeLabel } from '../../utils/taskOutcome';
+import { normalizeTaskOutcome, taskOutcomeLabel } from '../../utils/taskOutcome';
 import { formatLabel } from '../../utils/taskUtils';
 
 interface ResultsPaneProps {
@@ -258,11 +258,9 @@ const ResultsPane: React.FC<ResultsPaneProps> = ({ results, pinnedResults, isExe
 
     const containerClassName = fullWidth ? 'space-y-8 relative z-10 w-full' : 'space-y-12 relative z-10 max-w-5xl mx-auto';
     const normalizedOutcome = normalizeTaskOutcome(activeResults?.outcome);
-    const statusIndicator = resultView === 'pinned'
-        ? { name: 'star', className: 'text-amber-400', label: 'Pinned' }
-        : isExecuting
-            ? { name: 'progress_activity', className: 'text-blue-400 animate-spin', label: 'Running' }
-            : { ...taskOutcomeIcon(normalizedOutcome), label: taskOutcomeLabel(normalizedOutcome) };
+    const statusLabel = resultView === 'pinned'
+        ? 'Pinned'
+        : isExecuting ? 'Running' : taskOutcomeLabel(normalizedOutcome);
     const showCapture = Boolean(screenshotSrc && screenshotState !== 'error');
 
     return (
@@ -274,10 +272,7 @@ const ResultsPane: React.FC<ResultsPaneProps> = ({ results, pinnedResults, isExe
                         {activeResults?.finalUrl || activeResults?.url || ''}
                     </h2>
                 </div>
-                <div role="status" aria-label={statusIndicator.label} title={statusIndicator.label} className="shrink-0 pb-0.5">
-                    <TablerIcon name={statusIndicator.name} className={`text-2xl ${statusIndicator.className}`} />
-                    <span className="sr-only">{statusIndicator.label}</span>
-                </div>
+                <div role="status" className="shrink-0 pb-0.5 text-xs theme-text-muted">{statusLabel}</div>
             </div>
 
             {/*

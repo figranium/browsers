@@ -62,9 +62,9 @@ const renderExecutionRow = ({ index, style, items, deleteExecution, navigate }: 
                 </div>
                 <div>
                     {phase === 'queued' ? (
-                        <span role="status" aria-label="Queued" title="Queued"><TablerIcon name="hourglass_empty" className="text-xl text-amber-400" /><span className="sr-only">Queued</span></span>
+                        <span role="status" className="text-xs theme-text-muted">Queued</span>
                     ) : phase === 'running' ? (
-                        <span role="status" aria-label="Running" title="Running"><TablerIcon name="progress_activity" className="text-xl text-blue-400 animate-spin" /><span className="sr-only">Running</span></span>
+                        <span role="status" className="text-xs theme-text-muted">Running</span>
                     ) : outcome ? <OutcomeIcon outcome={outcome} /> : null}
                 </div>
                 <div className="text-[11px] theme-text-muted max-lg:hidden">{sourceLabel} · {modeLabel}</div>

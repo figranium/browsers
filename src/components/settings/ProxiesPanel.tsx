@@ -1,7 +1,8 @@
+import { Switch } from 'bubblgum';
 import { useRef, useState } from 'react';
 import TablerIcon from '../TablerIcon';
 import { PanelShell, LoadingState, EmptyState } from '../common/ListState';
-import CustomSelect from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 
 interface ProxyEntry {
     id: string;
@@ -347,9 +348,9 @@ const ProxiesPanel: React.FC<ProxiesPanelProps> = ({
             {importError && (
                 <div className="text-xs text-red-400 tracking-wide">{importError}</div>
             )}
-            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-2xl border border-white/5 bg-white/[0.02] p-2.5">
-                <label className="flex items-center rounded-xl px-2 py-1.5 transition-colors hover:bg-white/[0.04] group">
-                    <CustomSelect
+            <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 rounded-3xl bg-[var(--app-input)] p-2.5">
+                <div className="flex items-center rounded-xl px-2 py-1.5">
+                    <BubblgumSelect
                         value={rotationMode}
                         onChange={onRotationModeChange}
                         options={[
@@ -359,16 +360,11 @@ const ProxiesPanel: React.FC<ProxiesPanelProps> = ({
                         className="!w-[176px] !min-h-8"
                         ariaLabel="Rotation mode"
                     />
-                </label>
-                <label className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-white/[0.04] group">
-                    <input
-                        type="checkbox"
-                        checked={includeDefaultInRotation}
-                        onChange={(e) => onToggleIncludeDefault(e.target.checked)}
-                        className="w-4 h-4 rounded border-white/20 bg-transparent"
-                    />
-                    <span className="whitespace-nowrap text-xs font-bold text-gray-500 tracking-wide group-hover:text-white">Include default IP</span>
-                </label>
+                </div>
+                <div className="bg-compact-choice px-2">
+                    <Switch label="Include default IP" checked={includeDefaultInRotation}
+                        onChange={onToggleIncludeDefault} />
+                </div>
                 {(selectedProxyIds.size > 0 || selectableProxies.length > 0) && (
                     <label className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 transition-colors hover:bg-white/[0.04] group">
                         <input

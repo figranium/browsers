@@ -39,3 +39,91 @@ button, input, select, textarea { font-family: inherit; }
 .appearance-color:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
 .appearance-swatch { width: 19px; height: 19px; border-radius: 50%; flex: none; }
 [data-theme] .editor-top-bar .editor-top-bar-control:hover { color: var(--app-accent); }
+
+/* Rounded controls without replacing the original workspace geometry. */
+.app-panel { border-radius: 24px; box-shadow: none; border-color: transparent; }
+.template-card, .template-preview-modal { border-radius: 24px; }
+.app-input-control, .app-button-primary, .app-button-secondary, .app-button-danger,
+.custom-dropdown-trigger { border-radius: 999px; }
+.app-button-icon { border-radius: 50%; }
+.custom-dropdown-menu, .create-task-split-menu { border-radius: 20px; }
+.custom-dropdown-option, .create-task-split-menu button { border-radius: 999px; }
+.create-task-split-main { border-radius: 999px 0 0 999px; }
+.create-task-split-toggle { border-radius: 0 999px 999px 0; }
+.create-task-split-main, .create-task-split-toggle {
+    background: var(--bubblgum-role-brand);
+    color: var(--bubblgum-role-on-brand);
+    border-color: var(--bubblgum-role-brand);
+}
+.create-task-split-toggle { border-left-color: color-mix(in srgb, var(--bubblgum-role-on-brand) 24%, transparent); }
+.create-task-split-main:focus-visible, .create-task-split-toggle:focus-visible { outline-color: var(--app-accent); }
+
+.bg-compact-select { min-width: 0; }
+.app-panel:has(.bg-select-trigger[aria-expanded="true"]) { overflow: visible; }
+.app-toolbar .bg-compact-select { width: auto; min-width: 170px; }
+.bg-compact-select .bg-select-field { gap: 0; min-width: 0; }
+.bg-compact-select .bg-select-field > label {
+    position: absolute; width: 1px; height: 1px; padding: 0;
+    overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.bg-compact-select .bg-select-trigger {
+    min-block-size: 40px; padding: 8px 12px 8px 16px;
+    border-color: transparent; background: var(--app-input);
+    color: var(--app-text); font-size: 12px;
+}
+.bg-compact-select .bg-select-trigger > svg { width: 17px; height: 17px; }
+.bg-compact-select .bg-select-options {
+    z-index: 10000; max-width: calc(100vw - 16px);
+    border-color: transparent; background: var(--app-surface-2);
+    color: var(--app-text); box-shadow: var(--app-shadow-overlay);
+    padding: 6px; border-radius: 20px;
+}
+.bg-compact-select .bg-select-options [role="option"] { font-size: 12px; min-block-size: 36px; }
+.bg-compact-select .bg-select-options [role="option"][aria-selected="true"] {
+    background: var(--bubblgum-role-brand);
+    color: var(--bubblgum-role-on-brand);
+}
+.bg-compact-choice .bg-select-row { min-height: 42px; font-size: 12px; }
+.bg-compact-choice .bg-switch { transform: scale(.84); transform-origin: right center; }
+.bg-compact-choice .bg-switch-track { background: var(--app-input); }
+.bg-compact-choice .bg-switch input:checked + .bg-switch-track { background: var(--bubblgum-role-brand); }
+.bg-compact-choice .bg-select-row input:checked + .bg-indicator { background: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand); }
+.bg-sidebar-create { display: inline-flex; }
+.bg-sidebar-create .bg-action {
+    width: 48px; height: 48px; min-height: 48px; padding: 0;
+    --bg-fill: var(--bubblgum-role-brand);
+    color: var(--bubblgum-role-on-brand);
+}
+.bg-confirm-actions .bg-action { flex: 1; min-width: 0; }
+.bg-confirm-actions .bg-action[data-variant="secondary"] { --bg-fill: var(--app-input); color: var(--app-text); }
+@media (max-width: 640px) {
+    .app-toolbar .bg-compact-select { min-width: 0; }
+.app-panel:has(.bg-select-trigger[aria-expanded="true"]) { overflow: visible; }
+}
+
+/* Bubblgum typography: normal reading weight, medium controls, semibold
+   only for hierarchy. Reserve heavy rounding for display-sized headings. */
+.font-bold, .font-extrabold, .font-black { font-weight: 500; }
+.font-semibold { font-weight: 500; }
+:is(h1, h2, h3, h4).font-bold,
+:is(h1, h2, h3, h4).font-extrabold { font-weight: 600; }
+:is(h1, h2, h3).text-xl, :is(h1, h2, h3).text-2xl,
+:is(h1, h2, h3).text-3xl, .template-preview-modal h2 {
+    font-variation-settings: 'ROND' 90;
+}
+.app-page-title { font-weight: 500; }
+.app-button-primary, .app-button-secondary, .app-button-danger, .app-button-icon,
+.create-task-split-main, .app-badge, .app-metric-label {
+    font-weight: 500; letter-spacing: normal;
+}
+.app-metric-value { font-weight: 500; font-variation-settings: 'ROND' 85; }
+.template-card h2, .template-preview-modal h2, .template-readme :is(h1, h2, h3),
+.featured-templates-title, .settings-nav-title, .api-access-title { font-weight: 600; }
+.template-preview-modal h3 { font-weight: 500; }
+.bg-compact-select .bg-select-trigger:focus-visible,
+.app-input-control:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+.bg-compact-select .bg-select-trigger > span { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.bg-confirm-actions .bg-action { font-size: 14px; }
+.bg-confirm-actions .bg-action[data-variant="primary"] {
+    --bg-fill: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand);
+}

@@ -1,3 +1,5 @@
+import BubblgumSelect from '../common/BubblgumSelect';
+
 interface UserAgentPanelProps {
     selection: string;
     options: string[];
@@ -18,8 +20,7 @@ const UserAgentPanel: React.FC<UserAgentPanelProps> = ({
                 <p className="text-xs theme-text-faint mt-1">Default browser identity</p>
             </div>
             <div className="space-y-2">
-                <label htmlFor="user-agent-select" className="sr-only">Select Default User Agent</label>
-                <CustomSelect
+                <BubblgumSelect
                     value={selection}
                     onChange={onChange}
                     disabled={loading}
@@ -35,4 +36,3 @@ const UserAgentPanel: React.FC<UserAgentPanelProps> = ({
 };
 
 export default UserAgentPanel;
-import CustomSelect from '../common/CustomSelect';

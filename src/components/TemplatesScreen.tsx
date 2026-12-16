@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import TablerIcon from './TablerIcon';
-import CustomSelect from './common/CustomSelect';
+import BubblgumSelect from './common/BubblgumSelect';
 import TemplateGallery, { TEMPLATE_CATEGORIES, TemplateSkeletonGrid, type MarketplaceTemplate } from './TemplateGallery';
 
 export type { MarketplaceTemplate } from './TemplateGallery';
@@ -67,8 +67,8 @@ export default function TemplatesScreen({ onImport }: TemplatesScreenProps) {
                         <TablerIcon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-base theme-text-faint" />
                         <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search templates, sites, or use cases…" className="app-input-control w-full pl-9 pr-4" aria-label="Search templates" />
                     </label>
-                    <CustomSelect value={category} onChange={(value) => { setCategory(value); setPage(0); }} ariaLabel="Filter template category" className="templates-filter-select" options={TEMPLATE_CATEGORIES} />
-                    <CustomSelect value={sortBy} onChange={(value) => { setSortBy(value); setPage(0); }} ariaLabel="Sort templates" className="templates-sort-select" options={[{ value: 'popular', label: 'Most popular', icon: 'star' }, { value: 'newest', label: 'Newest', icon: 'history' }, { value: 'name', label: 'Name', icon: 'sort_by_alpha' }]} />
+                    <BubblgumSelect value={category} onChange={(value) => { setCategory(value); setPage(0); }} ariaLabel="Filter template category" className="templates-filter-select" options={TEMPLATE_CATEGORIES} />
+                    <BubblgumSelect value={sortBy} onChange={(value) => { setSortBy(value); setPage(0); }} ariaLabel="Sort templates" className="templates-sort-select" options={[{ value: 'popular', label: 'Most popular', icon: 'star' }, { value: 'newest', label: 'Newest', icon: 'history' }, { value: 'name', label: 'Name', icon: 'sort_by_alpha' }]} />
                 </div>
 
                 {loading ? <TemplateSkeletonGrid count={PAGE_SIZE} /> : null}
