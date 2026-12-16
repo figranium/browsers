@@ -1,3 +1,4 @@
+import TactileButton from './common/TactileButton';
 import { authorizedCloudFetch } from '../platform/api';
 import { isCloud } from '../platform/runtime';
 import { useEffect, useState } from 'react';
@@ -131,7 +132,7 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
         return (
             <main className="app-page custom-scrollbar animate-in fade-in duration-500">
                 <div className="app-page-inner">
-                    <button
+                    <TactileButton
                         onClick={() => navigate('/executions')}
                         className="app-button-secondary"
                         title="Back to Executions (Alt + 3)"
@@ -139,7 +140,7 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                     >
                         <TablerIcon name="arrow_back" className="text-[16px]" />
                         Back
-                    </button>
+                    </TactileButton>
                     <div className="app-panel app-empty-state mt-6"><div className="app-empty-icon"><TablerIcon name="search_off" className="text-2xl" /></div><h2 className="text-sm font-bold theme-text">Execution not found</h2><p className="text-xs theme-text-faint">This run may have been deleted.</p></div>
                 </div>
             </main>
@@ -170,7 +171,7 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                         )}
                         <p className="text-xs theme-text-faint truncate max-w-3xl"><UrlVariableDisplay value={execution.url || execution.path} /></p>
                     </div>
-                    <button
+                    <TactileButton
                         onClick={() => navigate('/executions')}
                         className="app-button-secondary"
                         title="Back to Executions (Alt + 3)"
@@ -178,7 +179,7 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                     >
                         <TablerIcon name="arrow_back" className="text-[16px]" />
                         Back
-                    </button>
+                    </TactileButton>
                 </header>
 
                 <section className="app-panel grid grid-cols-5 mb-6 max-lg:grid-cols-2 overflow-hidden">
@@ -202,10 +203,10 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                         <div className="flex items-center justify-between border-b theme-border pb-4 mb-6">
                             <span className="text-xs font-bold theme-text-muted tracking-wide">Output</span>
                             {execution.result?.hasFullResult && !fullResultLoaded && (
-                                <button type="button" onClick={loadFullResult} disabled={fullResultLoading} className="app-button-secondary text-xs disabled:opacity-50">
+                                <TactileButton type="button" onClick={loadFullResult} disabled={fullResultLoading} className="app-button-secondary text-xs disabled:opacity-50">
                                     <TablerIcon name={fullResultLoading ? 'sync' : 'visibility'} className={`text-base ${fullResultLoading ? 'animate-spin' : ''}`} />
                                     {fullResultLoading ? 'Loading…' : 'Load full data'}
-                                </button>
+                                </TactileButton>
                             )}
                         </div>
                         <ResultsPane

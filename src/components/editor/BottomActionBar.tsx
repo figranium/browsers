@@ -1,7 +1,6 @@
 import React from 'react';
-import { LoadingButton } from 'bubblgum';
-import { IconPlayerPlay } from '@tabler/icons-react';
-import TablerIcon from '../TablerIcon';
+import { LoadingButton, IconButton } from 'bubblgum';
+import { IconPlayerPlay, IconPlayerStop, IconLoader2, IconBrowserMaximize } from '@tabler/icons-react';
 
 interface BottomActionBarProps {
     isExecuting: boolean;
@@ -25,44 +24,25 @@ const BottomActionBar: React.FC<BottomActionBarProps> = ({
     onStopHeadful,
 }) => {
     return (
-        <div className="editor-action-bar fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 p-2 rounded-3xl backdrop-blur-xl">
+        <div className="editor-action-bar fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 p-2 rounded-full">
             <span className="bg-run-control">
-                <LoadingButton icon={IconPlayerPlay} loading={isExecuting} loadingLabel={isStopping ? 'Stopping...' : 'Running...'}
+                <LoadingButton variant="primary" icon={IconPlayerPlay} loading={isExecuting} loadingLabel={isStopping ? 'Stopping...' : 'Running...'}
                     disabled={isExecuting || isHeadfulOpen || isHeadfulStarting}
                     title="Run Task (Ctrl + Enter)" label="Run Task (Ctrl + Enter)" onClick={onRun}>
                     Run Task
                 </LoadingButton>
             </span>
             {isExecuting && (
-                <button
-                    onClick={() => onStop?.()}
-                    disabled={isStopping}
-                    className="editor-action-secondary w-12 h-12 rounded-2xl border transition-all flex items-center justify-center"
-                    title={isStopping ? 'Stopping task' : 'Stop task'}
-                    aria-label={isStopping ? 'Stopping task' : 'Stop task'}
-                >
-                    <TablerIcon name={isStopping ? 'progress_activity' : 'stop'} className={`text-base ${isStopping ? 'animate-spin' : ''}`} />
-                </button>
+                <IconButton icon={isStopping ? IconLoader2 : IconPlayerStop} variant="secondary"
+                    label={isStopping ? 'Stopping task' : 'Stop task'} disabled={isStopping}
+                    onClick={() => onStop?.()} />
             )}
-            <button
-                onClick={() => {
-                    if (isHeadfulOpen) {
-                        onStopHeadful?.();
-                    } else {
-                        onOpenHeadful();
-                    }
-                }}
-                disabled={isExecuting || isHeadfulStarting}
-                aria-busy={isHeadfulStarting}
-                className={`px-4 h-12 rounded-2xl border text-xs font-bold tracking-wide transition-all flex items-center gap-2 ${isHeadfulStarting ? 'cursor-wait' : 'disabled:opacity-30 disabled:cursor-not-allowed'} ${isHeadfulOpen
-                    ? 'border-blue-500/30 bg-blue-500/20 text-blue-400 hover:bg-blue-500/30'
-                    : 'editor-action-secondary'
-                    }`}
-                title={isHeadfulStarting ? 'Opening browser' : isHeadfulOpen ? 'Stop headful browser' : 'Open browser to log in'}
-            >
-                {isHeadfulStarting ? <span aria-hidden="true" className="w-4 h-4 border-2 rounded-full animate-spin" style={{ borderColor: 'color-mix(in srgb, currentColor 25%, transparent)', borderTopColor: 'currentColor' }} /> : <TablerIcon name={isHeadfulOpen ? 'stop' : 'open_in_browser'} className="text-base" />}
-                {isHeadfulStarting ? 'Opening Browser...' : isHeadfulOpen ? 'Close Browser' : 'Open Browser'}
-            </button>
+            <LoadingButton icon={isHeadfulOpen ? IconPlayerStop : IconBrowserMaximize}
+                loading={isHeadfulStarting} loadingLabel="Opening browser…" disabled={isExecuting}
+                pressed={isHeadfulOpen} title={isHeadfulOpen ? 'Stop headful browser' : 'Open browser to log in'}
+                onClick={() => isHeadfulOpen ? onStopHeadful?.() : onOpenHeadful()}>
+                {isHeadfulOpen ? 'Close browser' : 'Open browser'}
+            </LoadingButton>
         </div>
     );
 };

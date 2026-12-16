@@ -3,7 +3,7 @@ import TablerIcon from '../TablerIcon';
 import { Task, TaskSchedule } from '../../types';
 import { normalizeTaskOutcome } from '../../utils/taskOutcome';
 import OutcomeIcon from '../OutcomeIcon';
-import CustomSelect from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 
 interface ScheduleTabProps {
     currentTask: Task;
@@ -265,13 +265,13 @@ const ScheduleTab: React.FC<ScheduleTabProps> = ({ currentTask, onUpdateTask }) 
                         <div className="space-y-3">
                             <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Time</label>
                             <div className="grid grid-cols-2 gap-2">
-                                <CustomSelect
+                                <BubblgumSelect
                                     value={schedule.hour ?? 9}
                                     onChange={(hour) => updateSchedule({ hour })}
                                     options={Array.from({ length: 24 }, (_, hour) => ({ value: hour, label: hour === 0 ? '12 AM' : hour < 12 ? `${hour} AM` : hour === 12 ? '12 PM' : `${hour - 12} PM` }))}
                                     ariaLabel="Hour"
                                 />
-                                <CustomSelect
+                                <BubblgumSelect
                                     value={schedule.minute ?? 0}
                                     onChange={(minute) => updateSchedule({ minute })}
                                     options={Array.from({ length: 60 }, (_, minute) => ({ value: minute, label: `:${String(minute).padStart(2, '0')}` }))}
@@ -313,7 +313,7 @@ const ScheduleTab: React.FC<ScheduleTabProps> = ({ currentTask, onUpdateTask }) 
                     {freq === 'monthly' && (
                         <div className="space-y-3">
                             <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Day of Month</label>
-                            <CustomSelect
+                            <BubblgumSelect
                                 value={schedule.dayOfMonth ?? 1}
                                 onChange={(dayOfMonth) => updateSchedule({ dayOfMonth })}
                                 options={Array.from({ length: 31 }, (_, index) => ({ value: index + 1, label: String(index + 1) }))}

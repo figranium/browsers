@@ -1,4 +1,5 @@
 import { SegmentedControl } from 'bubblgum';
+import TactileButton from '../common/TactileButton';
 import { IconMoon, IconSun, IconDeviceDesktop } from '@tabler/icons-react';
 import { accentPresets, isThemePreference, type AccentName, type ThemePreference } from '../../utils/theme';
 
@@ -27,11 +28,11 @@ export default function ThemePanel({ currentThemeId, onSelect, accent, onSelectA
                 <h3 className="text-sm font-bold theme-text mb-3">Color</h3>
                 <div className="appearance-colors" role="group" aria-label="Accent color">
                     {(Object.keys(accentPresets) as AccentName[]).map(id => (
-                        <button key={id} type="button" aria-pressed={accent === id} onClick={() => onSelectAccent(id)}
+                        <TactileButton key={id} type="button" aria-pressed={accent === id} onClick={() => onSelectAccent(id)}
                             className="appearance-color" title={accentPresets[id].label}>
                             <span className="appearance-swatch" style={{ backgroundColor: accentPresets[id].color }} aria-hidden="true" />
                             {accentPresets[id].label}
-                        </button>
+                        </TactileButton>
                     ))}
                 </div>
             </div>

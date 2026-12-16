@@ -1,8 +1,10 @@
 import React, { useEffect, useState } from 'react';
+import { SegmentedControl } from 'bubblgum';
+import { IconClick, IconWorld } from '@tabler/icons-react';
 import { Task } from '../../types';
 import TablerIcon from '../TablerIcon';
 import RichInput from '../RichInput';
-import CustomSelect from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 import ConfigModalShell from './ConfigModalShell';
 import ConfigVariableList from './ConfigVariableList';
 import useVariableInsertion from './useVariableInsertion';
@@ -16,8 +18,8 @@ interface ExecutionConfigModalProps {
 }
 
 const modeOptions = [
-    { mode: 'agent' as const, icon: 'ads_click', label: 'Agent Mode', description: 'Custom action sequence with logic' },
-    { mode: 'scrape' as const, icon: 'language', label: 'Scrape Mode', description: 'Fixed data extraction flow' },
+    { value: 'agent' as const, icon: IconClick, label: 'Agent mode', description: 'Custom action sequence with logic' },
+    { value: 'scrape' as const, icon: IconWorld, label: 'Scrape mode', description: 'Fixed data extraction flow' },
 ];
 
 const ExecutionConfigModal: React.FC<ExecutionConfigModalProps> = ({ task, onUpdate, onClose }) => {
@@ -53,7 +55,7 @@ const ExecutionConfigModal: React.FC<ExecutionConfigModalProps> = ({ task, onUpd
                 >
                     <div className="space-y-2">
                         <label className="block text-xs font-bold tracking-[0.16em] text-[var(--app-text-muted)]">URL</label>
-                        <div className="min-h-[40px] flex items-center rounded-[11px] border theme-border bg-[var(--app-input)] px-3 py-2 text-xs leading-5 transition-colors focus-within:border-[var(--app-border-strong)]">
+                        <div className="min-h-[40px] flex items-center rounded-full border-0 bg-[var(--app-input)] px-3 py-2 text-xs leading-5 transition-colors focus-within:border-[var(--app-border-strong)]">
                             <div className="w-full min-w-0">
                                 <RichInput
                                     value={task.url}
@@ -68,12 +70,12 @@ const ExecutionConfigModal: React.FC<ExecutionConfigModalProps> = ({ task, onUpd
 
                     <div className="space-y-2">
                         <div className="flex items-center justify-between">
-                            <label className="block text-xs font-bold tracking-[0.16em] text-[var(--app-text-muted)]">Cookie State</label>
+                            <label className="block text-xs font-bold tracking-[0.16em] text-[var(--app-text-muted)]">Cookie state</label>
                             <a href="/vault" className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-[var(--app-accent)] hover:opacity-80">
                                 <TablerIcon name="open_in_new" className="text-xs" /> Manage Vault
                             </a>
                         </div>
-                        <CustomSelect
+                        <BubblgumSelect
                             value={task.cookieStateId === undefined ? 'cookies_default' : task.cookieStateId || ''}
                             onChange={(cookieStateId) => onUpdate({ cookieStateId: cookieStateId || null }, true)}
                             options={[
@@ -97,32 +99,19 @@ const ExecutionConfigModal: React.FC<ExecutionConfigModalProps> = ({ task, onUpd
                             value={task.wait}
                             onChange={(event) => onUpdate({ wait: Number(event.target.value) || 0 })}
                             onBlur={() => onUpdate({}, true)}
-                            className="min-h-[40px] w-full rounded-[11px] border theme-border bg-[var(--app-input)] px-3 py-2 text-xs leading-5 text-[var(--app-text)] transition-colors focus:border-[var(--app-border-strong)] focus:outline-none"
+                            className="min-h-[40px] w-full rounded-full border-0 bg-[var(--app-input)] px-3 py-2 text-xs leading-5 text-[var(--app-text)] transition-colors focus:border-[var(--app-border-strong)] focus:outline-none"
                         />
                     </div>
 
                     <div className="space-y-3">
                         <label className="block text-xs font-bold tracking-[0.16em] text-[var(--app-text-muted)]">Execution mode</label>
-                        <div className="grid gap-3 sm:grid-cols-2">
-                            {modeOptions.map((option) => {
-                                const selected = task.mode === option.mode;
-                                return (
-                                    <button
-                                        key={option.mode}
-                                        type="button"
-                                        onClick={() => onUpdate({ mode: option.mode }, true)}
-                                        aria-pressed={selected}
-                                        className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-border-strong)] ${selected ? 'border-[var(--app-border-strong)] bg-[var(--app-surface-2)] ring-1 ring-[var(--app-border-strong)]' : 'theme-border bg-[var(--app-surface-3)] opacity-70 hover:opacity-100'}`}
-                                    >
-                                        <TablerIcon name={option.icon} className="mt-0.5 text-lg text-[var(--app-text-muted)]" />
-                                        <span>
-                                            <span className="block text-xs font-bold text-[var(--app-text)]">{option.label}</span>
-                                            <span className="mt-1 block text-xs leading-5 text-[var(--app-text-faint)]">{option.description}</span>
-                                        </span>
-                                    </button>
-                                );
-                            })}
+                        <div className="execution-mode-control">
+                            <SegmentedControl label="Execution mode" value={task.mode || 'agent'}
+                                options={modeOptions} onChange={mode => {
+                                    if (mode === 'agent' || mode === 'scrape') onUpdate({ mode }, true);
+                                }} />
                         </div>
+                        <p className="text-xs theme-text-muted">{modeOptions.find(option => option.value === (task.mode || 'agent'))?.description}</p>
                     </div>
                 </div>
 

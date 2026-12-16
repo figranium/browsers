@@ -1,6 +1,7 @@
 import { IconButton } from 'bubblgum';
 import { IconPlus } from '@tabler/icons-react';
 import React from 'react';
+import TactileButton from './common/TactileButton';
 import TablerIcon from './TablerIcon';
 
 interface SidebarProps {
@@ -14,7 +15,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onNewTask, currentScreen 
     const activeScreen = window.location.pathname.startsWith('/cabinets') ? 'cabinets' : currentScreen;
 
     return (
-        <aside className="w-20 h-full border-r theme-border glass flex flex-col items-center py-8 shrink-0 z-50 theme-bg">
+        <aside className="w-20 h-full border-r theme-border flex flex-col items-center py-8 shrink-0 z-50 theme-bg">
             <button
                 onClick={() => onNavigate('dashboard')}
                 className="mb-12 cursor-pointer hover:opacity-80 transition-opacity focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 rounded-lg"
@@ -26,7 +27,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onNewTask, currentScreen 
 
             <div className="flex-1 flex flex-col gap-6">
                 <span className="bg-sidebar-create">
-                    <IconButton icon={IconPlus} label="New Task (Alt/Option + N)" title="New Task (Alt/Option + N)" onClick={onNewTask} />
+                    <IconButton variant="primary" icon={IconPlus} label="New Task (Alt/Option + N)" title="New Task (Alt/Option + N)" onClick={onNewTask} />
                 </span>
 
                 {([
@@ -36,29 +37,31 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onNewTask, currentScreen 
                     ['vault', 'vault', 'Vault'],
                     ['cabinets', 'folders', 'Cabinets (Alt/Option + 4)'],
                 ] as const).map(([screen, icon, title]) => (
-                    <button
+                    <TactileButton
+                        motionContext="navigation"
                         key={screen}
                         data-testid={screen === 'dashboard' ? 'sidebar-dashboard' : undefined}
                         onClick={() => onNavigate(screen)}
-                        className={`w-12 h-12 rounded-2xl cursor-pointer flex items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${activeScreen === screen ? '' : 'theme-hover'}`}
+                        className="sidebar-nav-action w-12 h-12 rounded-full cursor-pointer flex items-center justify-center"
                         title={title}
                         aria-label={title}
                         aria-current={activeScreen === screen ? 'page' : undefined}
                     >
-                        <TablerIcon name={icon} className={`text-2xl ${activeScreen === screen ? 'theme-accent' : 'theme-text sidebar-inactive-icon'}`} />
-                    </button>
+                        <TablerIcon name={icon} className="text-2xl" />
+                    </TactileButton>
                 ))}
             </div>
 
-            <button
+            <TactileButton
+                motionContext="navigation"
                 onClick={() => onNavigate('settings')}
-                className={`w-12 h-12 rounded-2xl cursor-pointer flex items-center justify-center transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${activeScreen === 'settings' ? '' : 'theme-hover'}`}
+                className="sidebar-nav-action w-12 h-12 rounded-full cursor-pointer flex items-center justify-center"
                 title="Settings (Alt/Option + 5)"
                 aria-label="Settings (Alt/Option + 5)"
                 aria-current={activeScreen === 'settings' ? 'page' : undefined}
             >
-                <TablerIcon name="settings" className={`text-2xl ${activeScreen === 'settings' ? 'theme-accent' : 'theme-text sidebar-inactive-icon'}`} />
-            </button>
+                <TablerIcon name="settings" className="text-2xl" />
+            </TactileButton>
         </aside>
     );
 };

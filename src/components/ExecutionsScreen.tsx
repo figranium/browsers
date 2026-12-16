@@ -1,3 +1,4 @@
+import TactileButton from './common/TactileButton';
 import { authorizedCloudFetch } from '../platform/api';
 import { isCloud } from '../platform/runtime';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -187,10 +188,10 @@ const ExecutionsScreen: React.FC<ExecutionsScreenProps> = ({ onConfirm, onNotify
                 <header className="app-page-header">
                     <div><h1 className="app-page-title">Executions</h1><p className="app-page-subtitle">Run history and task outcomes</p></div>
                     <div className="app-toolbar">
-                        <button onClick={loadExecutions} disabled={loading || refreshing} className="app-button-secondary" aria-busy={loading || refreshing}>
+                        <TactileButton onClick={loadExecutions} disabled={loading || refreshing} className="app-button-secondary" aria-busy={loading || refreshing}>
                             <TablerIcon name="sync" className={`text-base ${loading || refreshing ? 'animate-spin' : ''}`} /> Refresh
-                        </button>
-                        {<button onClick={clearExecutions} className="app-button-danger"><TablerIcon name="delete" className="text-base" /> Clear all</button>}
+                        </TactileButton>
+                        {<TactileButton onClick={clearExecutions} className="app-button-danger"><TablerIcon name="delete" className="text-base" /> Clear all</TactileButton>}
                     </div>
                 </header>
 
@@ -223,7 +224,7 @@ const ExecutionsScreen: React.FC<ExecutionsScreenProps> = ({ onConfirm, onNotify
                         <div className="app-empty-state">
                             <div className="app-empty-icon"><TablerIcon name="history" className="text-2xl" /></div>
                             <div><h3 className="text-sm font-bold theme-text">No executions found</h3><p className="mt-2 text-xs theme-text-faint">Run a Task from the dashboard or editor to see it here.</p></div>
-                            <button onClick={() => navigate('/dashboard')} className="app-button-primary">Go to Tasks</button>
+                            <TactileButton onClick={() => navigate('/dashboard')} className="app-button-primary">Go to Tasks</TactileButton>
                         </div>
                     )}
                 </section>

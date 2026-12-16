@@ -1,6 +1,8 @@
 import { ReactNode, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import TablerIcon from '../TablerIcon';
+import { IconButton } from 'bubblgum';
+import { IconX } from '@tabler/icons-react';
 
 interface ConfigModalShellProps {
     icon: string;
@@ -20,7 +22,7 @@ const ConfigModalShell: React.FC<ConfigModalShellProps> = ({ icon, title, childr
 
     return createPortal(
         <div
-            className="theme-modal-backdrop fixed inset-0 z-[190] flex items-center justify-center p-3 backdrop-blur-lg sm:p-6 lg:p-10"
+            className="theme-modal-backdrop fixed inset-0 z-[190] flex items-center justify-center p-3 sm:p-6 lg:p-10"
             onPointerDown={(event) => event.stopPropagation()}
             onPointerUp={(event) => event.stopPropagation()}
             onMouseDown={(event) => event.stopPropagation()}
@@ -31,7 +33,7 @@ const ConfigModalShell: React.FC<ConfigModalShellProps> = ({ icon, title, childr
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="config-modal-title"
-                className="theme-modal-elevation theme-surface theme-text flex max-h-[calc(100vh-1.5rem)] min-h-[min(540px,calc(100vh-1.5rem))] w-full max-w-[1200px] flex-col gap-6 rounded-[28px] border theme-border-strong p-5 animate-in fade-in zoom-in-95 duration-200 sm:max-h-[90vh] sm:w-[92vw] sm:p-8 lg:p-10"
+                className="theme-modal-elevation theme-surface theme-text flex max-h-[calc(100vh-1.5rem)] min-h-[min(540px,calc(100vh-1.5rem))] w-full max-w-[1200px] flex-col gap-6 rounded-[28px] border theme-border-strong p-5 animate-in fade-in duration-200 sm:max-h-[90vh] sm:w-[92vw] sm:p-8 lg:p-10"
                 onClick={(event) => event.stopPropagation()}
             >
                 <header className="flex shrink-0 items-center justify-between gap-4">
@@ -41,15 +43,7 @@ const ConfigModalShell: React.FC<ConfigModalShellProps> = ({ icon, title, childr
                             {title}
                         </h2>
                     </div>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        className="rounded-md p-1 text-[var(--app-text-faint)] transition-colors hover:text-[var(--app-text)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-border-strong)]"
-                        aria-label="Close"
-                        title="Close"
-                    >
-                        <TablerIcon name="close" className="text-[12px]" />
-                    </button>
+                    <IconButton icon={IconX} label="Close" title="Close" onClick={onClose} />
                 </header>
                 <div className="min-h-0 flex-1 overflow-y-auto pr-1 custom-scrollbar sm:pr-3">
                     {children}

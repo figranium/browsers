@@ -1,7 +1,7 @@
 import React from 'react';
 import TablerIcon from '../TablerIcon';
 import { Task, VarType } from '../../types';
-import CustomSelect from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 
 interface VariablesTabProps {
     currentTask: Task;
@@ -36,7 +36,7 @@ const VariablesTab: React.FC<VariablesTabProps> = ({ currentTask, addVariable, u
                                                     placeholder="Name"
                                                     className="flex-1 bg-[var(--app-input)] border border-[var(--app-border)] rounded-xl px-3 py-2 text-xs text-[var(--app-text)] placeholder:text-[var(--app-text-faint)]"
                                                 />
-                                                <CustomSelect
+                                                <BubblgumSelect
                                                     value={def.type}
                                                     onChange={(type) => updateVariable(name, name, type, def.value)}
                                                     options={[
@@ -58,7 +58,7 @@ const VariablesTab: React.FC<VariablesTabProps> = ({ currentTask, addVariable, u
                                             </div>
                                             <div className="pl-1">
                                                 {def.type === 'boolean' ? (
-                                                    <CustomSelect
+                                                    <BubblgumSelect
                                                         value={String(def.value)}
                                                         onChange={(value) => updateVariable(name, name, def.type, value === 'true')}
                                                         options={[

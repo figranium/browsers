@@ -1,3 +1,4 @@
+import TactileButton from '../common/TactileButton';
 import { useState } from 'react';
 
 interface VersionPanelProps {
@@ -54,13 +55,13 @@ const VersionPanel = ({ version, buildChannel, buildCommit }: VersionPanelProps)
                         </span>
                     )}
                 </div>
-                <button
+                <TactileButton
                     onClick={handleCopy}
                     className="app-button-secondary"
                     type="button"
                 >
                     {copied ? 'Copied' : 'Copy version'}
-                </button>
+                </TactileButton>
             </div>
         </div>
     );

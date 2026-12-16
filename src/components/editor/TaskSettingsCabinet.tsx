@@ -5,7 +5,7 @@ import { Task, VarType, Credential, TaskOutput } from '../../types';
 import ScheduleTab from './ScheduleTab';
 import VariablesTab from './VariablesTab';
 import ApiTab from './ApiTab';
-import CustomSelect from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 import { formatLabel } from '../../utils/taskUtils';
 import { isCloud } from '../../platform/runtime';
 import { authorizedCloudFetch, taskEditorResourceItems, taskEditorResourcePath, createBaserowCredentialRequest, deleteBaserowCredentialRequest, type TaskEditorResourceKind } from '../../platform/api';
@@ -242,13 +242,13 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
 
         return createPortal(
             <>
-            <div className="theme-modal-backdrop fixed inset-0 z-[190] flex items-center justify-center p-3 backdrop-blur-lg sm:p-6 lg:p-10" onClick={onClose}>
+            <div className="theme-modal-backdrop fixed inset-0 z-[190] flex items-center justify-center p-3 sm:p-6 lg:p-10" onClick={onClose}>
                 <section
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="task-settings-title"
                     onClick={(event) => event.stopPropagation()}
-                    className="theme-modal-elevation theme-surface theme-text relative flex h-[min(550px,calc(100vh-1.5rem))] w-full max-w-[1080px] flex-col overflow-hidden rounded-[28px] border theme-border-strong p-5 animate-in fade-in zoom-in-95 duration-200 sm:h-[min(550px,80vh)] sm:w-[92vw] sm:p-7 lg:p-8"
+                    className="theme-modal-elevation theme-surface theme-text relative flex h-[min(550px,calc(100vh-1.5rem))] w-full max-w-[1080px] flex-col overflow-hidden rounded-[28px] border theme-border-strong p-5 animate-in fade-in duration-200 sm:h-[min(550px,80vh)] sm:w-[92vw] sm:p-7 lg:p-8"
                 >
                     <div className="mx-auto flex w-full max-w-[960px] items-center justify-between">
                         <div>
@@ -279,10 +279,10 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                     </div>
 
                     {/* Tab Content */}
-                    <div className="soft-scroll-edges min-h-0 flex-1 overflow-y-auto custom-scrollbar">
+                    <div className="min-h-0 flex-1 overflow-y-auto custom-scrollbar">
                     <div className="mx-auto w-full max-w-[960px] px-1 py-10 sm:px-2">
                         {activeTab === 'details' && (
-                            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="animate-in fade-in duration-300">
                                 <div className="space-y-5 rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface-3)] p-4 sm:p-5">
                                     <div>
                                         <label htmlFor="task-title" className="mb-2 block text-xs font-bold tracking-wide text-[var(--app-text-muted)]">Title</label>
@@ -310,7 +310,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                         )}
 
                         {activeTab === 'mode' && (
-                            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="animate-in fade-in duration-300">
                                 <div className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface-3)] p-4 sm:p-5">
                                     <div className="mb-4">
                                         <div>
@@ -353,7 +353,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                         {activeTab === 'variables' && <VariablesTab currentTask={currentTask} addVariable={addVariable} updateVariable={updateVariable} removeVariable={removeVariable} />}
 
                         {activeTab === 'behavior' && (
-                            <div className="mx-auto max-w-[960px] space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="mx-auto max-w-[960px] space-y-6 animate-in fade-in duration-300">
                                 <div className="space-y-4">
                                     <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Runtime Flags</label>
                                     <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
@@ -417,7 +417,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                         {currentTask.translation?.enabled && (
                                             <div className="mt-4">
                                                 <label className="mb-2 block text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Translate to</label>
-                                                <CustomSelect
+                                                <BubblgumSelect
                                                     value={currentTask.translation.targetLanguage || 'english'}
                                                     onChange={(targetLanguage) => onUpdateTask({
                                                         translation: { enabled: true, targetLanguage }
@@ -463,11 +463,11 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                         )}
 
                         {activeTab === 'cabinets' && (
-                            <div className="mx-auto grid max-w-[960px] grid-cols-1 gap-6 animate-in fade-in slide-in-from-bottom-2 duration-300 sm:grid-cols-2">
+                            <div className="mx-auto grid max-w-[960px] grid-cols-1 gap-6 animate-in fade-in duration-300 sm:grid-cols-2">
                                 <div className="space-y-3">
                                     <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Cookie state</label>
                                     <p className="text-xs text-[var(--app-text-faint)]">Attached runs use and update this isolated state. Detached runs start with no cookies.</p>
-                                    <CustomSelect
+                                    <BubblgumSelect
                                         value={currentTask.cookieStateId === undefined ? 'cookies_default' : currentTask.cookieStateId || ''}
                                         onChange={(cookieStateId) => onUpdateTask({ cookieStateId: cookieStateId || null })}
                                         options={[...cookieStates.map(state => ({ value: state.id, label: `${state.name} (${state.cookies} cookies)` })), { value: '', label: 'No State' }]}
@@ -479,7 +479,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                 <div className="space-y-3">
                                     <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Download destination</label>
                                     <p className="text-xs text-[var(--app-text-faint)]">Downloads made by this automation are saved in this cabinet.</p>
-                                    <CustomSelect
+                                    <BubblgumSelect
                                         value={currentTask.downloadCabinetId || ''}
                                         onChange={(downloadCabinetId) => onUpdateTask({ downloadCabinetId })}
                                         options={cabinets.length ? cabinets.map(c => ({ value: c.id, label: `${c.name}${c.isDefault ? ' (Default)' : ''}`, icon: 'inventory_2' })) : [{ value: '', label: 'Loading cabinets…', disabled: true }]}
@@ -493,7 +493,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                         {activeTab === 'api' && <ApiTab currentTask={currentTask} onUpdateTask={onUpdateTask} />}
 
                         {activeTab === 'output' && (
-                            <div className="mx-auto max-w-[960px] space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="mx-auto max-w-[960px] space-y-6 animate-in fade-in duration-300">
                                 {/* Enable toggle */}
                                 <button
                                     role="switch"
@@ -514,7 +514,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                     {/* Provider dropdown */}
                                     <div className="space-y-2">
                                         <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Provider</label>
-                                        <CustomSelect
+                                        <BubblgumSelect
                                             value={currentTask.output.provider}
                                             onChange={(provider) => onUpdateTask({ output: { ...currentTask.output as TaskOutput, provider, credentialId: '', tableId: '' } })}
                                             options={[{ value: 'baserow' as const, label: 'Baserow' }]}
@@ -579,7 +579,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                             return filtered.length === 0 && !showNewCredForm ? (
                                                 <p className="text-xs text-[var(--app-text-faint)]">No credentials yet. Click <span className="text-[var(--app-text-muted)]">+ New</span> to add one.</p>
                                             ) : (
-                                                <CustomSelect
+                                                <BubblgumSelect
                                                     value={currentTask.output.credentialId}
                                                     onChange={(credentialId) => onUpdateTask({ output: { ...currentTask.output as TaskOutput, credentialId, databaseId: undefined, tableId: '' } })}
                                                     options={[{ value: '', label: 'Select credential…' }, ...filtered.map((credential) => ({ value: credential.id, label: credential.name }))]}
@@ -612,11 +612,11 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                         <div className="space-y-2 rounded-xl border border-[var(--app-border)] p-3">
                                             <p className="text-xs font-medium text-[var(--app-text)]">Existing Baserow destination</p>
                                             <p className="text-xs text-[var(--app-text-muted)]">Use a Baserow database token with read and create-row access. Create the database, table, and fields in Baserow first.</p>
-                                            <CustomSelect value={selectedDatabaseId}
+                                            <BubblgumSelect value={selectedDatabaseId}
                                                 onChange={databaseId => onUpdateTask({ output: { ...currentTask.output as TaskOutput, databaseId, tableId: '' } })}
                                                 options={[{ value: '', label: tablesLoading ? 'Loading databases…' : 'Choose database…' }, ...[...new Map(outputTables.map(t => [t.databaseId, { value: t.databaseId, label: t.databaseName }])).values()], ...(selectedDatabaseId && !outputTables.some(t => t.databaseId === selectedDatabaseId) ? [{ value: selectedDatabaseId, label: `Saved database ${selectedDatabaseId}` }] : [])]}
                                                 ariaLabel="Baserow database" />
-                                            {selectedDatabaseId && <CustomSelect value={currentTask.output.tableId}
+                                            {selectedDatabaseId && <BubblgumSelect value={currentTask.output.tableId}
                                                 onChange={tableId => onUpdateTask({ output: { ...currentTask.output as TaskOutput, databaseId: selectedDatabaseId, tableId, dedicated: false } })}
                                                 options={[{ value: '', label: 'Choose table…' }, ...outputTables.filter(t => t.databaseId === selectedDatabaseId).map(t => ({ value: t.id, label: t.name })), ...(currentTask.output.tableId && !outputTables.some(t => t.id === currentTask.output?.tableId && t.databaseId === selectedDatabaseId) ? [{ value: currentTask.output.tableId, label: `Saved table ${currentTask.output.tableId}` }] : [])]}
                                                 ariaLabel="Baserow table" />}
@@ -658,7 +658,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                         )}
 
                         {activeTab === 'history' && (
-                            <div className="mx-auto max-w-[960px] space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+                            <div className="mx-auto max-w-[960px] space-y-6 animate-in fade-in duration-300">
                                 <div className="flex items-center justify-between">
                                     <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Version History</label>
                                     <div className="flex items-center gap-3">

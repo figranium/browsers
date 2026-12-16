@@ -1,3 +1,4 @@
+import TactileButton from './common/TactileButton';
 import { useEffect, useState } from 'react';
 import TablerIcon from './TablerIcon';
 import BubblgumSelect from './common/BubblgumSelect';
@@ -72,18 +73,18 @@ export default function TemplatesScreen({ onImport }: TemplatesScreenProps) {
                 </div>
 
                 {loading ? <TemplateSkeletonGrid count={PAGE_SIZE} /> : null}
-                {!loading && error && !templates.length ? <div className="app-empty-state"><div className="app-empty-icon"><TablerIcon name="error" className="text-2xl" /></div><div><h3 className="text-sm font-bold theme-text">Templates are unavailable</h3><p className="mt-2 text-xs theme-text-faint">{error.replace(/_/g, ' ')}</p></div><button onClick={() => setRetry((value) => value + 1)} className="app-button-secondary"><TablerIcon name="refresh" /> Retry</button></div> : null}
-                {!loading && !error && !templates.length ? <div className="app-empty-state"><div className="app-empty-icon"><TablerIcon name="search_off" className="text-2xl" /></div><div><h3 className="text-sm font-bold theme-text">No matching templates</h3><p className="mt-2 text-xs theme-text-faint">Try a different search or category.</p></div>{query || category !== 'all' ? <button onClick={() => { setQuery(''); setSearch(''); setCategory('all'); setPage(0); }} className="app-button-secondary">Clear filters</button> : null}</div> : null}
+                {!loading && error && !templates.length ? <div className="app-empty-state"><div className="app-empty-icon"><TablerIcon name="error" className="text-2xl" /></div><div><h3 className="text-sm font-bold theme-text">Templates are unavailable</h3><p className="mt-2 text-xs theme-text-faint">{error.replace(/_/g, ' ')}</p></div><TactileButton onClick={() => setRetry((value) => value + 1)} className="app-button-secondary"><TablerIcon name="refresh" /> Retry</TactileButton></div> : null}
+                {!loading && !error && !templates.length ? <div className="app-empty-state"><div className="app-empty-icon"><TablerIcon name="search_off" className="text-2xl" /></div><div><h3 className="text-sm font-bold theme-text">No matching templates</h3><p className="mt-2 text-xs theme-text-faint">Try a different search or category.</p></div>{query || category !== 'all' ? <TactileButton onClick={() => { setQuery(''); setSearch(''); setCategory('all'); setPage(0); }} className="app-button-secondary">Clear filters</TactileButton> : null}</div> : null}
                 {templates.length ? <TemplateGallery templates={templates} onImport={onImport} /> : null}
-                {error && templates.length ? <div className="templates-load-more"><span role="alert">{error.replace(/_/g, ' ')}</span><button onClick={() => setRetry((value) => value + 1)} className="app-button-secondary">Retry</button></div> : null}
+                {error && templates.length ? <div className="templates-load-more"><span role="alert">{error.replace(/_/g, ' ')}</span><TactileButton onClick={() => setRetry((value) => value + 1)} className="app-button-secondary">Retry</TactileButton></div> : null}
                 {!loading && !error && templates.length > 0 && total > PAGE_SIZE ? <nav className="templates-pagination" aria-label="Template pages">
-                    <button type="button" className="app-button-secondary" onClick={() => setPage((value) => Math.max(0, value - 1))} disabled={page === 0}>
+                    <TactileButton type="button" className="app-button-secondary" onClick={() => setPage((value) => Math.max(0, value - 1))} disabled={page === 0}>
                         <TablerIcon name="arrow_back" /> Previous
-                    </button>
+                    </TactileButton>
                     <span aria-live="polite">Showing {page * PAGE_SIZE + 1}–{page * PAGE_SIZE + templates.length} of {total}</span>
-                    <button type="button" className="app-button-secondary" onClick={() => setPage((value) => value + 1)} disabled={(page + 1) * PAGE_SIZE >= total}>
+                    <TactileButton type="button" className="app-button-secondary" onClick={() => setPage((value) => value + 1)} disabled={(page + 1) * PAGE_SIZE >= total}>
                         Next <TablerIcon name="arrow_back" className="rotate-180" />
-                    </button>
+                    </TactileButton>
                 </nav> : null}
             </section>
         </div>

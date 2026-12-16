@@ -1,3 +1,4 @@
+import TactileButton from './common/TactileButton';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import TablerIcon from './TablerIcon';
@@ -20,7 +21,7 @@ function GlassInput({ dialog, close }: { dialog: Dialog; close: () => void }) {
             <div><p className="text-xs font-bold tracking-[.28em] theme-text-faint">Cabinets</p><h2 className="mt-1 text-lg font-bold theme-text">{dialog.title}</h2></div>
             <label className="mt-7 block text-xs font-bold tracking-[.18em] theme-text-muted">{dialog.label}</label>
             <input autoFocus value={value} onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') close(); }} className="mt-2 w-full rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-input)] px-4 py-3 text-sm theme-text outline-none focus:ring-2 focus:ring-[var(--app-accent)]" />
-            <div className="mt-6 flex gap-3"><button className="app-button-secondary flex-1 justify-center" onClick={close}>Cancel</button><button className="app-button-primary flex-1 justify-center" onClick={submit}>{dialog.confirm}</button></div>
+            <div className="mt-6 flex gap-3"><TactileButton className="app-button-secondary flex-1 justify-center" onClick={close}>Cancel</TactileButton><TactileButton className="app-button-primary flex-1 justify-center" onClick={submit}>{dialog.confirm}</TactileButton></div>
         </div>
     </div>;
 }
@@ -91,7 +92,7 @@ export default function CabinetsScreen({ onConfirm, onNotify }: { onConfirm: (r:
             }, 'Cabinet deleted');
         }
     };
-    const button = (label: string, icon: string, run: () => void, disabled = false, danger = false) => <button className={`${danger ? 'app-button-danger' : 'app-button-secondary'} cursor-pointer disabled:cursor-not-allowed`} title={label} aria-label={label} onClick={run} disabled={disabled}><TablerIcon name={icon} className="text-base" /><span className="hidden xl:inline">{label}</span></button>;
+    const button = (label: string, icon: string, run: () => void, disabled = false, danger = false) => <TactileButton className={`${danger ? 'app-button-danger' : 'app-button-secondary'} cursor-pointer disabled:cursor-not-allowed`} title={label} aria-label={label} onClick={run} disabled={disabled}><TablerIcon name={icon} className="text-base" /><span className="hidden xl:inline">{label}</span></TactileButton>;
     const menuButton = (label: string, icon: string, onClick: () => void, danger = false) => <button className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold ${danger ? 'text-red-400 hover:bg-red-500/10' : 'theme-text theme-hover'}`} onClick={onClick}><TablerIcon name={icon} />{label}</button>;
 
     return <main className="app-page custom-scrollbar animate-in fade-in duration-500">

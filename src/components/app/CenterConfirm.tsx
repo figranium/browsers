@@ -1,4 +1,5 @@
-import { Button } from 'bubblgum';
+import { AlertDialog, Button, ButtonGroup } from 'bubblgum';
+import { useEffect, useRef, useState } from 'react';
 import { ConfirmRequest } from '../../types';
 
 interface CenterConfirmProps {
@@ -6,22 +7,25 @@ interface CenterConfirmProps {
     onResolve: (result: boolean) => void;
 }
 
-const CenterConfirm: React.FC<CenterConfirmProps> = ({ request, onResolve }) => {
+export default function CenterConfirm({ request, onResolve }: CenterConfirmProps) {
+    const [open, setOpen] = useState(true);
+    const result = useRef<boolean | undefined>(undefined);
+    const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    useEffect(() => () => clearTimeout(timer.current), []);
+    const resolve = (value: boolean) => {
+        if (result.current !== undefined) return;
+        result.current = value;
+        setOpen(false);
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+        timer.current = setTimeout(() => onResolve(value), reduced ? 0 : 400);
+    };
     return (
-        <div className="theme-modal-backdrop fixed inset-0 z-[201] flex items-center justify-center backdrop-blur-sm px-6">
-            <div
-                className="w-full max-w-md rounded-[32px] p-8 text-center"
-                style={{ background: 'var(--app-surface)' }}
-            >
-                <p className="text-sm font-semibold tracking-normal" style={{ color: 'var(--app-text-faint)' }}>{request.title ?? 'Confirm'}</p>
-                <p className="mt-4 text-sm" style={{ color: 'var(--app-text)', fontFamily: "'Bubblgum Sans', sans-serif" }}>{request.message}</p>
-                <div className="mt-6 flex gap-4 bg-confirm-actions">
-                    <Button variant="secondary" onClick={() => onResolve(false)}>{request.cancelLabel ?? 'Cancel'}</Button>
-                    <Button variant="primary" onClick={() => onResolve(true)}>{request.confirmLabel ?? 'Confirm'}</Button>
-                </div>
-            </div>
-        </div>
+        <AlertDialog open={open} title={request.title ?? 'Confirm'} onClose={() => resolve(false)}
+            actions={<ButtonGroup label="Confirmation actions">
+                <Button variant="secondary" onClick={() => resolve(false)}>{request.cancelLabel ?? 'Cancel'}</Button>
+                <Button variant="primary" onClick={() => resolve(true)}>{request.confirmLabel ?? 'Confirm'}</Button>
+            </ButtonGroup>}>
+            <p className="text-sm theme-text">{request.message}</p>
+        </AlertDialog>
     );
-};
-
-export default CenterConfirm;
+}

@@ -1,3 +1,4 @@
+import TactileButton from '../common/TactileButton';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import TablerIcon from '../TablerIcon';
@@ -123,24 +124,24 @@ const ApiKeyRow: React.FC<{
                         </span>
                     </div>
                     {!config.readOnly && (
-                        <button
+                        <TactileButton
                             onClick={handleEditStart}
                             disabled={config.loading || config.saving}
                             className="app-button-secondary px-6 text-xs font-bold tracking-wide disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
                         >
                             <TablerIcon name="edit" className="text-base" />
                             Edit
-                        </button>
+                        </TactileButton>
                     )}
                     {config.onRegenerate && (
-                        <button
+                        <TactileButton
                             onClick={handleRegenerate}
                             disabled={config.loading || config.saving}
                             className="app-button-primary px-6 text-xs font-bold tracking-wide disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed flex items-center gap-2"
                         >
                             <TablerIcon name="autorenew" className="text-base" />
                             {config.saving ? 'Generating...' : 'Regenerate'}
-                        </button>
+                        </TactileButton>
                     )}
                     {config.showCopyButton && config.value && (
                         <CopyButton

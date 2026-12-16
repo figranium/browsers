@@ -15,6 +15,14 @@ globalThis.EventSource = window.EventSource = class { close() {} addEventListene
 window.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
 window.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
 window.Element.prototype.scrollIntoView = () => {};
+// JSDOM does not lay out elements. Supply realistic control dimensions to
+// exercise the actual SoftBody runtime instead of its no-size fallback.
+Object.defineProperty(window.HTMLElement.prototype, 'offsetWidth', { configurable: true, get() {
+    return this.matches?.('.sidebar-nav-action') ? 48 : this.matches?.('.tactile-button, .bg-action') ? 120 : 0;
+}});
+Object.defineProperty(window.HTMLElement.prototype, 'offsetHeight', { configurable: true, get() {
+    return this.matches?.('.tactile-button, .bg-action') ? 48 : 0;
+}});
 window.Element.prototype.animate = () => ({cancel() {}, finished: Promise.resolve()});
 window.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {} });
 const fixtures = {
@@ -110,7 +118,17 @@ try {
         console.log('Empty workspace passed.');
     } else {
         await find('.app-list-row');
-        await find('aside button[data-testid="sidebar-dashboard"]');
+        const nav = await find('aside button[data-testid="sidebar-dashboard"]');
+        assert.equal(nav.getAttribute('aria-current'), 'page');
+        const path = nav.querySelector('.tactile-skin path');
+        assert.ok(path.getAttribute('d'), 'Sidebar uses actual SoftBody geometry');
+        const resting = path.getAttribute('d');
+        nav.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', bubbles: true }));
+        await wait(() => path.getAttribute('d') !== resting, 'Pressed button deforms');
+        nav.dispatchEvent(new KeyboardEvent('keyup', { key: ' ', bubbles: true }));
+        document.documentElement.dataset.motion = 'reduce';
+        await wait(() => path.getAttribute('d') === resting, 'Reduced motion restores the static capsule');
+        delete document.documentElement.dataset.motion;
         assert.equal(document.querySelector('h1').textContent, 'Overview');
         assert.equal(document.querySelectorAll('.app-list-row').length, 2);
         const sort = await find('button[role="combobox"][aria-label="Sort Tasks"]');
@@ -149,6 +167,18 @@ try {
         taskName.blur();
         await wait(() => savedTask?.id === 'saved-task' && location.pathname === '/tasks/saved-task', 'Named task should autosave and receive a server ID');
         assert.equal(savedTask.name, 'Saved workspace task');
+        await click('Configure On Execution triggers and start settings');
+        const entryDialog = await find('[role="dialog"][aria-labelledby="config-modal-title"]');
+        assert.ok(entryDialog.querySelector('.bg-chain'), 'Execution mode uses Bubblgum segmented control');
+        const cookie = await find('button[role="combobox"][aria-label="Attached cookie state"]');
+        cookie.focus();
+        cookie.click();
+        await wait(() => cookie.getAttribute('aria-expanded') === 'true', 'Cookie state selection opens');
+        cookie.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        await wait(() => cookie.getAttribute('aria-expanded') === 'false', 'Escape closes cookie dropdown');
+        assert.ok(entryDialog.isConnected, 'Escape from the dropdown does not dismiss the execution dialog');
+        (await find('[role="dialog"] button[aria-label="Close"]')).click();
+        await wait(() => !entryDialog.isConnected, 'Close execution modal');
         await click('Open Results Drawer');
         assert.equal(document.querySelector('#task-results-content').hasAttribute('inert'), false);
         await click('Close Results Drawer');
@@ -172,7 +202,14 @@ try {
         await click('Auto');
         await wait(() => localStorage.getItem('figranium.theme') === 'auto', 'Auto selected');
         assert.equal(document.documentElement.dataset.accent, 'blue');
-        console.log('Original workspace, search, export, task autosave, editor and appearance passed.');
+        assert.equal(document.querySelector('aside button[aria-current="page"]').getAttribute('aria-label'), 'Settings (Alt/Option + 5)');
+        (await find('button[aria-label^="Executions ("]')).click();
+        await click('Clear all');
+        const confirm = await find('dialog[role="alertdialog"][open]');
+        assert.ok(confirm.textContent.includes('Clear all executions?'));
+        await click('Cancel');
+        await wait(() => !confirm.isConnected, 'Cancel releases native alert dialog');
+        console.log('Workspace, SoftBody motion, editor dropdowns, alert dialog, search, export, autosave and appearance passed.');
     }
 } finally {
     window.close();

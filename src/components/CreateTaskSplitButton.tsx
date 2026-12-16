@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import TablerIcon from './TablerIcon';
+import TactileButton from './common/TactileButton';
 
 interface CreateTaskSplitButtonProps {
     onStartFromScratch: () => void;
@@ -78,10 +79,10 @@ export default function CreateTaskSplitButton({ onStartFromScratch, onCreateFrom
                 if (!rootRef.current?.contains(event.relatedTarget)) setOpen(false);
             }}
         >
-            <button type="button" onClick={onStartFromScratch} className="create-task-split-main" title="Create new Task (Alt/Option + N)">
+            <TactileButton type="button" onClick={onStartFromScratch} className="create-task-split-main" title="Create new Task (Alt/Option + N)">
                 <TablerIcon name="add" className="text-base" /> {compact ? 'Create' : 'Create Task'}
-            </button>
-            <button
+            </TactileButton>
+            <TactileButton
                 ref={toggleRef}
                 type="button"
                 className="create-task-split-toggle"
@@ -98,7 +99,7 @@ export default function CreateTaskSplitButton({ onStartFromScratch, onCreateFrom
                 }}
             >
                 <TablerIcon name="expand_more" className={`text-base transition-transform ${open ? 'rotate-180' : ''}`} />
-            </button>
+            </TactileButton>
             {open ? (
                 <div ref={menuRef} id={menuId} className="create-task-split-menu" role="menu" aria-label="Create task options" onKeyDown={handleMenuKey}>
                     <button type="button" role="menuitem" tabIndex={-1} onClick={() => choose(onStartFromScratch)}>

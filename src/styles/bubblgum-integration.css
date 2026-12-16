@@ -97,8 +97,7 @@ button, input, select, textarea { font-family: inherit; }
 .bg-confirm-actions .bg-action { flex: 1; min-width: 0; }
 .bg-confirm-actions .bg-action[data-variant="secondary"] { --bg-fill: var(--app-input); color: var(--app-text); }
 @media (max-width: 640px) {
-    .app-toolbar .bg-compact-select { min-width: 0; }
-.app-panel:has(.bg-select-trigger[aria-expanded="true"]) { overflow: visible; }
+    .app-toolbar .bg-compact-select { width: 100%; min-width: 0; }
 }
 
 /* Bubblgum typography: normal reading weight, medium controls, semibold
@@ -127,3 +126,91 @@ button, input, select, textarea { font-family: inherit; }
 .bg-confirm-actions .bg-action[data-variant="primary"] {
     --bg-fill: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand);
 }
+
+/* Native workspace actions keep their original semantics and layout while
+   Bubblgum renders a freely deforming capsule behind the stable hit target. */
+.tactile-button {
+    position: relative; isolation: isolate; overflow: visible;
+    border-radius: 999px; transition: color 160ms ease;
+    --tactile-fill: transparent;
+}
+.tactile-button:not([data-tactile-ready]) { background: var(--tactile-fill); }
+.tactile-button[data-tactile-ready] { background: transparent; border-color: transparent; }
+.tactile-button .tactile-skin {
+    position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible;
+    fill: var(--tactile-fill); pointer-events: none; z-index: -1;
+}
+.tactile-button .tactile-content {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: inherit; min-width: 0; pointer-events: none;
+}
+.tactile-button:hover { transform: none; filter: none; }
+.tactile-button:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 3px; }
+.tactile-button:disabled { opacity: .5; }
+.tactile-button:disabled:hover { transform: none; }
+.tactile-button.app-button-primary,
+.tactile-button.create-task-split-main, .tactile-button.create-task-split-toggle {
+    --tactile-fill: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand);
+}
+.tactile-button.app-button-secondary, .tactile-button.app-button-icon,
+.tactile-button.appearance-color { --tactile-fill: var(--app-input); }
+.tactile-button.app-button-secondary:hover, .tactile-button.app-button-icon:hover {
+    --tactile-fill: var(--app-surface-2);
+}
+.tactile-button.app-button-danger {
+    --tactile-fill: color-mix(in srgb, var(--bubblgum-role-error) 16%, var(--app-surface));
+}
+.tactile-button.app-button-danger:hover { --tactile-fill: color-mix(in srgb, var(--bubblgum-role-error) 25%, var(--app-surface)); }
+.tactile-button.appearance-color[aria-pressed="true"] {
+    --tactile-fill: color-mix(in srgb, var(--bubblgum-role-brand) 20%, var(--app-surface));
+}
+.create-task-split { gap: 4px; }
+.tactile-button.create-task-split-main, .tactile-button.create-task-split-toggle { border-radius: 999px; border-color: transparent; }
+.tactile-button.create-task-split-toggle { width: 40px; height: 40px; }
+.sidebar-nav-action { color: var(--app-text-muted); }
+.sidebar-nav-action:hover { --tactile-fill: var(--app-surface-2); color: var(--app-text); }
+.sidebar-nav-action[aria-current="page"] {
+    --tactile-fill: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand);
+}
+.bg-run-control .bg-action { --bg-fill: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand); }
+.bg-action[data-variant="secondary"]:not([data-selected="true"]) { --bg-fill: var(--app-surface-2); color: var(--app-text); }
+.bg-action[data-selected="true"], .bg-action[data-variant="primary"] { --bg-fill: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand); }
+/* Flat workspace surfaces rather than ubiquitous rounded rectangular tiles. */
+.app-panel { border-radius: 0; background: transparent; border: 0; box-shadow: none; }
+.app-metrics { background: transparent; border-radius: 0; border-block-end: 1px solid var(--app-border); }
+.template-card { background: transparent; border-radius: 0; border: 0; border-block-end: 1px solid var(--app-border); box-shadow: none; }
+.template-card:hover, .template-card:focus-visible { box-shadow: none; background: var(--app-surface-3); }
+
+/* Start node: an explicit, colorful trigger with flat supporting details. */
+.canvas-workflow .canvas-execution-card { background: transparent !important; box-shadow: none; border: 0; }
+.execution-entry-header { display: flex; align-items: center; gap: 8px; }
+.execution-entry-header > .bg-action:first-child { flex: 1; min-width: 0; }
+.execution-entry-header > .bg-action:first-child .bg-content { width: 100%; justify-content: flex-start; padding-inline: 18px; }
+.execution-entry-header > .bg-action:first-child .bg-content > svg:last-child { margin-left: auto; }
+.execution-entry-details {
+    display: flex; flex-direction: column; gap: 8px; padding: 12px 18px 14px;
+    background: var(--app-surface); border-radius: 0;
+}
+.execution-entry-port { background: var(--bubblgum-role-brand); }
+.execution-mode-control .bg-action { font-size: 13px; }
+.editor-action-bar { background: var(--app-surface); border: 0; box-shadow: none; }
+.editor-top-bar { background: var(--app-surface); box-shadow: none; }
+.editor-action-bar .bg-action { font-size: 13px; }
+.bg-dialog { margin: auto; background: var(--app-surface); border-radius: 24px; }
+.bg-dialog::backdrop { background: var(--app-modal-backdrop); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.bg-dialog .bg-heading h2 { font-variation-settings: 'ROND' 90; }
+.bg-dialog .bg-modal-actions .bg-chain { min-height: 56px; }
+.workspace-notice { width: min(384px, calc(100vw - 48px)); }
+.workspace-notice .bg-toast, .workspace-notice .bg-alert { width: 100%; background: var(--app-surface-2); font-size: 13px; overflow-wrap: anywhere; }
+.workspace-notice .bg-alert { border-radius: 20px; }
+.workspace-notice .bg-banner { display: flex; align-items: center; justify-content: space-between; }
+.workspace-notice .bg-toast > span, .workspace-notice .bg-banner > span { flex: 1; min-width: 0; }
+
+.theme-modal-backdrop, .editor-results-drawer, .editor-top-bar, .editor-action-bar {
+    backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.theme-modal-elevation { box-shadow: none; }
+
+.settings-nav-item { border-radius: 999px; }
+.settings-nav-item-active { background: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand); }
+.settings-nav-item-active:hover { background: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand); }

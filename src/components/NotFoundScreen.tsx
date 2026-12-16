@@ -1,3 +1,4 @@
+import TactileButton from './common/TactileButton';
 import TablerIcon from './TablerIcon';
 
 interface NotFoundScreenProps {
@@ -19,13 +20,13 @@ const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
                 <h2 className="text-2xl font-bold tracking-tight theme-text">{title}</h2>
                 <p className="text-xs theme-text-faint">{subtitle}</p>
                 {onBack && (
-                    <button
+                    <TactileButton
                         onClick={onBack}
                         className="app-button-primary"
                     >
                         <TablerIcon name="arrow_back" className="text-base" />
                         Back
-                    </button>
+                    </TactileButton>
                 )}
             </div>
         </main>

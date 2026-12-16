@@ -5,7 +5,8 @@ import TablerIcon from '../TablerIcon';
 import RichInput from '../RichInput';
 import CodeEditor from '../CodeEditor';
 import { ACTION_CATALOG } from './actionCatalog';
-import CustomSelect, { CustomCombobox } from '../common/CustomSelect';
+import { CustomCombobox } from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 import BlockConfigWorkspace from './BlockConfigWorkspace';
 import ConfigModalShell from './ConfigModalShell';
 import useVariableInsertion from './useVariableInsertion';
@@ -265,7 +266,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
 
                 {action.type === 'click' && field('Click Type',
                     inputWrap(
-                        <CustomSelect
+                        <BubblgumSelect
                             value={action.clickType || 'single'}
                             onChange={(clickType) => onUpdate(action.id, { clickType }, true)}
                             options={CLICK_TYPE_OPTIONS}
@@ -276,7 +277,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                 )}
 
                 {action.type === 'upload' && <>
-                    {field('Cabinet', <CustomSelect
+                    {field('Cabinet', <BubblgumSelect
                         value={action.cabinetId || ''}
                         onChange={(cabinetId) => onUpdate(action.id, { cabinetId }, true)}
                         options={cabinets.length ? [{ value: '', label: 'Default cabinet' }, ...cabinets.map(c => ({ value: c.id, label: c.name, icon: 'inventory_2' }))] : [{ value: '', label: 'Loading cabinets…', disabled: true }]}
@@ -356,7 +357,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                 {/* Type mode */}
                 {action.type === 'type' && field('Mode',
                     inputWrap(
-                        <CustomSelect
+                        <BubblgumSelect
                             value={action.typeMode || 'replace'}
                             onChange={(value) => onUpdate(action.id, { typeMode: value }, true)}
                             options={TYPE_MODE_OPTIONS}
@@ -402,7 +403,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                             ))}
                         </div>
                         {inputWrap(
-                            <CustomSelect
+                            <BubblgumSelect
                                 value={baseKey}
                                 onChange={(value) => onUpdate(action.id, { key: buildPressKey(modifiers, value) }, true)}
                                 options={[{ value: '', label: 'Select key' }, ...PRESS_BASE_KEYS.map((key) => ({ value: key, label: key }))]}
@@ -458,7 +459,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                             </div>
                             <div className="space-y-1">
                                 <span className="text-xs font-bold text-gray-500 tracking-wide pl-1">Type</span>
-                                <CustomSelect
+                                <BubblgumSelect
                                     value={condVarType}
                                     onChange={(nextType) => {
                                         const nextOps = conditionOps[nextType] || conditionOps.string;
@@ -479,7 +480,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                             </div>
                             <div className="space-y-1">
                                 <span className="text-xs font-bold text-gray-500 tracking-wide pl-1">Relation</span>
-                                <CustomSelect
+                                <BubblgumSelect
                                     value={opValue}
                                     onChange={(value) => onUpdate(action.id, { conditionOp: value }, true)}
                                     options={ops}
@@ -588,7 +589,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
 
                 {/* Stop */}
                 {action.type === 'stop' && field('Outcome',
-                    <CustomSelect
+                    <BubblgumSelect
                         value={action.value || 'success'}
                         onChange={(value) => onUpdate(action.id, { value }, true)}
                         options={[
@@ -601,7 +602,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
 
                 {/* Start Task */}
                 {action.type === 'start' && field('Task',
-                    <CustomSelect
+                    <BubblgumSelect
                         value={action.value || ''}
                         onChange={(value) => onUpdate(action.id, { value }, true)}
                         options={availableTasks.length
@@ -630,7 +631,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                     <div className="grid grid-cols-3 gap-3">
                         <div className="space-y-1.5">
                             <label className="text-xs font-bold text-gray-600 tracking-wide pl-1">Method</label>
-                            <CustomSelect
+                            <BubblgumSelect
                                 value={httpMethod}
                                 onChange={(value) => onUpdate(action.id, { method: value }, true)}
                                 options={[
@@ -722,7 +723,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                     )}
                     <div className="space-y-1.5">
                         <label className="text-xs font-bold text-gray-600 tracking-wide pl-1">Captcha Type (Optional)</label>
-                        <CustomSelect
+                        <BubblgumSelect
                             value={action.captchaType || ''}
                             onChange={(value) => onUpdate(action.id, { captchaType: (value || undefined) as Action['captchaType'] }, true)}
                             options={[

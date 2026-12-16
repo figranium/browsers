@@ -1,3 +1,4 @@
+import TactileButton from '../common/TactileButton';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { isCloud } from '../../platform/runtime';
@@ -177,7 +178,7 @@ export default function TwoFactorPanel({ onNotify }: { onNotify: (message: strin
         body = (
             <div className="mt-4 space-y-3">
                 <p role="alert" className="text-xs theme-text-muted">Two-factor status is unavailable.</p>
-                <button type="button" className="app-button-secondary" onClick={() => void loadStatus()}>Try again</button>
+                <TactileButton type="button" className="app-button-secondary" onClick={() => void loadStatus()}>Try again</TactileButton>
             </div>
         );
     } else if (!status && !recoveryCodes) {
@@ -192,8 +193,8 @@ export default function TwoFactorPanel({ onNotify }: { onNotify: (message: strin
                     ))}
                 </div>
                 <div className="flex flex-wrap gap-3">
-                    <button type="button" className="app-button-secondary" onClick={downloadRecoveryCodes}>Download codes (.txt)</button>
-                    <button type="button" className="app-button-primary" onClick={() => setRecoveryCodes(null)}>I have saved these codes</button>
+                    <TactileButton type="button" className="app-button-secondary" onClick={downloadRecoveryCodes}>Download codes (.txt)</TactileButton>
+                    <TactileButton type="button" className="app-button-primary" onClick={() => setRecoveryCodes(null)}>I have saved these codes</TactileButton>
                 </div>
             </div>
         );
@@ -216,8 +217,8 @@ export default function TwoFactorPanel({ onNotify }: { onNotify: (message: strin
                         />
                     </div>
                     <div className="flex flex-wrap gap-3">
-                        <button type="submit" disabled={busy || code.trim().length !== 6} className="app-button-primary disabled:opacity-50">Turn on</button>
-                        <button type="button" disabled={busy} className="app-button-secondary disabled:opacity-50" onClick={() => { setEnrollment(null); setCode(''); setLocalError(''); }}>Cancel</button>
+                        <TactileButton type="submit" disabled={busy || code.trim().length !== 6} className="app-button-primary disabled:opacity-50">Turn on</TactileButton>
+                        <TactileButton type="button" disabled={busy} className="app-button-secondary disabled:opacity-50" onClick={() => { setEnrollment(null); setCode(''); setLocalError(''); }}>Cancel</TactileButton>
                     </div>
                 </form>
             </div>
@@ -230,8 +231,8 @@ export default function TwoFactorPanel({ onNotify }: { onNotify: (message: strin
                 </p>
                 {credentialFields}
                 <div className="flex flex-wrap gap-3">
-                    <button type="button" disabled={busy || !password || !code.trim()} onClick={() => void regenerateCodes()} className="app-button-secondary disabled:opacity-50">Replace recovery codes</button>
-                    <button type="button" disabled={busy || !password || !code.trim()} onClick={() => void disableTwoFactor()} className="app-button-secondary disabled:opacity-50">Turn off two-factor</button>
+                    <TactileButton type="button" disabled={busy || !password || !code.trim()} onClick={() => void regenerateCodes()} className="app-button-secondary disabled:opacity-50">Replace recovery codes</TactileButton>
+                    <TactileButton type="button" disabled={busy || !password || !code.trim()} onClick={() => void disableTwoFactor()} className="app-button-secondary disabled:opacity-50">Turn off two-factor</TactileButton>
                 </div>
             </div>
         );
@@ -249,7 +250,7 @@ export default function TwoFactorPanel({ onNotify }: { onNotify: (message: strin
                         className={inputClass}
                     />
                 </div>
-                <button type="button" disabled={busy || !password} onClick={() => void startSetup()} className="app-button-primary disabled:opacity-50">Set up two-factor</button>
+                <TactileButton type="button" disabled={busy || !password} onClick={() => void startSetup()} className="app-button-primary disabled:opacity-50">Set up two-factor</TactileButton>
             </div>
         );
     }

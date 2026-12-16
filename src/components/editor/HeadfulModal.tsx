@@ -1,3 +1,4 @@
+import TactileButton from '../common/TactileButton';
 import { isCloud } from '../../platform/runtime';
 import React, { useEffect, useRef, useState } from 'react';
 import TablerIcon from '../TablerIcon';
@@ -162,7 +163,7 @@ const HeadfulModal: React.FC<HeadfulModalProps> = ({
                     )}
                     {viewerError && (
                         <div role="alert" className="absolute inset-0 theme-surface flex items-center justify-center p-8 text-center theme-text">
-                            <div><p>{viewerError}</p><button type="button" className="app-button-primary mt-4" onClick={() => { setViewerError(null); setViewerReady(false); setViewerAttempt(v => v + 1); }}>Retry viewer</button></div>
+                            <div><p>{viewerError}</p><TactileButton type="button" className="app-button-primary mt-4" onClick={() => { setViewerError(null); setViewerReady(false); setViewerAttempt(v => v + 1); }}>Retry viewer</TactileButton></div>
                         </div>
                     )}
                     {(useNovnc || isCloud) && !viewerReady && !viewerError && <div className="absolute inset-0 pointer-events-none flex items-center justify-center theme-surface-3 theme-text-muted text-sm">Connecting to browser…</div>}
@@ -170,7 +171,7 @@ const HeadfulModal: React.FC<HeadfulModalProps> = ({
                         <p className="text-sm font-semibold theme-text">Save password for {passwordCandidate.domain}?</p>
                         <p className="mt-1 text-xs theme-text-muted">{passwordCandidate.username || 'No username detected'} · Save or update a Login in the Figranium 1Password vault.</p>
                         {passwordSaveError && <p role="alert" className="mt-2 text-xs text-red-500">{passwordSaveError}</p>}
-                        <div className="mt-4 flex justify-end gap-2"><button type="button" disabled={passwordSaving} className="app-button-secondary" onClick={() => answerPasswordPrompt('dismiss')}>Not now</button><button type="button" disabled={passwordSaving} className="app-button-primary" onClick={() => answerPasswordPrompt('save')}>{passwordSaving ? 'Saving…' : 'Save password'}</button></div>
+                        <div className="mt-4 flex justify-end gap-2"><TactileButton type="button" disabled={passwordSaving} className="app-button-secondary" onClick={() => answerPasswordPrompt('dismiss')}>Not now</TactileButton><TactileButton type="button" disabled={passwordSaving} className="app-button-primary" onClick={() => answerPasswordPrompt('save')}>{passwordSaving ? 'Saving…' : 'Save password'}</TactileButton></div>
                     </div>}
                 </div>
             </div>
