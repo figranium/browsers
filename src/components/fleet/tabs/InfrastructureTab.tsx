@@ -74,7 +74,7 @@ const InfrastructureTab: React.FC<InfrastructureTabProps> = ({ proxies, fleetCon
 
     return (
         <div className="h-full overflow-y-auto custom-scrollbar">
-            <div className="p-4 space-y-6 font-questrial">
+            <div className="p-4 space-y-6 font-sans">
                 <div className="flex items-center justify-between">
                     <h3 className="text-xs font-bold text-gray-500">Proxy Presets</h3>
                     <span className="text-xs text-gray-500 font-space-mono">{proxies.length} preset(s)</span>

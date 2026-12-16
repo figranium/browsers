@@ -1,3 +1,5 @@
+import { Button } from 'bubblgum';
+import { IconDownload, IconUpload } from '@tabler/icons-react';
 import { authorizedCloudFetch } from '../platform/api';
 import { isCloud } from '../platform/runtime';
 import React, { memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -159,12 +161,8 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                             <h1 className="app-page-title">Overview</h1>
                         </div>
                         <div className="app-toolbar">
-                            <button onClick={() => { setSelectedTaskIds([]); setIsExportModalOpen(true); }} className="app-button-secondary" title="Export Tasks">
-                                <TablerIcon name="download" className="text-base" /> Export
-                            </button>
-                            <button onClick={() => fileInputRef.current?.click()} className="app-button-secondary" title="Import Tasks">
-                                <TablerIcon name="upload" className="text-base" /> Import
-                            </button>
+                            <span className="bg-compact-control"><Button variant="secondary" size="small" title="Export Tasks" icon={IconDownload} onClick={() => { setSelectedTaskIds([]); setIsExportModalOpen(true); }}>Export</Button></span>
+                            <span className="bg-compact-control"><Button variant="secondary" size="small" title="Import Tasks" icon={IconUpload} onClick={() => fileInputRef.current?.click()}>Import</Button></span>
                             <CreateTaskSplitButton onStartFromScratch={onNewTask} onCreateFromTemplate={onCreateFromTemplate} />
                             <input ref={fileInputRef} type="file" accept="application/json" multiple className="hidden" onChange={handleFileChange} />
                         </div>

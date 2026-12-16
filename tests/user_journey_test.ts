@@ -34,19 +34,19 @@ async function run(): Promise<void> {
         await page.waitForTimeout(1000);
 
         console.log('Waiting for authentication input field...');
-        await page.waitForSelector('input[id="auth-email"]', { timeout: 5000 });
+        await page.waitForSelector('input[name=auth-email]', { timeout: 5000 });
 
-        const isSetup = await page.locator('input[id="auth-name"]').count() > 0;
+        const isSetup = await page.locator('input[name=auth-name]').count() > 0;
 
         if (isSetup) {
             console.log('Admin account setup detected. Filling setup form...');
-            await page.fill('input[id="auth-name"]', 'Admin User');
+            await page.fill('input[name=auth-name]', 'Admin User');
             await page.waitForTimeout(500);
-            await page.fill('input[id="auth-email"]', 'user@example.com');
+            await page.fill('input[name=auth-email]', 'user@example.com');
             await page.waitForTimeout(500);
-            await page.fill('input[id="auth-pass"]', 'PASSWORD');
+            await page.fill('input[name=auth-pass]', 'PASSWORD');
             await page.waitForTimeout(500);
-            await page.fill('input[id="auth-pass-confirm"]', 'PASSWORD');
+            await page.fill('input[name=auth-pass-confirm]', 'PASSWORD');
             await page.waitForTimeout(500);
 
             console.log('Clicking Create Account...');
@@ -54,9 +54,9 @@ async function run(): Promise<void> {
             await page.waitForTimeout(2000);
         } else {
             console.log('Login screen detected. Filling login form...');
-            await page.fill('input[id="auth-email"]', 'user@example.com');
+            await page.fill('input[name=auth-email]', 'user@example.com');
             await page.waitForTimeout(500);
-            await page.fill('input[id="auth-pass"]', 'PASSWORD');
+            await page.fill('input[name=auth-pass]', 'PASSWORD');
             await page.waitForTimeout(500);
 
             console.log('Clicking Authenticate...');

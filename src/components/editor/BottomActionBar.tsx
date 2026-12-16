@@ -1,4 +1,6 @@
 import React from 'react';
+import { LoadingButton } from 'bubblgum';
+import { IconPlayerPlay } from '@tabler/icons-react';
 import TablerIcon from '../TablerIcon';
 
 interface BottomActionBarProps {
@@ -24,20 +26,13 @@ const BottomActionBar: React.FC<BottomActionBarProps> = ({
 }) => {
     return (
         <div className="editor-action-bar fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 p-2 rounded-3xl backdrop-blur-xl">
-            <button
-                onClick={onRun}
-                disabled={isExecuting || isHeadfulOpen || isHeadfulStarting}
-                className="editor-action-primary h-12 min-w-[168px] px-6 rounded-2xl font-bold text-xs tracking-[0.12em] transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed focus:outline-none focus-visible:ring-2"
-                title="Run Task (Ctrl + Enter)"
-                aria-label="Run Task (Ctrl + Enter)"
-            >
-                {isExecuting ? (
-                    <div className="editor-action-spinner w-3 h-3 border-2 rounded-full animate-spin" />
-                ) : <TablerIcon name="play_arrow" className="text-sm" />}
-                <span>
-                    {isStopping ? 'Stopping...' : (isExecuting ? 'Running...' : 'Run Task')}
-                </span>
-            </button>
+            <span className="bg-run-control">
+                <LoadingButton icon={IconPlayerPlay} loading={isExecuting} loadingLabel={isStopping ? 'Stopping...' : 'Running...'}
+                    disabled={isExecuting || isHeadfulOpen || isHeadfulStarting}
+                    title="Run Task (Ctrl + Enter)" label="Run Task (Ctrl + Enter)" onClick={onRun}>
+                    Run Task
+                </LoadingButton>
+            </span>
             {isExecuting && (
                 <button
                     onClick={() => onStop?.()}

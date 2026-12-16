@@ -1,113 +1,86 @@
 import { isCloud } from '../platform/runtime';
-import { useState, useCallback, useEffect } from 'react';
-import { THEMES, ThemeDefinition, ThemePreference, AUTO_THEME_ID, DEFAULT_THEME_PREFERENCE, isThemePreference, resolveThemePreference, applyThemeVars } from '../utils/theme';
+import { useState, useCallback, useEffect, useRef } from 'react';
+import { THEMES, ThemePreference, AUTO_THEME_ID, DEFAULT_THEME_PREFERENCE, normalizeThemePreference, resolveThemePreference, applyThemeVars, DEFAULT_ACCENT, isAccentName, type AccentName } from '../utils/theme';
 
 const THEME_STORAGE_KEY = 'figranium.theme';
-function setCookie(preference: ThemePreference) {
-    if (typeof document === 'undefined') return;
-    try {
-        document.cookie = `figranium_theme=${preference}; path=/; max-age=31536000; SameSite=Lax`;
-    } catch {
-        // ignore
-    }
-}
+const ACCENT_STORAGE_KEY = 'figranium.accent';
 
 function getInitialThemePreference(): ThemePreference {
     if (typeof window === 'undefined') return DEFAULT_THEME_PREFERENCE;
     try {
-        const cookies = document.cookie ? document.cookie.split(';') : [];
-        for (const raw of cookies) {
-            const c = raw.trim();
-            if (c.startsWith('figranium_theme=') || c.startsWith('theme=')) {
-                const val = c.substring(c.indexOf('=') + 1).trim();
-                if (isThemePreference(val)) return val;
+        for (const cookie of document.cookie.split(';')) {
+            const [key, value] = cookie.trim().split('=');
+            if (key === 'figranium_theme' || key === 'theme') {
+                const preference = normalizeThemePreference(value);
+                if (preference) return preference;
             }
         }
-        const stored = localStorage.getItem(THEME_STORAGE_KEY);
-        return isThemePreference(stored) ? stored : DEFAULT_THEME_PREFERENCE;
-    } catch {
-        return DEFAULT_THEME_PREFERENCE;
-    }
+        return normalizeThemePreference(localStorage.getItem(THEME_STORAGE_KEY)) ?? DEFAULT_THEME_PREFERENCE;
+    } catch { return DEFAULT_THEME_PREFERENCE; }
 }
 
-export function useTheme() {
+function getInitialAccent(): AccentName {
+    try {
+        const accent = localStorage.getItem(ACCENT_STORAGE_KEY);
+        return isAccentName(accent) ? accent : DEFAULT_ACCENT;
+    } catch { return DEFAULT_ACCENT; }
+}
+
+export function useTheme(authenticated = true) {
     const [themePreference, setThemePreference] = useState<ThemePreference>(getInitialThemePreference);
-    const [theme, setThemeState] = useState<ThemeDefinition>(() => resolveThemePreference(getInitialThemePreference()));
+    const [theme, setThemeState] = useState(() => resolveThemePreference(getInitialThemePreference()));
+    const [accent, setAccentState] = useState<AccentName>(getInitialAccent);
+    const revision = useRef(0);
 
     useEffect(() => {
         applyThemeVars(theme);
-        setCookie(themePreference);
+        document.documentElement.dataset.accent = accent;
         try {
+            document.cookie = `figranium_theme=${themePreference}; path=/; max-age=31536000; SameSite=Lax`;
             localStorage.setItem(THEME_STORAGE_KEY, themePreference);
-        } catch {
-            // ignore
-        }
-    }, [theme, themePreference]);
+            localStorage.setItem(ACCENT_STORAGE_KEY, accent);
+        } catch { /* Browser privacy settings can disable persistence. */ }
+    }, [theme, themePreference, accent]);
 
     useEffect(() => {
-        if (themePreference !== AUTO_THEME_ID || typeof window === 'undefined') return;
+        if (themePreference !== AUTO_THEME_ID) return;
         const query = window.matchMedia('(prefers-color-scheme: dark)');
-        const syncDeviceTheme = () => {
-            const next = resolveThemePreference(AUTO_THEME_ID);
-            setThemeState(next);
-            applyThemeVars(next);
-        };
+        const syncDeviceTheme = () => setThemeState(resolveThemePreference(AUTO_THEME_ID));
         query.addEventListener('change', syncDeviceTheme);
         return () => query.removeEventListener('change', syncDeviceTheme);
     }, [themePreference]);
 
-    // Fetch persisted theme from backend data on mount and sync
     useEffect(() => {
-        if (isCloud) return;
+        if (isCloud || !authenticated) return;
         let mounted = true;
+        const startedAt = revision.current;
         fetch('/api/settings/theme', { credentials: 'include' })
             .then(res => res.ok ? res.json() : null)
             .then(data => {
-                if (mounted && data && isThemePreference(data.theme)) {
-                    const preference = data.theme as ThemePreference;
-                    const serverTheme = resolveThemePreference(preference);
-                    setThemePreference(preference);
-                    setThemeState(serverTheme);
-                    applyThemeVars(serverTheme);
-                    setCookie(preference);
-                    try {
-                        localStorage.setItem(THEME_STORAGE_KEY, preference);
-                    } catch { }
-                }
-            })
-            .catch(() => { });
+                const preference = normalizeThemePreference(data?.theme);
+                if (!mounted || revision.current !== startedAt || !preference) return;
+                setThemePreference(preference);
+                setThemeState(resolveThemePreference(preference));
+            }).catch(() => {});
         return () => { mounted = false; };
-    }, []);
+    }, [authenticated]);
 
     const setTheme = useCallback((preference: ThemePreference) => {
-        const next = resolveThemePreference(preference);
+        revision.current++;
         setThemePreference(preference);
-        setThemeState(next);
-        // Immediately apply theme and set cookie/localStorage for fast UI feedback
-        applyThemeVars(next);
-        setCookie(preference);
-        try {
-            localStorage.setItem(THEME_STORAGE_KEY, preference);
-        } catch {
-            // ignore
-        }
-        // Cloud theme is local until a tenant-scoped setting endpoint exists.
+        setThemeState(resolveThemePreference(preference));
         if (isCloud) return;
-        // Persist theme to backend data storage
         fetch('/api/settings/theme', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'include',
             body: JSON.stringify({ theme: preference })
-        }).catch(err => {
-            console.error('Failed to persist theme to backend data:', err);
-        });
+        }).catch(err => console.error('Failed to persist theme:', err));
     }, []);
 
-    return {
-        theme,
-        themePreference,
-        setTheme,
-        themes: THEMES,
-    };
+    const setAccent = useCallback((value: AccentName) => {
+        if (isAccentName(value)) setAccentState(value);
+    }, []);
+
+    return { theme, themePreference, setTheme, accent, setAccent, themes: THEMES };
 }
