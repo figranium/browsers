@@ -1,3 +1,5 @@
+import { SegmentedControl } from 'bubblgum';
+import { IconCookie, IconKey } from '@tabler/icons-react';
 import { useEffect, useRef, useState } from 'react';
 import TablerIcon from './TablerIcon';
 import PasswordsScreen from './PasswordsScreen';
@@ -76,9 +78,9 @@ export default function CookiesScreen({ onNotify, onConfirm }: { onNotify: (mess
     return <main className="app-page custom-scrollbar animate-in fade-in duration-500">
         <div className="app-page-inner">
             <header className="app-page-header"><div><h1 className="app-page-title">Vault</h1><p className="app-page-subtitle">Cookie states and password credentials for your automations</p></div></header>
-            <div className="mb-6 flex w-fit gap-2 rounded-2xl border border-[var(--app-border)] bg-[var(--app-input)] p-1">
-                <button onClick={() => setTab('cookies')} className={`rounded-xl px-4 py-2 text-xs font-bold ${tab === 'cookies' ? 'theme-highlight' : 'theme-text-faint theme-hover'}`}><TablerIcon name="cookie" /> Cookie states</button>
-                <button onClick={() => setTab('passwords')} className={`rounded-xl px-4 py-2 text-xs font-bold ${tab === 'passwords' ? 'theme-highlight' : 'theme-text-faint theme-hover'}`}><TablerIcon name="key" /> Passwords</button>
+            <div className="filter-track mb-4">
+                <SegmentedControl label="Vault contents" value={tab} onChange={value => setTab(value as typeof tab)}
+                    options={[{value: 'cookies', label: 'Cookie states', icon: IconCookie}, {value: 'passwords', label: 'Passwords', icon: IconKey}]} />
             </div>
             {tab === 'passwords' ? <PasswordsScreen embedded /> : <>
                 <section className="app-panel mb-5 flex items-center justify-between gap-4 p-5">

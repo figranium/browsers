@@ -1,3 +1,4 @@
+import { SegmentedControl } from 'bubblgum';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import TablerIcon from '../TablerIcon';
@@ -225,21 +226,6 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
             });
         };
 
-        const renderTabButton = (id: typeof activeTab, label: string, icon: string) => (
-            <button
-                role="tab"
-                aria-selected={activeTab === id}
-                onClick={() => setActiveTab(id)}
-                className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold tracking-wide transition-all focus:outline-none focus-visible:ring-2 ${activeTab === id
-                    ? 'bg-[var(--app-accent)] text-[var(--app-accent-text)] shadow-lg shadow-black/10 focus-visible:ring-blue-500'
-                    : 'text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:bg-[var(--app-glass-card-hover)] focus-visible:ring-white/50'
-                    }`}
-            >
-                <TablerIcon name={icon} className="text-sm" />
-                {label}
-            </button>
-        );
-
         return createPortal(
             <>
             <div className="theme-modal-backdrop fixed inset-0 z-[190] flex items-center justify-center p-3 backdrop-blur-lg sm:p-6 lg:p-10" onClick={onClose}>
@@ -248,7 +234,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                     aria-modal="true"
                     aria-labelledby="task-settings-title"
                     onClick={(event) => event.stopPropagation()}
-                    className="theme-modal-elevation theme-surface theme-text relative flex h-[min(550px,calc(100vh-1.5rem))] w-full max-w-[1080px] flex-col overflow-hidden rounded-[28px] border theme-border-strong p-5 animate-in fade-in zoom-in-95 duration-200 sm:h-[min(550px,80vh)] sm:w-[92vw] sm:p-7 lg:p-8"
+                    className="task-settings-dialog theme-modal-elevation theme-surface theme-text relative flex h-[min(680px,calc(100vh-1.5rem))] w-full max-w-[1080px] flex-col overflow-hidden rounded-[28px] border theme-border-strong p-5 animate-in fade-in zoom-in-95 duration-200 sm:h-[min(680px,85vh)] sm:w-[92vw] sm:p-7 lg:p-8"
                 >
                     <div className="mx-auto flex w-full max-w-[960px] items-center justify-between">
                         <div>
@@ -266,16 +252,15 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                     </div>
 
                     {/* Tabs Nav */}
-                    <div role="tablist" className="mx-auto mt-6 flex w-fit max-w-full flex-wrap justify-center gap-1 rounded-xl border border-[var(--app-border)] bg-[var(--app-surface-3)] p-1">
-                        {renderTabButton('details', 'Details', 'edit')}
-                        {renderTabButton('mode', 'Mode', 'settings_input_component')}
-                        {renderTabButton('variables', 'Vars', 'variables')}
-                        {renderTabButton('behavior', 'Behavior', 'device_gamepad_3')}
-                        {renderTabButton('api', 'API', 'api')}
-                        {renderTabButton('output', 'Output', 'outbound')}
-                        {renderTabButton('schedule', 'Schedule', 'event_repeat')}
-                        {renderTabButton('cabinets', 'States', 'polygon')}
-                        {renderTabButton('history', 'History', 'history_toggle')}
+                    <div className="filter-track task-settings-tabs">
+                        <SegmentedControl label="Task settings sections" value={activeTab} onChange={value => setActiveTab(value as typeof activeTab)}
+                            options={[
+                                { value: 'details', label: 'Details' }, { value: 'mode', label: 'Mode' },
+                                { value: 'variables', label: 'Variables' }, { value: 'behavior', label: 'Behavior' },
+                                { value: 'api', label: 'API' }, { value: 'output', label: 'Output' },
+                                { value: 'schedule', label: 'Schedule' }, { value: 'cabinets', label: 'States' },
+                                { value: 'history', label: 'History' },
+                            ]} />
                     </div>
 
                     {/* Tab Content */}

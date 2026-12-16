@@ -1,3 +1,6 @@
+import { Button, Dialog, SegmentedControl } from 'bubblgum';
+import { IconUpload, IconDownload } from '@tabler/icons-react';
+import { RecentRuns, RunSummary } from './RunSummary';
 import { authorizedCloudFetch } from '../platform/api';
 import { isCloud } from '../platform/runtime';
 import React, { memo, Suspense, useEffect, useMemo, useRef, useState } from 'react';
@@ -36,6 +39,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
     const [isExportModalOpen, setIsExportModalOpen] = useState(false);
     const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
+    const [scope, setScope] = useState('all');
     const [sortBy, setSortBy] = useState<TaskSort>('recent');
     const [executions, setExecutions] = useState<Execution[]>([]);
     const [cuBalance, setCuBalance] = useState<{ remaining: number; allowance: number } | null>(null);
@@ -97,13 +101,13 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
             ? tasks.filter((task) => (task.name || '').toLowerCase().includes(query) || (task.url || '').toLowerCase().includes(query))
             : [...tasks];
 
-        return filtered.sort((a, b) => {
+        return filtered.filter(task => scope === 'all' || (scope === 'scheduled' ? task.schedule?.enabled : task.mode === scope)).sort((a, b) => {
             if (sortBy === 'name') return (a.name || '').localeCompare(b.name || '');
             if (sortBy === 'mode') return a.mode.localeCompare(b.mode);
             if (sortBy === 'actions') return (b.actions?.length || 0) - (a.actions?.length || 0);
             return (b.last_opened || 0) - (a.last_opened || 0);
         });
-    }, [tasks, searchQuery, sortBy]);
+    }, [tasks, searchQuery, sortBy, scope]);
 
     const metrics = useMemo(() => {
         let succeeded = 0;
@@ -121,7 +125,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
         return [
             { label: 'Tasks', value: String(tasks.length) },
             { label: 'Executions', value: String(executions.length) },
-            { label: 'Failed executions', value: String(failed) },
+            { label: 'Failed', value: String(failed) },
             { label: 'Success rate', value: finishedCount ? `${Math.round((succeeded / finishedCount) * 100)}%` : '0%' },
             isCloud
                 ? { label: 'CU remaining', value: cuBalance === null ? '—' : `${cuBalance.remaining.toLocaleString(undefined, { maximumFractionDigits: 1 })} / ${cuBalance.allowance.toLocaleString(undefined, { maximumFractionDigits: 1 })}` }
@@ -156,104 +160,96 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                 <div className="app-page-inner">
                     <header className="app-page-header">
                         <div>
-                            <h1 className="app-page-title">Overview</h1>
+                            <h1 className="app-page-title">Tasks</h1>
                         </div>
                         <div className="app-toolbar">
-                            <button onClick={() => { setSelectedTaskIds([]); setIsExportModalOpen(true); }} className="app-button-secondary" title="Export Tasks">
-                                <TablerIcon name="download" className="text-base" /> Export
-                            </button>
-                            <button onClick={() => fileInputRef.current?.click()} className="app-button-secondary" title="Import Tasks">
-                                <TablerIcon name="upload" className="text-base" /> Import
-                            </button>
+                            <Button variant="secondary" icon={IconDownload} disabled={!tasks.length} onClick={() => { setSelectedTaskIds([]); setIsExportModalOpen(true); }}>Export</Button>
+                            <Button variant="secondary" icon={IconUpload} onClick={() => fileInputRef.current?.click()}>Import</Button>
                             <CreateTaskSplitButton onStartFromScratch={onNewTask} onCreateFromTemplate={onCreateFromTemplate} />
                             <input ref={fileInputRef} type="file" accept="application/json" multiple className="hidden" onChange={handleFileChange} />
                         </div>
                     </header>
 
-                    <section className="app-panel app-metrics" aria-label="Task and execution overview">
-                        {metrics.map((metric) => (
-                            <div className="app-metric" key={metric.label}>
-                                <div className="app-metric-label">{metric.label}</div>
-                                <div className="app-metric-value">{metric.value}</div>
-                            </div>
-                        ))}
-                    </section>
-
-                    <section className="app-panel overflow-hidden">
-                        <div className="app-panel-header">
-                            <div>
-                                <h2 className="text-sm font-bold theme-text">Tasks</h2>
-                                <p className="mt-1 text-[10px] tracking-[0.14em] theme-text-faint">{visibleTasks.length} of {tasks.length}</p>
-                            </div>
-                            <div className="app-toolbar">
-                                <label className="relative block w-[240px] max-sm:w-full">
-                                    <TablerIcon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-base theme-text-faint" />
-                                    <input ref={searchInputRef} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search Tasks…  /" className="app-input-control w-full pl-9 pr-8" aria-label="Search Tasks" />
-                                    {searchQuery ? <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 theme-text-faint" aria-label="Clear search"><TablerIcon name="close" className="text-sm" /></button> : null}
-                                </label>
-                                <CustomSelect
-                                    value={sortBy}
-                                    onChange={setSortBy}
-                                    options={[
-                                        { value: 'recent', label: 'Recently opened', icon: 'history' },
-                                        { value: 'name', label: 'Name', icon: 'sort_by_alpha' },
-                                        { value: 'mode', label: 'Mode', icon: 'category' },
-                                        { value: 'actions', label: 'Action count', icon: 'format_list_numbered' },
-                                    ]}
-                                    className="min-w-[170px]"
-                                    ariaLabel="Sort Tasks"
-                                />
-                            </div>
-                        </div>
-
-                        {visibleTasks.length ? (
-                            <div>
-                                {visibleTasks.map((task) => <TaskCard key={task.id} task={task} onEditTask={onEditTask} onDeleteTask={onDeleteTask} />)}
-                            </div>
-                        ) : !tasks.length ? (
-                            <Suspense fallback={<div className="featured-templates" role="status"><p className="featured-templates-message">Loading popular templates…</p></div>}>
-                                <FeaturedTemplates onImport={onImportTemplate} onStartFromScratch={onNewTask} />
-                            </Suspense>
-                        ) : (
-                            <div className="app-empty-state">
-                                <div className="app-empty-icon"><TablerIcon name="search_off" className="text-2xl" /></div>
-                                <div>
-                                    <h3 className="text-sm font-bold theme-text">No matching Tasks</h3>
-                                    <p className="mt-2 text-xs theme-text-faint">Try another search term.</p>
+                    <RunSummary metrics={metrics} />
+                    <div className={tasks.length ? 'task-layout' : ''}>
+                        <section className="task-library" aria-label="Tasks">
+                            <div className="task-tools">
+                                <div className="filter-track">
+                                    <SegmentedControl label="Show tasks" value={scope} onChange={setScope} options={[
+                                        { value: 'all', label: 'All' }, { value: 'agent', label: 'Agent' },
+                                        { value: 'scrape', label: 'Scrape' }, { value: 'scheduled', label: 'Scheduled' },
+                                        ...(tasks.some(task => task.mode === 'headful') ? [{ value: 'headful', label: 'Headful' }] : []),
+                                    ]} />
                                 </div>
-                                <button onClick={() => setSearchQuery('')} className="app-button-primary"><TablerIcon name="close" className="text-base" /> Clear search</button>
+                                <div className="app-toolbar">
+                                    <label className="relative block w-[240px] max-sm:w-full">
+                                        <TablerIcon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-base theme-text-faint" />
+                                        <input ref={searchInputRef} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search Tasks…  /" className="app-input-control w-full pl-9 pr-8" aria-label="Search Tasks" />
+                                        {searchQuery ? <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 theme-text-faint" aria-label="Clear search"><TablerIcon name="close" className="text-sm" /></button> : null}
+                                    </label>
+                                    <CustomSelect
+                                        value={sortBy}
+                                        onChange={setSortBy}
+                                        options={[
+                                            { value: 'recent', label: 'Recently opened', icon: 'history' },
+                                            { value: 'name', label: 'Name', icon: 'sort_by_alpha' },
+                                            { value: 'mode', label: 'Mode', icon: 'category' },
+                                            { value: 'actions', label: 'Action count', icon: 'format_list_numbered' },
+                                        ]}
+                                        className="min-w-[170px]"
+                                        ariaLabel="Sort Tasks"
+                                    />
+                                </div>
                             </div>
-                        )}
-                    </section>
+
+                            {visibleTasks.length ? (
+                                <div className="task-stack">
+                                    {visibleTasks.map((task) => <TaskCard key={task.id} task={task} onEditTask={onEditTask} onDeleteTask={onDeleteTask} />)}
+                                </div>
+                            ) : !tasks.length ? (
+                                <Suspense fallback={<div className="featured-templates" role="status"><p className="featured-templates-message">Loading popular templates…</p></div>}>
+                                    <FeaturedTemplates onImport={onImportTemplate} onStartFromScratch={onNewTask} />
+                                </Suspense>
+                            ) : (
+                                <div className="app-empty-state">
+                                    <div className="app-empty-icon"><TablerIcon name="search_off" className="text-2xl" /></div>
+                                    <div>
+                                        <h3 className="text-sm font-bold theme-text">No matching Tasks</h3>
+                                        <p className="mt-2 text-xs theme-text-faint">Try another search or task filter.</p>
+                                    </div>
+                                    <button onClick={() => { setSearchQuery(''); setScope('all'); }} className="app-button-primary"><TablerIcon name="close" className="text-base" /> Clear filters</button>
+                                </div>
+                            )}
+                        </section>
+                        {!!tasks.length && <RecentRuns executions={executions} />}
+                    </div>
                 </div>
             </main>
 
-            {isExportModalOpen ? (
-                <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
-                    <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsExportModalOpen(false)} />
-                    <div className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-full slide-up">
-                        <div className="p-6 sm:p-8 shrink-0"><h3 className="text-xl font-bold text-white tracking-tight">Export Tasks</h3><p className="text-xs text-white/50 mt-2">Select the Tasks you want to export.</p></div>
-                        <div className="px-6 sm:px-8 pb-4 flex items-center gap-3 shrink-0 border-b border-white/5">
-                            <button onClick={() => setSelectedTaskIds(tasks.flatMap((task) => task.id ? [task.id] : []))} className="text-xs font-bold tracking-wide text-blue-400 hover:text-blue-300">Select All</button>
-                            <span className="text-white/20">|</span>
-                            <button onClick={() => setSelectedTaskIds([])} className="text-xs font-bold tracking-wide text-white/40 hover:text-white/80">Deselect All</button>
-                            <div className="flex-1" /><span className="text-xs text-white/30">{selectedTaskIds.length} selected</span>
-                        </div>
-                        <div className="flex-1 overflow-y-auto custom-scrollbar p-6 sm:p-8 space-y-2">
-                            {tasks.map((task) => task.id ? (
-                                <button key={task.id} onClick={() => toggleExportSelection(task.id!)} className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${selectedTaskIds.includes(task.id) ? 'bg-blue-500/10 border-blue-500/30' : 'bg-white/5 border-white/5 hover:border-white/10'}`}>
-                                    <div className={`w-5 h-5 rounded flex items-center justify-center border ${selectedTaskIds.includes(task.id) ? 'bg-blue-500 border-blue-400 text-white' : 'border-white/20'}`}>{selectedTaskIds.includes(task.id) ? <TablerIcon name="check" className="text-[14px]" /> : null}</div>
-                                    <div className="flex-1 min-w-0"><div className="text-sm font-bold text-white truncate">{task.name || 'Untitled'}</div><div className="text-xs text-white/40 truncate"><UrlVariableDisplay value={task.url} emptyLabel="No URL" /></div></div>
-                                </button>
-                            ) : null)}
-                        </div>
-                        <div className="p-6 sm:p-8 bg-black/40 border-t border-white/5 flex gap-3 shrink-0">
-                            <button onClick={() => setIsExportModalOpen(false)} className="flex-1 app-button-secondary">Cancel</button>
-                            <button onClick={() => { onExportTasks(selectedTaskIds); setIsExportModalOpen(false); }} disabled={!selectedTaskIds.length} className={selectedTaskIds.length ? 'flex-1 app-button-primary justify-center' : 'flex-1 min-h-10 rounded-2xl border border-[var(--app-border)] bg-[var(--app-input)] text-xs font-bold tracking-[.13em] theme-text-faint cursor-not-allowed'}>Export ({selectedTaskIds.length})</button>
-                        </div>
-                    </div>
+            <Dialog open={isExportModalOpen} title="Export tasks" onClose={() => setIsExportModalOpen(false)}
+                actions={<>
+                    <Button variant="secondary" onClick={() => setIsExportModalOpen(false)}>Cancel</Button>
+                    <Button disabled={!selectedTaskIds.length} onClick={() => {
+                        onExportTasks(selectedTaskIds);
+                        setIsExportModalOpen(false);
+                    }}>Export ({selectedTaskIds.length})</Button>
+                </>}>
+                <div className="flex items-center gap-2 mb-3">
+                    <Button size="small" variant="secondary" onClick={() => setSelectedTaskIds(tasks.flatMap(task => task.id ? [task.id] : []))}>Select all</Button>
+                    <Button size="small" variant="tertiary" onClick={() => setSelectedTaskIds([])}>Clear</Button>
                 </div>
-            ) : null}
+                <div className="export-options">
+                    {isExportModalOpen && tasks.map(task => task.id && (
+                        <button key={task.id} aria-pressed={selectedTaskIds.includes(task.id)} onClick={() => toggleExportSelection(task.id!)}>
+                            <TablerIcon name={selectedTaskIds.includes(task.id) ? 'check_circle' : 'circle'} />
+                            <span className="min-w-0">
+                                <strong className="block truncate">{task.name || 'Untitled'}</strong>
+                                <small className="block truncate"><UrlVariableDisplay value={task.url} emptyLabel="No URL" /></small>
+                            </span>
+                        </button>
+                    ))}
+                </div>
+            </Dialog>
         </>
     );
 };

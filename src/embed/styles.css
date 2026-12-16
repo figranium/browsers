@@ -6,7 +6,9 @@
  * the Figranium release it targets.
  */
 
+@import 'bubblgum/css';
 @import '../index.css';
+@import '../styles/workspace.css';
 
 /* Presentation-only controls are omitted without hiding task labels/content. */
 .figranium-readonly-canvas button[data-action-drop-scope],
