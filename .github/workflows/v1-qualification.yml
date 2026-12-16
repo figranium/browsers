@@ -76,6 +76,13 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+      - name: Test bundled workspace and authentication
+        run: |
+          node tests/workspace-dom.test.mjs
+          EMPTY_WORKSPACE=1 node tests/workspace-dom.test.mjs
+          AUTH_CASE=login node tests/workspace-dom.test.mjs
+          AUTH_CASE=setup node tests/workspace-dom.test.mjs
+
       - name: Install Chromium and system dependencies
         run: npx playwright install --with-deps chromium
 

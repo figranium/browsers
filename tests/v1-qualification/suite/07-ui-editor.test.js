@@ -38,17 +38,17 @@ async function authenticateThroughUi(page) {
     try {
         const response = await page.goto(frontendServerUrl, { waitUntil: 'domcontentloaded' });
         assert.ok(response && response.status() < 400, `UI root returned ${response?.status()}`);
-        await page.waitForSelector('#auth-email', { timeout: 10000 });
+        await page.waitForSelector('input[name=auth-email]', { timeout: 10000 });
 
-        const isSetup = await page.locator('#auth-name').count() > 0;
+        const isSetup = await page.locator('input[name=auth-name]').count() > 0;
         if (isSetup) {
-            await page.fill('#auth-name', 'Qualification UI User');
-            await page.fill('#auth-email', email);
-            await page.fill('#auth-pass', password);
-            await page.fill('#auth-pass-confirm', password);
+            await page.fill('input[name=auth-name]', 'Qualification UI User');
+            await page.fill('input[name=auth-email]', email);
+            await page.fill('input[name=auth-pass]', password);
+            await page.fill('input[name=auth-pass-confirm]', password);
         } else {
-            await page.fill('#auth-email', email);
-            await page.fill('#auth-pass', password);
+            await page.fill('input[name=auth-email]', email);
+            await page.fill('input[name=auth-pass]', password);
         }
 
         await page.click('button[type="submit"]');

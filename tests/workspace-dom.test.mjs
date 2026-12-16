@@ -1,0 +1,168 @@
+// Run after npm run build. Exercise the bundled app against in-memory workspace fixtures.
+import { JSDOM } from 'jsdom';
+import { readFileSync, readdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { setTimeout as sleep } from 'node:timers/promises';
+
+const { window } = new JSDOM('<div id="root"></div>', { url: 'https://workspace.test/', pretendToBeVisual: true });
+for (const key of ['window', 'document', 'location', 'history', 'localStorage', 'sessionStorage', 'navigator', 'HTMLElement', 'Element', 'Node', 'HTMLInputElement', 'HTMLTextAreaElement', 'SVGElement', 'MutationObserver', 'getComputedStyle', 'requestAnimationFrame', 'cancelAnimationFrame', 'CustomEvent', 'Event', 'MouseEvent', 'KeyboardEvent']) {
+    Object.defineProperty(globalThis, key, { value: window[key], configurable: true });
+}
+globalThis.matchMedia = window.matchMedia = () => ({matches: false, addEventListener() {}, removeEventListener() {}});
+globalThis.ResizeObserver = window.ResizeObserver = class { observe() {} disconnect() {} unobserve() {} };
+globalThis.IntersectionObserver = window.IntersectionObserver = ResizeObserver;
+globalThis.EventSource = window.EventSource = class { close() {} addEventListener() {} };
+window.HTMLDialogElement.prototype.showModal ??= function () { this.open = true; };
+window.HTMLDialogElement.prototype.close ??= function () { this.open = false; };
+window.Element.prototype.scrollIntoView = () => {};
+window.Element.prototype.animate = () => ({cancel() {}, finished: Promise.resolve()});
+window.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, { get: () => () => {} });
+const fixtures = {
+    '/api/auth/me': {authenticated: true, user: {id:'demo', name:'Demo'}},
+    '/api/settings/theme': {theme: 'solarized-dark'},
+    '/api/tasks': ['agent','scrape'].map((mode,i) => ({ id: 't'+i, name: 'Example '+mode, url: 'https://example.test/', actions: [], variables: {}, mode, schedule: {enabled: !!i} })),
+    '/api/executions': {executions: [{id:'r1', taskName:'Demo run', timestamp:1000, status:200, mode:'agent', source:'editor'}]},
+    '/api/templates': {items: [], total: 0},
+    '/api/cookie-states': [],
+    '/api/cabinets': {cabinets: [{id: 'inbox', name: 'Inbox', itemCount: 0, unuploadedCount: 0}], defaultCabinetId: 'inbox'},
+    '/api/executions/r1': {execution: {id: 'r1', taskName: 'Demo run', timestamp: 1000, mode: 'agent', source: 'editor', status: 200}},
+};
+let authSubmission = null;
+let savedTask = null;
+const authCase = process.env.AUTH_CASE;
+const signedIn = fixtures['/api/auth/me'];
+if (authCase) {
+    fixtures['/api/auth/me'] = { authenticated: false };
+    fixtures['/api/auth/check-setup'] = { setupRequired: authCase === 'setup' };
+}
+globalThis.fetch = window.fetch = async (url, init) => {
+    const path = new URL(url, location.href).pathname;
+    if (authCase && ['/api/auth/setup', '/api/auth/login'].includes(path)) {
+        authSubmission = { path, payload: JSON.parse(init.body) };
+        fixtures['/api/auth/me'] = signedIn;
+        return Response.json({});
+    }
+    if (path === '/api/settings/theme' && init?.method === 'POST') {
+        fixtures[path] = JSON.parse(init.body);
+        return Response.json(fixtures[path]);
+    }
+    if (path === '/api/tasks' && init?.method === 'POST') {
+        const body = JSON.parse(init.body);
+        assert.equal(body.name, 'Saved workspace task');
+        assert.ok(Array.isArray(body.actions), 'Save must send a Task, not an input event');
+        savedTask = { ...body, id: 'saved-task' };
+        fixtures[path] = [savedTask, ...fixtures[path].filter(task => task.id !== savedTask.id)];
+        fixtures[path + '/saved-task'] = savedTask;
+        return Response.json(savedTask);
+    }
+    return Response.json(fixtures[path] ?? {});
+};
+const wait = async (check, description) => {
+    for (let i = 0; i < 100; i++) {
+        const result = check();
+        if (result) return result;
+        await sleep(25);
+    }
+    throw Error(description + ' — ' + document.body.textContent.slice(0, 400));
+};
+async function click(text) {
+    const el = await wait(() => [...document.querySelectorAll('button')].find(b => (b.querySelector(".bg-content") ?? b).textContent.trim() === text || b.getAttribute('aria-label') === text), text);
+    el.click();
+    await sleep(75);
+}
+const find = selector => wait(() => document.querySelector(selector), selector);
+try {
+    if (process.env.EMPTY_WORKSPACE) fixtures['/api/tasks'] = [];
+    assert.ok(readdirSync('dist/assets').some(name => /^BubblgumSans-Variable-.*\.woff2$/.test(name)));
+    assert.match(readFileSync('dist/figranium_logo.svg', 'utf8'), /Vector contours of the checked-in Browsers banner/);
+    const entry = readFileSync('dist/index.html','utf8').match(/src="(\/assets\/index-[^"]+\.js)"/)[1];
+    await import('../dist' + entry);
+    if (authCase) {
+        const setField = async (name, value) => {
+            const field = await find('input[name="' + name + '"]');
+            Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(field, value);
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            await sleep(25);
+        };
+        await find('img[src="/figranium_logo.svg"]');
+        await find('input[name="auth-email"]');
+        assert.equal(!!document.querySelector('input[name="auth-name"]'), authCase === 'setup');
+        if (authCase === 'setup') await setField('auth-name', 'Workspace test');
+        await setField('auth-email', 'test@example.test');
+        const password = await find('input[name="auth-pass"]');
+        assert.equal(password.type, 'password');
+        await click('Show password');
+        assert.equal(password.type, 'text');
+        await click('Hide password');
+        assert.equal(password.type, 'password');
+        await setField('auth-pass', 'TestPassword123!');
+        if (authCase === 'setup') await setField('auth-pass-confirm', 'TestPassword123!');
+        (await find('button[type="submit"]')).click();
+        await find('.app-list-row');
+        assert.equal(authSubmission.path, '/api/auth/' + authCase);
+        assert.equal(authSubmission.payload.email, 'test@example.test');
+        assert.equal(authSubmission.payload.password, 'TestPassword123!');
+        console.log('Auth ' + authCase + ' passed.');
+    } else if (process.env.EMPTY_WORKSPACE) {
+        await find('input[aria-label="Search Tasks"]');
+        await find('.featured-templates-actions');
+        assert.equal(document.querySelector('.app-list-row'), null);
+        console.log('Empty workspace passed.');
+    } else {
+        await find('.app-list-row');
+        await find('aside button[data-testid="sidebar-dashboard"]');
+        assert.equal(document.querySelector('h1').textContent, 'Overview');
+        assert.equal(document.querySelectorAll('.app-list-row').length, 2);
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
+        const search = await find('input[aria-label="Search Tasks"]');
+        assert.equal(document.activeElement, search);
+        Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(search, 'Example scrape');
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        await wait(() => document.querySelectorAll('.app-list-row').length === 1, 'Search filters task rows');
+        Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(search, '');
+        search.dispatchEvent(new Event('input', { bubbles: true }));
+        await sleep(75);
+        await click('Export');
+        await click('Select All');
+        await find('button:not([disabled])');
+        assert.ok(document.body.textContent.includes('2 selected'));
+        await click('Cancel');
+        await click('Create Task');
+        await find('.editor-top-bar');
+        await find('.editor-action-bar .bg-action');
+        const taskName = await find('input[placeholder="Task name"]');
+        taskName.focus();
+        Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(taskName, 'Saved workspace task');
+        taskName.dispatchEvent(new Event('input', { bubbles: true }));
+        await sleep(75);
+        taskName.blur();
+        await wait(() => savedTask?.id === 'saved-task' && location.pathname === '/tasks/saved-task', 'Named task should autosave and receive a server ID');
+        assert.equal(savedTask.name, 'Saved workspace task');
+        await click('Open Results Drawer');
+        assert.equal(document.querySelector('#task-results-content').hasAttribute('inert'), false);
+        await click('Close Results Drawer');
+        assert.equal(document.querySelector('#task-results-content').hasAttribute('inert'), true);
+        (await find('[data-testid="sidebar-dashboard"]')).click();
+        await find('.app-list-row');
+        assert.ok([...document.querySelectorAll('.app-list-row')].some(row => row.textContent.includes('Saved workspace task')));
+        (await find('button[aria-label^="Settings ("]')).click();
+        await click('Appearance');
+        await find('[aria-label="Accent color"]');
+        assert.equal(document.documentElement.dataset.theme, 'dark', 'Legacy Solarized Dark maps to Dark');
+        await click('Blue');
+        assert.equal(document.documentElement.dataset.accent, 'blue');
+        assert.equal(localStorage.getItem('figranium.accent'), 'blue');
+        assert.equal(document.documentElement.dataset.theme, 'dark');
+        assert.equal(document.querySelectorAll('.appearance-color').length, 5);
+        await click('Light');
+        await wait(() => document.documentElement.dataset.theme === 'light', 'Light selected');
+        assert.equal(fixtures['/api/settings/theme'].theme, 'light');
+        assert.equal(document.documentElement.dataset.accent, 'blue');
+        await click('Auto');
+        await wait(() => localStorage.getItem('figranium.theme') === 'auto', 'Auto selected');
+        assert.equal(document.documentElement.dataset.accent, 'blue');
+        console.log('Original workspace, search, export, task autosave, editor and appearance passed.');
+    }
+} finally {
+    window.close();
+}

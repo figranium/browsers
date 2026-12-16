@@ -100,20 +100,20 @@ async function run() {
     await setupPage.waitForTimeout(2000);
 
     // Wait for auth screen input
-    await setupPage.waitForSelector('input[id="auth-email"]', { timeout: 10000 });
-    const isSetup = await setupPage.locator('input[id="auth-name"]').count() > 0;
+    await setupPage.waitForSelector('input[name=auth-email]', { timeout: 10000 });
+    const isSetup = await setupPage.locator('input[name=auth-name]').count() > 0;
 
     if (isSetup) {
         console.log('Admin account setup detected. Filling setup form...');
-        await setupPage.fill('input[id="auth-name"]', 'Admin User');
-        await setupPage.fill('input[id="auth-email"]', 'user@example.com');
-        await setupPage.fill('input[id="auth-pass"]', 'PASSWORD');
-        await setupPage.fill('input[id="auth-pass-confirm"]', 'PASSWORD');
+        await setupPage.fill('input[name=auth-name]', 'Admin User');
+        await setupPage.fill('input[name=auth-email]', 'user@example.com');
+        await setupPage.fill('input[name=auth-pass]', 'PASSWORD');
+        await setupPage.fill('input[name=auth-pass-confirm]', 'PASSWORD');
         await setupPage.click('button[type="submit"]');
     } else {
         console.log('Login screen detected. Filling login form...');
-        await setupPage.fill('input[id="auth-email"]', 'user@example.com');
-        await setupPage.fill('input[id="auth-pass"]', 'PASSWORD');
+        await setupPage.fill('input[name=auth-email]', 'user@example.com');
+        await setupPage.fill('input[name=auth-pass]', 'PASSWORD');
         await setupPage.click('button[type="submit"]');
     }
 

@@ -620,7 +620,7 @@
     transform: translateY(0);
 }
 .sticky-note-markdown {
-    font-family: 'Questrial', sans-serif;
+    font-family: 'Bubblgum Sans', sans-serif;
     overflow-wrap: anywhere;
 }
 .sticky-note-markdown:has(> :first-child:is(h1, h2, h3, h4, h5, h6)) {

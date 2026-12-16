@@ -12,7 +12,7 @@ import { APP_BUILD_CHANNEL, APP_BUILD_COMMIT, APP_VERSION, PLAYWRIGHT_VERSION } 
 import TablerIcon from './TablerIcon';
 import { isCloud } from '../platform/runtime';
 import AccountPanel from './settings/AccountPanel';
-import { useTheme } from '../hooks/useTheme';
+import type { useTheme } from '../hooks/useTheme';
 import { useNavigate, useParams } from 'react-router-dom';
 import { formatLabel } from '../utils/taskUtils';
 
@@ -41,12 +41,14 @@ const SETTINGS_DESCRIPTIONS: Record<SettingsSection, string> = {
 };
 
 interface SettingsScreenProps {
+    appearance: ReturnType<typeof useTheme>;
     onConfirm: (request: string | ConfirmRequest) => Promise<boolean>;
     onNotify: (message: string, tone?: 'success' | 'error') => void;
     onLogout: () => void;
 }
 
 const SettingsScreen: React.FC<SettingsScreenProps> = ({
+    appearance,
     onConfirm,
     onNotify,
     onLogout
@@ -80,7 +82,7 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({
     const [userAgentOptions, setUserAgentOptions] = useState<string[]>([]);
     const [userAgentLoading, setUserAgentLoading] = useState(true);
 
-    const { themePreference, setTheme } = useTheme();
+    const { themePreference, setTheme, accent, setAccent } = appearance;
 
     const loadCredentials = useCallback(async () => {
         setCredentialsLoading(true);
@@ -558,6 +560,8 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({
                         <ThemePanel
                             currentThemeId={themePreference}
                             onSelect={setTheme}
+                            accent={accent}
+                            onSelectAccent={setAccent}
                         />
                     )}
                     {isCloud && section === 'account' && <AccountPanel onConfirm={onConfirm} onNotify={onNotify} onLogout={onLogout} />}

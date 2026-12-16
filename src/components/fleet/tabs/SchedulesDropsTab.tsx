@@ -45,7 +45,7 @@ const SchedulesDropsTab: React.FC<SchedulesDropsTabProps> = ({ fleetConfig, onNo
 
     return (
         <div className="h-full overflow-y-auto custom-scrollbar">
-            <div className="p-4 space-y-6 font-questrial">
+            <div className="p-4 space-y-6 font-sans">
                 {/* Cron trigger */}
                 <div className="space-y-2">
                     <label className="text-xs font-bold text-gray-600 tracking-wide">Cron Trigger</label>

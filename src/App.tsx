@@ -51,11 +51,9 @@ export default function App() {
     // UI Hooks
     const { centerAlert, setCenterAlert, centerConfirm, showAlert, requestConfirm, closeConfirm } = useUI();
 
-    // Theme Hook
-    useTheme();
-
     // Auth Hook
     const { authStatus, authError, authBusy, handleAuthSubmit, handleTwoFactorSubmit, cancelTwoFactor, logout } = useAuth();
+    const appearance = useTheme(authStatus === 'authenticated');
 
     // Task Hook
     const {
@@ -467,6 +465,7 @@ export default function App() {
                     />
                     <Route path="/settings" element={
                         <SettingsScreen
+                            appearance={appearance}
                             onConfirm={requestConfirm}
                             onNotify={showAlert}
                             onLogout={handleLogout}
@@ -474,6 +473,7 @@ export default function App() {
                     } />
                     <Route path="/settings/:section" element={
                         <SettingsScreen
+                            appearance={appearance}
                             onConfirm={requestConfirm}
                             onNotify={showAlert}
                             onLogout={handleLogout}
