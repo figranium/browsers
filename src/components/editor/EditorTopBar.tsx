@@ -41,7 +41,7 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
         <div className="studio-name">
             <IconButton icon={IconArrowLeft} label="Back to tasks" onClick={() => navigate('/dashboard')} variant="secondary" />
             <input aria-label="Task name" value={currentTask.name || ''} onChange={e => onUpdateTaskName(e.target.value)}
-                onBlur={onAutoSave} placeholder="Task name" />
+                onBlur={() => onAutoSave()} placeholder="Task name" />
             <span className="task-mode">{currentTask.mode}</span>
         </div>
         <div className="studio-tools" role="group" aria-label="Task settings">

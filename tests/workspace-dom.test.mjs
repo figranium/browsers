@@ -27,6 +27,7 @@ const fixtures = {
     '/api/executions/r1': {execution: {id: 'r1', taskName: 'Demo run', timestamp: 1000, mode: 'agent', source: 'editor', status: 200}},
 };
 let authSubmission = null;
+let savedTask = null;
 const authCase = process.env.AUTH_CASE;
 const signedIn = fixtures['/api/auth/me'];
 if (authCase) {
@@ -39,6 +40,15 @@ globalThis.fetch = window.fetch = async (url, init) => {
         authSubmission = { path, payload: JSON.parse(init.body) };
         fixtures['/api/auth/me'] = signedIn;
         return Response.json({});
+    }
+    if (path === '/api/tasks' && init?.method === 'POST') {
+        const body = JSON.parse(init.body);
+        assert.equal(body.name, 'Saved workspace task');
+        assert.ok(Array.isArray(body.actions), 'Save must send a Task, not an input event');
+        savedTask = { ...body, id: 'saved-task' };
+        fixtures[path] = [savedTask, ...fixtures[path].filter(task => task.id !== savedTask.id)];
+        fixtures[path + '/saved-task'] = savedTask;
+        return Response.json(savedTask);
     }
     return Response.json(fixtures[path] ?? {});
 };
@@ -127,6 +137,14 @@ try {
         await click('Create Task');
         await find('.studio-head');
         await find('.studio-dock');
+        const taskName = await find('input[aria-label="Task name"]');
+        taskName.focus();
+        Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(taskName, 'Saved workspace task');
+        taskName.dispatchEvent(new Event('input', { bubbles: true }));
+        await sleep(75);
+        taskName.blur();
+        await wait(() => savedTask?.id === 'saved-task' && location.pathname === '/tasks/saved-task', 'Named task should autosave and receive a server ID');
+        assert.equal(savedTask.name, 'Saved workspace task');
         await click('Variables');
         await find('#task-settings-title');
         await find('[aria-label="Task settings sections"]');
@@ -138,6 +156,7 @@ try {
         assert.equal(document.querySelector('#task-results-content').hasAttribute('inert'), true);
         await click('Back to tasks');
         await find('.task-stack');
+        assert.ok([...document.querySelectorAll('.task-row')].some(row => row.textContent.includes('Saved workspace task')));
         console.log('Workspace navigation, tasks, filters, appearance and editor passed.');
     }
 } finally {
