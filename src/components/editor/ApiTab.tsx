@@ -1,3 +1,4 @@
+import { Switch } from 'bubblgum';
 import React from 'react';
 import { Task } from '../../types';
 import CopyButton from '../CopyButton';
@@ -27,20 +28,7 @@ const ApiTab: React.FC<{ currentTask: Task; onUpdateTask: (updates: Partial<Task
 
                                 <div className="space-y-4">
                                     <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Response Options</label>
-                                    <button
-                                        role="switch"
-                                        aria-checked={currentTask.includeHtml}
-                                        onClick={() => onUpdateTask({ includeHtml: !currentTask.includeHtml })}
-                                        className="w-full flex items-center justify-between p-3 rounded-xl bg-[var(--app-surface-3)] border border-[var(--app-border)] hover:bg-[var(--app-surface-2)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                                    >
-                                        <div className="text-left">
-                                            <span className="text-xs font-medium text-[var(--app-text)]">Include HTML in response</span>
-                                            <p className="text-xs text-[var(--app-text-faint)] mt-0.5">When an extraction script is set, also return the raw HTML</p>
-                                        </div>
-                                        <div className={`w-8 h-4 rounded-full relative transition-colors flex-shrink-0 ${currentTask.includeHtml ? 'bg-[var(--app-accent)]' : 'bg-[var(--app-border-strong)]'}`}>
-                                            <div className={`absolute top-1 w-2 h-2 rounded-full transition-all ${currentTask.includeHtml ? 'right-1 bg-[var(--app-accent-text)]' : 'left-1 bg-[var(--app-text-faint)]'}`} />
-                                        </div>
-                                    </button>
+                                    <div className="workspace-switch bg-compact-choice"><Switch label="Include HTML in response" checked={!!(currentTask.includeHtml)} onChange={() => onUpdateTask({ includeHtml: !currentTask.includeHtml })} /><p className="text-xs theme-text-faint mt-1">When an extraction script is set, also return the raw HTML</p></div>
                                 </div>
 
                                 <div className="space-y-4">

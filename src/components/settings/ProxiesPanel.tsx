@@ -1,4 +1,4 @@
-import TactileButton from '../common/TactileButton';
+import { Button } from 'bubblgum';
 import { Switch } from 'bubblgum';
 import { useRef, useState } from 'react';
 import TablerIcon from '../TablerIcon';
@@ -317,14 +317,11 @@ const ProxiesPanel: React.FC<ProxiesPanelProps> = ({
                 <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/20 rounded-xl px-3 py-2">{addError}</p>
             )}
             <div className="flex items-center gap-3">
-                <TactileButton
-                    onClick={submit}
-                    disabled={loading}
-                    className="app-button-primary px-6 text-xs font-bold tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                >
+                <span className="workspace-action px-6 text-xs font-bold tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 flex items-center gap-2"><Button size="small" variant="primary" onClick={submit}
+                    disabled={loading}>
                     {loading && <div className="h-3 w-3 animate-spin rounded-full border-2" style={{ borderColor: 'color-mix(in srgb, var(--app-accent-text) 30%, transparent)', borderTopColor: 'var(--app-accent-text)' }} />}
                     Add Proxy
-                </TactileButton>
+                </Button></span>
                 <button
                     onClick={() => fileInputRef.current?.click()}
                     className="px-6 py-3 rounded-2xl text-xs font-bold tracking-wide border border-white/10 text-white hover:bg-white/5 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"

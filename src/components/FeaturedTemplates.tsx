@@ -1,4 +1,4 @@
-import TactileButton from './common/TactileButton';
+import { Button } from 'bubblgum';
 import { useEffect, useState } from 'react';
 import TablerIcon from './TablerIcon';
 import TemplateGallery, { TemplateSkeletonGrid, type MarketplaceTemplate } from './TemplateGallery';
@@ -40,9 +40,9 @@ export default function FeaturedTemplates({ onImport, onStartFromScratch }: Feat
             <p className="featured-templates-subtitle">Choose a ready-made automation, or build your own.</p>
         </div>
         {loading ? <TemplateSkeletonGrid count={3} featured /> : null}
-        {!loading && error ? <div className="featured-templates-message" role="alert"><span>{error.replace(/_/g, ' ')}</span><TactileButton className="app-button-secondary" onClick={() => setRetry((value) => value + 1)}><TablerIcon name="refresh" /> Retry</TactileButton></div> : null}
+        {!loading && error ? <div className="featured-templates-message" role="alert"><span>{error.replace(/_/g, ' ')}</span><span className="workspace-action"><Button size="small" variant="secondary" onClick={() => setRetry((value) => value + 1)}><TablerIcon name="refresh" /> Retry</Button></span></div> : null}
         {!loading && !error && templates.length ? <TemplateGallery templates={templates} onImport={onImport} featured /> : null}
         {!loading && !error && !templates.length ? <p className="featured-templates-message">No templates are available right now.</p> : null}
-        <div className="featured-templates-actions"><TactileButton type="button" className="app-button-secondary" onClick={onStartFromScratch}><TablerIcon name="add" /> Create From Scratch</TactileButton></div>
+        <div className="featured-templates-actions"><span className="workspace-action"><Button size="small" variant="secondary" type="button"  onClick={onStartFromScratch}><TablerIcon name="add" /> Create From Scratch</Button></span></div>
     </div>;
 }

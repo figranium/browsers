@@ -1,4 +1,3 @@
-import TactileButton from './common/TactileButton';
 import { Button } from 'bubblgum';
 import { IconDownload, IconUpload } from '@tabler/icons-react';
 import { authorizedCloudFetch } from '../platform/api';
@@ -148,7 +147,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                 <h1 className="text-xl font-semibold theme-text">Unable to load Tasks</h1>
                 <p className="mt-3 text-sm theme-text-muted">{isCloud ? 'Couldn’t reach your Cloud workspace.' : 'Couldn’t reach the Figranium server.'}</p>
                 <code className="mt-4 block break-words rounded-lg border theme-border p-3 text-xs theme-text-muted">{tasksError}</code>
-                <TactileButton className="app-button-primary mt-6 mx-auto" type="button" onClick={onRetryTasks}>Try again</TactileButton>
+                <span className="workspace-action mt-6 mx-auto"><Button size="small" variant="primary" type="button" onClick={onRetryTasks}>Try again</Button></span>
             </div>
         </main>
     );
@@ -220,7 +219,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                                     <h3 className="text-sm font-bold theme-text">No matching Tasks</h3>
                                     <p className="mt-2 text-xs theme-text-faint">Try another search term.</p>
                                 </div>
-                                <TactileButton onClick={() => setSearchQuery('')} className="app-button-primary"><TablerIcon name="close" className="text-base" /> Clear search</TactileButton>
+                                <span className="workspace-action"><Button size="small" variant="primary" onClick={() => setSearchQuery('')}><TablerIcon name="close" className="text-base" /> Clear search</Button></span>
                             </div>
                         )}
                     </section>
@@ -247,8 +246,8 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                             ) : null)}
                         </div>
                         <div className="p-6 sm:p-8 bg-black/40 border-t border-white/5 flex gap-3 shrink-0">
-                            <TactileButton onClick={() => setIsExportModalOpen(false)} className="flex-1 app-button-secondary">Cancel</TactileButton>
-                            <TactileButton onClick={() => { onExportTasks(selectedTaskIds); setIsExportModalOpen(false); }} disabled={!selectedTaskIds.length} className={selectedTaskIds.length ? 'flex-1 app-button-primary justify-center' : 'flex-1 min-h-10 rounded-2xl border border-[var(--app-border)] bg-[var(--app-input)] text-xs font-bold tracking-[.13em] theme-text-faint cursor-not-allowed'}>Export ({selectedTaskIds.length})</TactileButton>
+                            <span className="workspace-action flex-1"><Button size="small" variant="secondary" onClick={() => setIsExportModalOpen(false)}>Cancel</Button></span>
+                            <span className="workspace-action flex-1"><Button size="small" variant="primary" onClick={() => { onExportTasks(selectedTaskIds); setIsExportModalOpen(false); }} disabled={!selectedTaskIds.length}>Export ({selectedTaskIds.length})</Button></span>
                         </div>
                     </div>
                 </div>

@@ -1,4 +1,4 @@
-import TactileButton from '../common/TactileButton';
+import { Button } from 'bubblgum';
 import { useState } from 'react';
 
 interface VersionPanelProps {
@@ -55,13 +55,11 @@ const VersionPanel = ({ version, buildChannel, buildCommit }: VersionPanelProps)
                         </span>
                     )}
                 </div>
-                <TactileButton
-                    onClick={handleCopy}
-                    className="app-button-secondary"
-                    type="button"
-                >
+                <span className="workspace-action"><Button size="small" variant="secondary" onClick={handleCopy}
+
+                    type="button">
                     {copied ? 'Copied' : 'Copy version'}
-                </TactileButton>
+                </Button></span>
             </div>
         </div>
     );

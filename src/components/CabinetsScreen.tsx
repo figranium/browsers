@@ -1,3 +1,4 @@
+import { Button } from 'bubblgum';
 import TactileButton from './common/TactileButton';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -21,7 +22,7 @@ function GlassInput({ dialog, close }: { dialog: Dialog; close: () => void }) {
             <div><p className="text-xs font-bold tracking-[.28em] theme-text-faint">Cabinets</p><h2 className="mt-1 text-lg font-bold theme-text">{dialog.title}</h2></div>
             <label className="mt-7 block text-xs font-bold tracking-[.18em] theme-text-muted">{dialog.label}</label>
             <input autoFocus value={value} onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') close(); }} className="mt-2 w-full rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-input)] px-4 py-3 text-sm theme-text outline-none focus:ring-2 focus:ring-[var(--app-accent)]" />
-            <div className="mt-6 flex gap-3"><TactileButton className="app-button-secondary flex-1 justify-center" onClick={close}>Cancel</TactileButton><TactileButton className="app-button-primary flex-1 justify-center" onClick={submit}>{dialog.confirm}</TactileButton></div>
+            <div className="mt-6 flex gap-3"><span className="workspace-action flex-1 justify-center"><Button size="small" variant="secondary" onClick={close}>Cancel</Button></span><span className="workspace-action flex-1 justify-center"><Button size="small" variant="primary" onClick={submit}>{dialog.confirm}</Button></span></div>
         </div>
     </div>;
 }

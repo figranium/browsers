@@ -181,16 +181,19 @@ button, input, select, textarea { font-family: inherit; }
 .template-card { background: transparent; border-radius: 0; border: 0; border-block-end: 1px solid var(--app-border); box-shadow: none; }
 .template-card:hover, .template-card:focus-visible { box-shadow: none; background: var(--app-surface-3); }
 
-/* Start node: an explicit, colorful trigger with flat supporting details. */
-.canvas-workflow .canvas-execution-card { background: transparent !important; box-shadow: none; border: 0; }
-.execution-entry-header { display: flex; align-items: center; gap: 8px; }
-.execution-entry-header > .bg-action:first-child { flex: 1; min-width: 0; }
-.execution-entry-header > .bg-action:first-child .bg-content { width: 100%; justify-content: flex-start; padding-inline: 18px; }
-.execution-entry-header > .bg-action:first-child .bg-content > svg:last-child { margin-left: auto; }
-.execution-entry-details {
-    display: flex; flex-direction: column; gap: 8px; padding: 12px 18px 14px;
-    background: var(--app-surface); border-radius: 0;
+/* A workflow entry is a passive node, not a primary action. */
+.canvas-workflow .canvas-execution-card {
+    background: var(--app-surface-2) !important;
+    border-radius: 36px;
+    padding: 14px 16px 20px;
+    box-shadow: none;
+    border: 0;
 }
+.execution-entry-header { display: flex; align-items: center; gap: 6px; }
+.execution-entry-title { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; font-size: 16px; font-weight: 500; color: var(--app-text); padding-left: 4px; }
+.execution-entry-title svg { color: var(--app-text-muted); flex: none; }
+.execution-entry-header .bg-action { --bg-fill: var(--app-surface); }
+.execution-entry-details { display: flex; flex-direction: column; gap: 8px; padding: 8px 4px 0; }
 .execution-entry-port { background: var(--bubblgum-role-brand); }
 .execution-mode-control .bg-action { font-size: 13px; }
 .editor-action-bar { background: var(--app-surface); border: 0; box-shadow: none; }
@@ -214,3 +217,24 @@ button, input, select, textarea { font-family: inherit; }
 .settings-nav-item { border-radius: 999px; }
 .settings-nav-item-active { background: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand); }
 .settings-nav-item-active:hover { background: var(--bubblgum-role-brand); color: var(--bubblgum-role-on-brand); }
+
+/* Capsules for interactive controls, including those rendered in portals.
+   Keep structural panels, code editors and workflow blocks as surfaces. */
+:is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]), select, [role="tab"], [role="combobox"], .app-badge) {
+    border-radius: 999px;
+}
+:is(button, input, select, textarea, [role="tab"], [role="combobox"]):focus-visible { outline: 2px solid var(--app-accent); outline-offset: 2px; }
+input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(--bubblgum-role-brand); }
+.workspace-action { display: inline-flex; align-items: center; min-width: 0; }
+.workspace-action > .bg-action { width: 100%; font-size: 12px; min-width: 0; }
+.workspace-action .bg-content > span { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.workspace-switch .bg-select-row { min-height: 48px; font-size: 12px; }
+.workspace-switch .bg-switch { transform: scale(.84); transform-origin: right center; }
+.editor-top-bar-actions .bg-chain { gap: 4px; }
+.editor-top-bar-actions .bg-action { --bg-fill: var(--app-surface-2); }
+@media (max-width: 1050px) {
+    .editor-top-bar { gap: 8px; padding-inline: 12px; }
+    .editor-top-bar > div:first-child { position: static; flex: 1 1 auto; min-width: 0; padding-inline: 0; }
+    .editor-top-bar-actions { max-width: 65%; overflow-x: auto; min-width: 0; padding: 4px; }
+    .editor-top-bar-actions .bg-chain { width: max-content; min-width: max-content; }
+}

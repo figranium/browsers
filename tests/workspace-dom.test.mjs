@@ -170,6 +170,11 @@ try {
         taskName.blur();
         await wait(() => savedTask?.id === 'saved-task' && location.pathname === '/tasks/saved-task', 'Named task should autosave and receive a server ID');
         assert.equal(savedTask.name, 'Saved workspace task');
+        const entry = await find('.canvas-execution-card');
+        assert.equal(entry.querySelector('.execution-entry-title').textContent.trim(), 'On Execution');
+        assert.equal(entry.querySelectorAll('button.bg-action').length, 2, 'Only entry edit/settings are buttons');
+        assert.ok(!entry.querySelector('button[data-variant="primary"]'), 'The workflow node is not a primary action');
+        assert.equal(document.querySelectorAll('.editor-top-bar-actions .bg-action').length, 6);
         await click('Configure On Execution triggers and start settings');
         const entryDialog = await find('[role="dialog"][aria-labelledby="config-modal-title"]');
         assert.ok(entryDialog.querySelector('.bg-chain'), 'Execution mode uses Bubblgum segmented control');

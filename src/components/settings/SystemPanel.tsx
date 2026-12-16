@@ -1,4 +1,4 @@
-import TactileButton from '../common/TactileButton';
+import { Button } from 'bubblgum';
 import { Checkbox } from 'bubblgum';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import TablerIcon from '../TablerIcon';
@@ -175,17 +175,17 @@ export default function SystemPanel({ onConfirm, onNotify, onLogout }: { onConfi
     return <div className="space-y-5">
         <section className="app-panel p-7 flex flex-wrap items-center justify-between gap-4">
             <div><h3 className="text-sm font-bold theme-text">Session</h3><p className="text-xs theme-text-faint mt-1">Sign out of this Figranium Browsers workspace on this device.</p></div>
-            <TactileButton type="button" onClick={onLogout} className="app-button-danger">Sign out</TactileButton>
+            <span className="workspace-action"><Button size="small" variant="destructive" type="button" onClick={onLogout}>Sign out</Button></span>
         </section>
         <section className="app-panel p-7">
             <h3 className="text-sm font-bold theme-text">Account</h3><p className="text-xs theme-text-faint mt-1">Use your current password to protect account changes.</p>
             <div className="mt-5 grid gap-3 max-w-xl"><input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="New email address (optional)" className="theme-input border theme-border rounded-xl px-4 py-3 text-sm theme-text" /><input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} placeholder="New password (optional)" className="theme-input border theme-border rounded-xl px-4 py-3 text-sm theme-text" /><input type="password" value={passwordConfirm} onChange={(event) => setPasswordConfirm(event.target.value)} placeholder="Confirm new password" className="theme-input border theme-border rounded-xl px-4 py-3 text-sm theme-text" /><input type="password" value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} placeholder="Current password" className="theme-input border theme-border rounded-xl px-4 py-3 text-sm theme-text" /></div>
-            <TactileButton type="button" disabled={saving} onClick={saveAccount} className="app-button-primary mt-3 disabled:opacity-50">Save account</TactileButton>
+            <span className="workspace-action mt-3"><Button size="small" variant="primary" type="button" disabled={saving} onClick={saveAccount}>Save account</Button></span>
         </section>
         <TwoFactorPanel onNotify={onNotify} />
         <section className="app-panel p-7">
             <h3 className="text-sm font-bold theme-text">Data retention</h3><p className="text-xs theme-text-faint mt-1">Captures and execution history older than this period are deleted automatically.</p>
-            <div className="mt-5 flex flex-wrap gap-3 items-center"><BubblgumSelect value={choice} options={RETENTION_OPTIONS} onChange={setChoice} ariaLabel="Data retention period" disabled={saving} className="min-w-36" /><TactileButton type="button" disabled={saving} onClick={saveRetention} className="app-button-primary disabled:opacity-50">Save retention</TactileButton></div>
+            <div className="mt-5 flex flex-wrap gap-3 items-center"><BubblgumSelect value={choice} options={RETENTION_OPTIONS} onChange={setChoice} ariaLabel="Data retention period" disabled={saving} className="min-w-36" /><span className="workspace-action"><Button size="small" variant="primary" type="button" disabled={saving} onClick={saveRetention}>Save retention</Button></span></div>
             <p className="mt-4 text-xs theme-text-faint">Last cleanup: {data?.cleanup?.lastRunAt ? new Date(data.cleanup.lastRunAt).toLocaleString() : 'not run yet'} · {data?.cleanup?.deletedCaptures ?? 0} captures and {data?.cleanup?.deletedExecutions ?? 0} executions removed.</p>
         </section>
         <section className="app-panel p-7">
@@ -203,14 +203,14 @@ export default function SystemPanel({ onConfirm, onNotify, onLogout }: { onConfi
                 ))}
             </div>
             <p className="mt-4 text-xs theme-text-faint">Archives include API key values, session cookies, and connection tokens. Store exported ZIP files securely.</p>
-            <TactileButton type="button" disabled={saving || exporting} onClick={exportData} className="app-button-primary mt-4 disabled:opacity-50">{exporting ? 'Exporting…' : 'Export selected'}</TactileButton>
+            <span className="workspace-action mt-4"><Button size="small" variant="primary" type="button" disabled={saving || exporting} onClick={exportData}>{exporting ? 'Exporting…' : 'Export selected'}</Button></span>
         </section>
         <section className="app-panel p-7">
             <h3 className="text-sm font-bold theme-text">Import data</h3>
             <p className="text-xs theme-text-faint mt-1">Restore selected data from a Figranium Browsers export ZIP. Imported categories replace their matching workspace data.</p>
             <div className="mt-5 flex max-w-xl items-center gap-3 rounded-xl border theme-border bg-[var(--app-input)] p-2">
                 <input ref={importInputRef} type="file" accept=".zip,application/zip" onChange={(event) => void inspectImport(event.target.files?.[0] || null)} className="hidden" />
-                <TactileButton type="button" onClick={() => importInputRef.current?.click()} className="app-button-secondary shrink-0"><TablerIcon name="upload_file" /> Choose ZIP</TactileButton>
+                <span className="workspace-action shrink-0"><Button size="small" variant="secondary" type="button" onClick={() => importInputRef.current?.click()}><TablerIcon name="upload_file" /> Choose ZIP</Button></span>
                 <span className={`min-w-0 truncate text-sm ${importFile ? 'theme-text' : 'theme-text-faint'}`}>{importFile?.name || 'No file selected'}</span>
             </div>
             {importFile && importAvailable.length > 0 && <div className="mt-4">
@@ -220,19 +220,16 @@ export default function SystemPanel({ onConfirm, onNotify, onLogout }: { onConfi
                         ['tasks', 'Tasks'], ['executions', 'Executions'], ['captures', 'Captures'],
                         ['apiKeys', 'API Keys'], ['cookies', 'Cookie states'], ['connections', 'Connections']
                     ].filter(([key]) => importAvailable.includes(key)).map(([key, label]) => (
-                        <label key={key} className="flex items-center gap-3 rounded-xl border theme-border px-4 py-3 text-sm theme-text cursor-pointer">
-                            <input type="checkbox" checked={!!importSelection[key]} onChange={(event) => setImportSelection((current) => ({ ...current, [key]: event.target.checked }))} className="size-4 accent-blue-600" />
-                            <span>{label}</span>
-                        </label>
+                        <div key={key} className="bg-compact-choice"><Checkbox label={label} checked={!!importSelection[key]} onChange={(checked) => setImportSelection((current) => ({ ...current, [key]: checked }))} /></div>
                     ))}
                 </div>
-                <TactileButton type="button" disabled={saving || importing} onClick={importData} className="app-button-primary mt-4 disabled:opacity-50">{importing ? 'Importing…' : 'Import selected'}</TactileButton>
+                <span className="workspace-action mt-4"><Button size="small" variant="primary" type="button" disabled={saving || importing} onClick={importData}>{importing ? 'Importing…' : 'Import selected'}</Button></span>
             </div>}
         </section>
         <section className="app-panel p-7">
             <h3 className="text-sm font-bold theme-text">Maintenance</h3><p className="text-xs theme-text-faint mt-1">Manually remove saved run data when you need to free disk space immediately.</p>
-            <div className="mt-5 flex flex-wrap gap-3"><TactileButton type="button" disabled={saving} onClick={() => clearData('captures')} className="app-button-secondary disabled:opacity-50">Clear captures</TactileButton><TactileButton type="button" disabled={saving} onClick={() => clearData('executions')} className="app-button-secondary disabled:opacity-50">Clear execution history</TactileButton></div>
-            <div className="mt-7 border-t theme-border pt-5 max-w-xl"><h4 className="text-sm font-bold text-red-500">Clear all workspace data</h4><p className="mt-1 text-xs theme-text-faint">Keeps your account and current sign-in, but permanently removes everything else stored by Figranium Browsers.</p><div className="mt-3 flex flex-wrap gap-3"><input type="password" value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} placeholder="Current password" className="theme-input border theme-border rounded-xl px-4 py-3 text-sm theme-text" /><TactileButton type="button" disabled={saving} onClick={clearEverything} className="app-button-danger disabled:opacity-50">Clear all</TactileButton></div></div>
+            <div className="mt-5 flex flex-wrap gap-3"><span className="workspace-action"><Button size="small" variant="secondary" type="button" disabled={saving} onClick={() => clearData('captures')}>Clear captures</Button></span><span className="workspace-action"><Button size="small" variant="secondary" type="button" disabled={saving} onClick={() => clearData('executions')}>Clear execution history</Button></span></div>
+            <div className="mt-7 border-t theme-border pt-5 max-w-xl"><h4 className="text-sm font-bold text-red-500">Clear all workspace data</h4><p className="mt-1 text-xs theme-text-faint">Keeps your account and current sign-in, but permanently removes everything else stored by Figranium Browsers.</p><div className="mt-3 flex flex-wrap gap-3"><input type="password" value={resetPassword} onChange={(event) => setResetPassword(event.target.value)} placeholder="Current password" className="theme-input border theme-border rounded-xl px-4 py-3 text-sm theme-text" /><span className="workspace-action"><Button size="small" variant="destructive" type="button" disabled={saving} onClick={clearEverything}>Clear all</Button></span></div></div>
         </section>
     </div>;
 }

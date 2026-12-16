@@ -1,4 +1,4 @@
-import TactileButton from '../common/TactileButton';
+import { Button } from 'bubblgum';
 import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import TablerIcon from '../TablerIcon';
@@ -124,24 +124,18 @@ const ApiKeyRow: React.FC<{
                         </span>
                     </div>
                     {!config.readOnly && (
-                        <TactileButton
-                            onClick={handleEditStart}
-                            disabled={config.loading || config.saving}
-                            className="app-button-secondary px-6 text-xs font-bold tracking-wide disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
-                        >
+                        <span className="workspace-action px-6 text-xs font-bold tracking-wide flex items-center gap-2"><Button size="small" variant="secondary" onClick={handleEditStart}
+                            disabled={config.loading || config.saving}>
                             <TablerIcon name="edit" className="text-base" />
                             Edit
-                        </TactileButton>
+                        </Button></span>
                     )}
                     {config.onRegenerate && (
-                        <TactileButton
-                            onClick={handleRegenerate}
-                            disabled={config.loading || config.saving}
-                            className="app-button-primary px-6 text-xs font-bold tracking-wide disabled:opacity-50 disabled:hover:scale-100 disabled:cursor-not-allowed flex items-center gap-2"
-                        >
+                        <span className="workspace-action px-6 text-xs font-bold tracking-wide flex items-center gap-2"><Button size="small" variant="primary" onClick={handleRegenerate}
+                            disabled={config.loading || config.saving}>
                             <TablerIcon name="autorenew" className="text-base" />
                             {config.saving ? 'Generating...' : 'Regenerate'}
-                        </TactileButton>
+                        </Button></span>
                     )}
                     {config.showCopyButton && config.value && (
                         <CopyButton

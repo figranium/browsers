@@ -1,5 +1,6 @@
 import React from 'react';
-import TablerIcon from '../TablerIcon';
+import { ButtonGroup, IconButton } from 'bubblgum';
+import { IconApi, IconCalendarRepeat, IconVariable, IconDeviceGamepad3, IconPolygon, IconHistory } from '@tabler/icons-react';
 import { Task } from '../../types';
 
 interface EditorTopBarProps {
@@ -38,55 +39,15 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                         className="bg-transparent border-none text-xs font-bold text-white tracking-[0.08em] focus:outline-none w-full pointer-events-auto text-center placeholder:text-white/20 py-1"
                     />
                 </div>
-                <div className="relative z-10 ml-auto flex items-center gap-1">
-                    <button
-                        onClick={onOpenApi}
-                        className="editor-top-bar-control w-8 h-8 border-0 bg-transparent shadow-none flex items-center justify-center text-white/30 hover:bg-transparent transition-colors focus:outline-none"
-                        title="API"
-                        aria-label="API"
-                    >
-                        <TablerIcon name="api" className="text-base" />
-                    </button>
-                    <button
-                        onClick={onOpenSchedule}
-                        className="editor-top-bar-control w-8 h-8 border-0 bg-transparent shadow-none flex items-center justify-center text-white/30 hover:bg-transparent transition-colors focus:outline-none"
-                        title="Schedule"
-                        aria-label="Schedule"
-                    >
-                        <TablerIcon name="event_repeat" className="text-base" />
-                    </button>
-                    <button
-                        onClick={onOpenVariables}
-                        className="editor-top-bar-control w-8 h-8 border-0 bg-transparent shadow-none flex items-center justify-center text-white/30 hover:bg-transparent transition-colors focus:outline-none"
-                        title="Variables"
-                        aria-label="Variables"
-                    >
-                        <TablerIcon name="variables" className="text-base" />
-                    </button>
-                    <button
-                        onClick={onOpenBehavior}
-                        className="editor-top-bar-control w-8 h-8 border-0 bg-transparent shadow-none flex items-center justify-center text-white/30 hover:bg-transparent transition-colors focus:outline-none"
-                        title="Behavior"
-                        aria-label="Behavior"
-                    >
-                        <TablerIcon name="device_gamepad_3" className="text-base" />
-                    </button>
-                    <button
-                        onClick={onOpenStates}
-                        className="editor-top-bar-control w-8 h-8 border-0 bg-transparent shadow-none flex items-center justify-center text-white/30 hover:bg-transparent transition-colors focus:outline-none"
-                        title="States"
-                        aria-label="States"
-                    >
-                        <TablerIcon name="polygon" className="text-base" />
-                    </button>
-                    <button
-                        onClick={onOpenHistory}
-                        className="editor-top-bar-control w-8 h-8 border-0 bg-transparent shadow-none flex items-center justify-center text-white/30 hover:bg-transparent transition-colors focus:outline-none"
-                        title="Version History"
-                        aria-label="Version History"
-                    >
-                        <TablerIcon name="history_toggle" className="text-base" />
-                    </button>
+                <div className="editor-top-bar-actions relative z-10 ml-auto">
+                    <ButtonGroup label="Task tools">
+                        <IconButton size="small" label="API" title="API" icon={IconApi} onClick={onOpenApi} />
+                        <IconButton size="small" label="Schedule" title="Schedule" icon={IconCalendarRepeat} onClick={onOpenSchedule} />
+                        <IconButton size="small" label="Variables" title="Variables" icon={IconVariable} onClick={onOpenVariables} />
+                        <IconButton size="small" label="Behavior" title="Behavior" icon={IconDeviceGamepad3} onClick={onOpenBehavior} />
+                        <IconButton size="small" label="States" title="States" icon={IconPolygon} onClick={onOpenStates} />
+                        <IconButton size="small" label="Version History" title="Version History" icon={IconHistory} onClick={onOpenHistory} />
+                    </ButtonGroup>
                 </div>
             </div>
         </div>

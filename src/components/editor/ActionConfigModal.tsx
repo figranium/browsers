@@ -1,3 +1,4 @@
+import { Checkbox } from 'bubblgum';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Action, VarType } from '../../types';
 import { PRESS_MODIFIERS, PRESS_BASE_KEYS, TYPE_MODE_OPTIONS, CLICK_TYPE_OPTIONS, parsePressKey, buildPressKey, normalizeVarName, conditionOps, NO_CONFIG_TYPES, ActionConfigModalProps, field, inputWrap } from './actionConfigUtils';
@@ -283,7 +284,7 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                         options={cabinets.length ? [{ value: '', label: 'Default cabinet' }, ...cabinets.map(c => ({ value: c.id, label: c.name, icon: 'inventory_2' }))] : [{ value: '', label: 'Loading cabinets…', disabled: true }]}
                         ariaLabel="Upload cabinet"
                     />)}
-                    {field('Mark as uploaded', <label className="flex items-center gap-2 text-xs text-white/80"><input type="checkbox" checked={!!action.markAsUploaded} onChange={(e) => onUpdate(action.id, { markAsUploaded: e.target.checked }, true)} className="h-4 w-4" /> Mark after the page accepts this item</label>)}
+                    {field('Mark as uploaded', <div className="bg-compact-choice"><Checkbox label="Mark after the page accepts this item" checked={!!action.markAsUploaded} onChange={(checked) => onUpdate(action.id, { markAsUploaded: checked }, true)} /></div>)}
                 </>}
 
                 {/* Scroll speed */}
@@ -386,20 +387,13 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                         <label className="text-xs font-bold text-gray-600 tracking-wide pl-1">Key</label>
                         <div className="grid grid-cols-2 gap-3 text-xs text-white">
                             {PRESS_MODIFIERS.map((modifier) => (
-                                <label key={modifier.value} className="inline-flex items-center space-x-1">
-                                    <input
-                                        type="checkbox"
-                                        checked={modifiers.includes(modifier.value)}
-                                        onChange={(e) => {
-                                            const next = e.target.checked
-                                                ? [...modifiers, modifier.value]
-                                                : modifiers.filter((m) => m !== modifier.value);
+                                <div key={modifier.value} className="bg-compact-choice">
+                                    <Checkbox label={modifier.label} checked={modifiers.includes(modifier.value)}
+                                        onChange={(checked) => {
+                                            const next = checked ? [...modifiers, modifier.value] : modifiers.filter((m) => m !== modifier.value);
                                             onUpdate(action.id, { key: buildPressKey(next, baseKey) }, true);
-                                        }}
-                                        className="h-3 w-3 rounded border border-white/30 bg-black/80"
-                                    />
-                                    <span className="text-xs text-white/70">{modifier.label}</span>
-                                </label>
+                                        }} />
+                                </div>
                             ))}
                         </div>
                         {inputWrap(
@@ -791,8 +785,8 @@ const ActionConfigModal: React.FC<ActionConfigModalProps> = ({
                                 placeholder=".captcha-error (optional)"
                             />
                         ))}
-                        {field('Strip Whitespace', <label className="flex items-center gap-2 text-xs text-white/80"><input type="checkbox" checked={action.stripWhitespace !== false} onChange={(e) => onUpdate(action.id, { stripWhitespace: e.target.checked }, true)} className="h-4 w-4" /> Remove spaces from recognized text</label>)}
-                        {field('Alphanumeric Only', <label className="flex items-center gap-2 text-xs text-white/80"><input type="checkbox" checked={!!action.alphanumericOnly} onChange={(e) => onUpdate(action.id, { alphanumericOnly: e.target.checked }, true)} className="h-4 w-4" /> Keep only letters and digits</label>)}
+                        {field('Strip Whitespace', <div className="bg-compact-choice"><Checkbox label="Remove spaces from recognized text" checked={action.stripWhitespace !== false} onChange={(checked) => onUpdate(action.id, { stripWhitespace: checked }, true)} /></div>)}
+                        {field('Alphanumeric Only', <div className="bg-compact-choice"><Checkbox label="Keep only letters and digits" checked={!!action.alphanumericOnly} onChange={(checked) => onUpdate(action.id, { alphanumericOnly: checked }, true)} /></div>)}
                     </>}
                     {field('Timeout (Seconds)', inputWrap(
                         <input

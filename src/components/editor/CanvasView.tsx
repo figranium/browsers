@@ -1,5 +1,5 @@
-import { Button, IconButton } from 'bubblgum';
-import { IconBolt, IconSettings, IconArrowUpRight } from '@tabler/icons-react';
+import { IconButton } from 'bubblgum';
+import { IconBolt, IconSettings, IconPencil } from '@tabler/icons-react';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import TablerIcon from '../TablerIcon';
 import ActionItem from './ActionItem';
@@ -446,7 +446,7 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                         {blockEnd + 1 < endIndex && <div className="relative z-10 flex flex-col items-center">
                             <button
                                 onClick={() => openActionPalette(undefined, blockEnd + 1)}
-                                className="relative z-20 w-8 h-8 canvas-insert-button border border-dashed rounded-lg transition-all flex items-center justify-center group cursor-pointer focus:outline-none focus-visible:ring-2"
+                                className="relative z-20 w-8 h-8 canvas-insert-button border border-dashed rounded-full transition-all flex items-center justify-center group cursor-pointer focus:outline-none focus-visible:ring-2"
                                 aria-label="Add action after loop (Ctrl + K)"
                                 title="Add action after loop (Ctrl + K)"
                             >
@@ -495,7 +495,7 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                                 <div className="w-px h-2 bg-white/25" />
                                 <button
                                     onClick={() => openActionPalette(undefined, currentIndex + 1)}
-                                    className="relative z-20 w-8 h-8 canvas-insert-button border border-dashed rounded-lg transition-all flex items-center justify-center group cursor-pointer focus:outline-none focus-visible:ring-2"
+                                    className="relative z-20 w-8 h-8 canvas-insert-button border border-dashed rounded-full transition-all flex items-center justify-center group cursor-pointer focus:outline-none focus-visible:ring-2"
                                     aria-label="Add action (Ctrl + K)"
                                     title="Add action (Ctrl + K)"
                                 >
@@ -562,19 +562,20 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                 <div className="relative z-10 flex flex-col items-center pointer-events-none" style={{ paddingTop: '60px', minWidth: '500px' }}>
                     <div data-interactive-target="true" className="canvas-execution-card relative z-10 w-[384px] pointer-events-auto">
                         <div className="execution-entry-header">
-                            <Button variant="primary" icon={IconBolt} endIcon={IconArrowUpRight}
-                                label="Configure On Execution triggers and start settings"
-                                title="Configure On Execution (URL, mode, wait)" onClick={() => setIsExecutionConfigOpen(true)}>
-                                On execution
-                            </Button>
-                            <IconButton icon={IconSettings} label="Open Task Settings" title="Task Settings"
+                            <div className="execution-entry-title">
+                                <IconBolt size={21} stroke={1.8} aria-hidden="true" />
+                                <span>On Execution</span>
+                            </div>
+                            <IconButton icon={IconPencil} size="small" label="Configure On Execution triggers and start settings"
+                                title="Configure On Execution (URL, mode, wait)" onClick={() => setIsExecutionConfigOpen(true)} />
+                            <IconButton icon={IconSettings} size="small" label="Open Task Settings" title="Task Settings"
                                 onClick={() => onOpenCabinet('mode')} />
                         </div>
                         <div className="execution-entry-details">
                             <span className="flex items-center gap-2 min-w-0 theme-text">
                                 <TablerIcon name="language" className="text-sm shrink-0 theme-text-muted" />
                                 <span className="text-xs truncate" title={currentTask.url}>
-                                    {currentTask.url ? formatCompactExecutionUrl(currentTask.url, 42) : 'Set start URL…'}
+                                    {currentTask.url ? formatCompactExecutionUrl(currentTask.url, 42) : 'No start URL set'}
                                 </span>
                             </span>
                             <span className="text-xs theme-text-muted">
@@ -591,7 +592,7 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                             <button
                                 data-action-drop-scope="root"
                                 onClick={() => openActionPalette(undefined, 0)}
-                                className="relative z-20 w-8 h-8 canvas-insert-button border border-dashed rounded-lg transition-all flex items-center justify-center group cursor-pointer focus:outline-none focus-visible:ring-2"
+                                className="relative z-20 w-8 h-8 canvas-insert-button border border-dashed rounded-full transition-all flex items-center justify-center group cursor-pointer focus:outline-none focus-visible:ring-2"
                                 aria-label="Add action before first block (Ctrl + K)"
                                 title="Add action before first block (Ctrl + K)"
                             >

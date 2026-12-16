@@ -1,3 +1,4 @@
+import { Switch } from 'bubblgum';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import TablerIcon from '../TablerIcon';
@@ -365,25 +366,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                             { label: 'Include Shadow DOM', key: 'includeShadowDom', icon: 'layers' },
                                             { label: 'Auto-Solve Captchas', key: 'autoSolveCaptcha', icon: 'verified_user' },
                                         ].map((item) => (
-                                            <button
-                                                key={item.key}
-                                                disabled={item.disabled}
-                                                role="switch"
-                                                aria-checked={!!currentTask[item.key as keyof Task]}
-                                                onClick={() => onUpdateTask({ [item.key]: !currentTask[item.key as keyof Task] })}
-                                                className={`flex items-center justify-between p-4 rounded-2xl border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${currentTask[item.key as keyof Task]
-                                                    ? 'bg-[var(--app-surface-2)] border-[var(--app-border-strong)] text-[var(--app-text)]'
-                                                    : 'bg-[var(--app-surface-3)] border-[var(--app-border)] text-[var(--app-text-muted)] opacity-60 hover:opacity-100 hover:border-[var(--app-border-strong)]'
-                                                    } ${item.disabled ? 'opacity-20 cursor-not-allowed' : ''}`}
-                                            >
-                                                <div className="flex items-center gap-3">
-                                                    <TablerIcon name={item.icon} className="text-sm opacity-70" />
-                                                    <span className="text-xs font-medium">{item.label}</span>
-                                                </div>
-                                                <div className={`w-8 h-4 rounded-full relative transition-colors ${currentTask[item.key as keyof Task] ? 'bg-[var(--app-accent)]' : 'bg-[var(--app-border-strong)]'}`}>
-                                                    <div className={`absolute top-1 w-2 h-2 rounded-full transition-all ${currentTask[item.key as keyof Task] ? 'right-1 bg-[var(--app-accent-text)]' : 'left-1 bg-[var(--app-text-faint)]'}`} />
-                                                </div>
-                                            </button>
+                                            <div className="workspace-switch bg-compact-choice" key={item.key}><Switch label={item.label} checked={!!currentTask[item.key as keyof Task]} onChange={() => onUpdateTask({ [item.key]: !currentTask[item.key as keyof Task] })} disabled={item.disabled} /></div>
                                         ))}
                                     </div>
                                 </div>
@@ -391,28 +374,10 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                 <div className="space-y-4">
                                     <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Page Translation</label>
                                     <div className="rounded-2xl border border-[var(--app-border)] bg-[var(--app-surface-3)] p-4">
-                                        <div className="flex items-center justify-between gap-4">
-                                            <div className="flex items-center gap-3">
-                                                <TablerIcon name="translate" className="text-sm opacity-70" />
-                                                <div>
-                                                    <p className="text-xs font-medium text-[var(--app-text)]">Translate visited pages</p>
-                                                    <p className="mt-1 text-xs text-[var(--app-text-faint)]">Uses translate.js in browser-backed task runs.</p>
-                                                </div>
-                                            </div>
-                                            <button
-                                                role="switch"
-                                                aria-checked={!!currentTask.translation?.enabled}
-                                                onClick={() => onUpdateTask({
-                                                    translation: {
-                                                        enabled: !currentTask.translation?.enabled,
-                                                        targetLanguage: currentTask.translation?.targetLanguage || 'english'
-                                                    }
-                                                })}
-                                                className={`w-8 h-4 rounded-full relative transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${currentTask.translation?.enabled ? 'bg-[var(--app-accent)]' : 'bg-[var(--app-border-strong)]'}`}
-                                                aria-label="Translate visited pages"
-                                            >
-                                                <span className={`absolute top-1 w-2 h-2 rounded-full transition-all ${currentTask.translation?.enabled ? 'right-1 bg-[var(--app-accent-text)]' : 'left-1 bg-[var(--app-text-faint)]'}`} />
-                                            </button>
+                                        <div className="workspace-switch bg-compact-choice">
+                                            <Switch label="Translate visited pages" checked={!!currentTask.translation?.enabled}
+                                                onChange={(enabled) => onUpdateTask({ translation: { enabled, targetLanguage: currentTask.translation?.targetLanguage || 'english' } })} />
+                                            <p className="mt-1 text-xs theme-text-faint">Uses translate.js in browser-backed task runs.</p>
                                         </div>
                                         {currentTask.translation?.enabled && (
                                             <div className="mt-4">
@@ -443,19 +408,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                             { label: 'Random Clicks', key: 'randomizeClicks', icon: 'shuffle' },
                                             { label: 'Overscroll', key: 'overscroll', icon: 'unfold_more' },
                                         ].map((item) => (
-                                            <button
-                                                key={item.key}
-                                                role="switch"
-                                                aria-checked={!!currentTask.stealth[item.key as keyof Task['stealth']]}
-                                                onClick={() => toggleStealth(item.key as keyof Task['stealth'])}
-                                                className={`flex flex-col gap-2 p-4 rounded-2xl border transition-all text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${currentTask.stealth[item.key as keyof Task['stealth']]
-                                                    ? 'bg-[var(--app-surface-2)] border-[var(--app-border-strong)] text-[var(--app-text)]'
-                                                    : 'bg-[var(--app-surface-3)] border-[var(--app-border)] text-[var(--app-text-muted)] opacity-60 hover:opacity-100 hover:border-[var(--app-border-strong)]'
-                                                    }`}
-                                            >
-                                                <TablerIcon name={item.icon} className="text-sm opacity-70" />
-                                                <span className="text-xs font-bold tracking-tight">{item.label}</span>
-                                            </button>
+                                            <div className="workspace-switch bg-compact-choice" key={item.key}><Switch label={item.label} checked={!!currentTask.stealth[item.key as keyof Task['stealth']]} onChange={() => toggleStealth(item.key as keyof Task['stealth'])} /></div>
                                         ))}
                                     </div>
                                 </div>
@@ -495,20 +448,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                         {activeTab === 'output' && (
                             <div className="mx-auto max-w-[960px] space-y-6 animate-in fade-in duration-300">
                                 {/* Enable toggle */}
-                                <button
-                                    role="switch"
-                                    aria-checked={!!currentTask.output}
-                                    onClick={() => onUpdateTask({ output: currentTask.output ? undefined : { provider: 'baserow', credentialId: '', tableId: '', onError: 'ignore' } })}
-                                    className="w-full flex items-center justify-between p-3 rounded-xl bg-[var(--app-surface-3)] border border-[var(--app-border)] hover:bg-[var(--app-surface-2)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                                >
-                                    <div className="text-left">
-                                        <span className="text-xs font-medium text-[var(--app-text)]">Push results to destination</span>
-                                        <p className="text-xs text-[var(--app-text-faint)] mt-0.5">Send extracted data to an external table after each run</p>
-                                    </div>
-                                    <div className={`w-8 h-4 rounded-full relative transition-colors flex-shrink-0 ${currentTask.output ? 'bg-[var(--app-accent)]' : 'bg-[var(--app-border-strong)]'}`}>
-                                        <div className={`absolute top-1 w-2 h-2 rounded-full transition-all ${currentTask.output ? 'right-1 bg-[var(--app-accent-text)]' : 'left-1 bg-[var(--app-text-faint)]'}`} />
-                                    </div>
-                                </button>
+                                <div className="workspace-switch bg-compact-choice"><Switch label="Push results to destination" checked={!!currentTask.output} onChange={() => onUpdateTask({ output: currentTask.output ? undefined : { provider: 'baserow', credentialId: '', tableId: '', onError: 'ignore' } })} /><p className="text-xs theme-text-faint mt-1">Send extracted data to an external table after each run</p></div>
 
                                 {currentTask.output && (<>
                                     {/* Provider dropdown */}

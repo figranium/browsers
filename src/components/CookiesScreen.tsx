@@ -1,4 +1,4 @@
-import TactileButton from './common/TactileButton';
+import { Button } from 'bubblgum';
 import { useEffect, useRef, useState } from 'react';
 import TablerIcon from './TablerIcon';
 import PasswordsScreen from './PasswordsScreen';
@@ -84,7 +84,7 @@ export default function CookiesScreen({ onNotify, onConfirm }: { onNotify: (mess
             {tab === 'passwords' ? <PasswordsScreen embedded /> : <>
                 <section className="app-panel mb-5 flex items-center justify-between gap-4 p-5">
                     <div><h2 className="text-sm font-bold theme-text">Cookie states</h2><p className="mt-1 text-xs theme-text-faint">Each state keeps its own session and is updated after browser runs.</p></div>
-                    <TactileButton onClick={() => setCreating(true)} className="app-button-primary shrink-0"><TablerIcon name="add" /> Create state</TactileButton>
+                    <span className="workspace-action shrink-0"><Button size="small" variant="primary" onClick={() => setCreating(true)}><TablerIcon name="add" /> Create state</Button></span>
                 </section>
                 <section className="app-panel overflow-hidden">
                     {loading ? (
@@ -109,8 +109,8 @@ export default function CookiesScreen({ onNotify, onConfirm }: { onNotify: (mess
                 <label className="mt-6 block text-xs font-bold theme-text-muted">State name</label><input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="Client portal" className="mt-2 w-full rounded-xl border theme-border bg-[var(--app-input)] px-4 py-3 text-sm theme-text" />
                 <p className="mt-5 text-xs font-bold theme-text-muted">Source</p>
                 <div className="mt-2 grid grid-cols-2 gap-2"><button onClick={() => setSource('fresh')} className={`rounded-xl border p-3 text-left text-xs ${source === 'fresh' ? 'border-[var(--app-accent)] bg-[var(--app-accent)] text-[var(--app-accent-text)]' : 'theme-border theme-hover theme-text-muted'}`}><span className="block font-bold">Fresh state</span><span className="mt-1 block opacity-75">Start with no cookies</span></button><button onClick={() => setSource('import')} className={`rounded-xl border p-3 text-left text-xs ${source === 'import' ? 'border-[var(--app-accent)] bg-[var(--app-accent)] text-[var(--app-accent-text)]' : 'theme-border theme-hover theme-text-muted'}`}><span className="block font-bold">Import JSON</span><span className="mt-1 block opacity-75">Playwright storage state</span></button></div>
-                {source === 'import' && <div className="mt-4"><input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => setFile(event.target.files?.[0] || null)} /><TactileButton className="app-button-secondary w-full justify-center" onClick={() => fileRef.current?.click()}><TablerIcon name="upload_file" /> {file ? file.name : 'Choose JSON file'}</TactileButton></div>}
-                <div className="mt-6 flex justify-end gap-3"><TactileButton className="app-button-secondary" onClick={closeCreate}>Cancel</TactileButton><TactileButton className="app-button-primary" disabled={!name.trim() || (source === 'import' && !file)} onClick={create}>Create state</TactileButton></div>
+                {source === 'import' && <div className="mt-4"><input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => setFile(event.target.files?.[0] || null)} /><span className="workspace-action w-full justify-center"><Button size="small" variant="secondary" onClick={() => fileRef.current?.click()}><TablerIcon name="upload_file" /> {file ? file.name : 'Choose JSON file'}</Button></span></div>}
+                <div className="mt-6 flex justify-end gap-3"><span className="workspace-action"><Button size="small" variant="secondary" onClick={closeCreate}>Cancel</Button></span><span className="workspace-action"><Button size="small" variant="primary" disabled={!name.trim() || (source === 'import' && !file)} onClick={create}>Create state</Button></span></div>
             </section>
         </div>}
     </main>;

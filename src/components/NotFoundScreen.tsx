@@ -1,4 +1,4 @@
-import TactileButton from './common/TactileButton';
+import { Button } from 'bubblgum';
 import TablerIcon from './TablerIcon';
 
 interface NotFoundScreenProps {
@@ -20,13 +20,10 @@ const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
                 <h2 className="text-2xl font-bold tracking-tight theme-text">{title}</h2>
                 <p className="text-xs theme-text-faint">{subtitle}</p>
                 {onBack && (
-                    <TactileButton
-                        onClick={onBack}
-                        className="app-button-primary"
-                    >
+                    <span className="workspace-action"><Button size="small" variant="primary" onClick={onBack}>
                         <TablerIcon name="arrow_back" className="text-base" />
                         Back
-                    </TactileButton>
+                    </Button></span>
                 )}
             </div>
         </main>

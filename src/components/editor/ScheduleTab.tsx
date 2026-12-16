@@ -1,3 +1,4 @@
+import { Switch } from 'bubblgum';
 import React from 'react';
 import TablerIcon from '../TablerIcon';
 import { Task, TaskSchedule } from '../../types';
@@ -137,12 +138,8 @@ const ScheduleTab: React.FC<ScheduleTabProps> = ({ currentTask, onUpdateTask }) 
     return (
         <div className="w-full space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
             {/* Enable toggle */}
-            <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Scheduled Execution</label>
-                <button
-                    role="switch"
-                    aria-checked={schedule.enabled}
-                    onClick={() => {
+            <div>
+                <div className="workspace-switch bg-compact-choice"><Switch label="Scheduled Execution" checked={!!(schedule.enabled)} onChange={() => {
                         const nextEnabled = !schedule.enabled;
                         const nextSchedule = { ...schedule, enabled: nextEnabled };
                         if (nextEnabled && !nextSchedule.frequency && !nextSchedule.cron) {
@@ -151,15 +148,7 @@ const ScheduleTab: React.FC<ScheduleTabProps> = ({ currentTask, onUpdateTask }) 
                             nextSchedule.minute = 0;
                         }
                         updateSchedule(nextSchedule);
-                    }}
-                    className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-bold tracking-normal transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${
-                        schedule.enabled
-                            ? 'bg-emerald-500/20 border-emerald-500/40 text-emerald-400'
-                            : 'bg-[var(--app-surface-3)] border-[var(--app-border)] text-[var(--app-text-muted)] hover:text-[var(--app-text)] hover:border-[var(--app-border-strong)]'
-                    }`}
-                >
-                    {schedule.enabled ? 'Active' : 'Inactive'}
-                </button>
+                    }} /></div>
             </div>
 
             {/* Mode toggle: Visual / Advanced */}
