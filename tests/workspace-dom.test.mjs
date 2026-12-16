@@ -26,7 +26,22 @@ const fixtures = {
     '/api/cabinets': {cabinets: [{id: 'inbox', name: 'Inbox', itemCount: 0, unuploadedCount: 0}], defaultCabinetId: 'inbox'},
     '/api/executions/r1': {execution: {id: 'r1', taskName: 'Demo run', timestamp: 1000, mode: 'agent', source: 'editor', status: 200}},
 };
-globalThis.fetch = window.fetch = async url => Response.json(fixtures[new URL(url, location.href).pathname] ?? {});
+let authSubmission = null;
+const authCase = process.env.AUTH_CASE;
+const signedIn = fixtures['/api/auth/me'];
+if (authCase) {
+    fixtures['/api/auth/me'] = { authenticated: false };
+    fixtures['/api/auth/check-setup'] = { setupRequired: authCase === 'setup' };
+}
+globalThis.fetch = window.fetch = async (url, init) => {
+    const path = new URL(url, location.href).pathname;
+    if (authCase && ['/api/auth/setup', '/api/auth/login'].includes(path)) {
+        authSubmission = { path, payload: JSON.parse(init.body) };
+        fixtures['/api/auth/me'] = signedIn;
+        return Response.json({});
+    }
+    return Response.json(fixtures[path] ?? {});
+};
 const wait = async (check, description) => {
     for (let i = 0; i < 100; i++) {
         const result = check();
@@ -45,7 +60,33 @@ try {
     if (process.env.EMPTY_WORKSPACE) fixtures['/api/tasks'] = [];
     const entry = readFileSync('dist/index.html','utf8').match(/src="(\/assets\/index-[^"]+\.js)"/)[1];
     await import('../dist' + entry);
-    if (process.env.EMPTY_WORKSPACE) {
+    if (authCase) {
+        const setField = async (name, value) => {
+            const field = await find('input[name="' + name + '"]');
+            Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(field, value);
+            field.dispatchEvent(new Event('input', { bubbles: true }));
+            await sleep(25);
+        };
+        await find('input[name="auth-email"]');
+        assert.equal(!!document.querySelector('input[name="auth-name"]'), authCase === 'setup');
+        if (authCase === 'setup') await setField('auth-name', 'Workspace test');
+        await setField('auth-email', 'test@example.test');
+        const password = await find('input[name="auth-pass"]');
+        assert.equal(password.type, 'password');
+        await click('Show password');
+        assert.equal(password.type, 'text');
+        await click('Hide password');
+        assert.equal(password.type, 'password');
+        await setField('auth-pass', 'TestPassword123!');
+        if (authCase === 'setup') await setField('auth-pass-confirm', 'TestPassword123!');
+        (await find('button[type="submit"]')).click();
+        await find('.task-row');
+        assert.equal(authSubmission.path, '/api/auth/' + authCase);
+        assert.equal(authSubmission.payload.email, 'test@example.test');
+        assert.equal(authSubmission.payload.password, 'TestPassword123!');
+        console.log('Auth ' + authCase + ' passed.');
+    } else if (process.env.EMPTY_WORKSPACE) {
+        await find('input[aria-label="Search Tasks"]');
         await find('.featured-templates-actions');
         assert.equal(document.querySelector('.task-stack'), null);
         console.log('Empty workspace passed.');
@@ -88,7 +129,13 @@ try {
         await find('.studio-dock');
         await click('Variables');
         await find('#task-settings-title');
+        await find('[aria-label="Task settings sections"]');
+        await click('Behavior');
         await click('Close settings');
+        await click('Open Results Drawer');
+        assert.equal(document.querySelector('#task-results-content').hasAttribute('inert'), false);
+        await click('Close Results Drawer');
+        assert.equal(document.querySelector('#task-results-content').hasAttribute('inert'), true);
         await click('Back to tasks');
         await find('.task-stack');
         console.log('Workspace navigation, tasks, filters, appearance and editor passed.');

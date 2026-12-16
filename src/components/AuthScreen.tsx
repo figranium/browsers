@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import CanvasDotGrid from './editor/CanvasDotGrid';
 import OtpCodeInput from './OtpCodeInput';
-import TablerIcon from './TablerIcon';
+import { TextField, PasswordField, LoadingButton, InlineAlert } from 'bubblgum';
 
 interface AuthScreenProps {
     status: 'login' | 'setup' | 'two_factor';
@@ -18,8 +18,6 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ status, onSubmit, onTwoFactorSu
     const [email, setEmail] = useState('');
     const [pass, setPass] = useState('');
     const [passConfirm, setPassConfirm] = useState('');
-    const [showPass, setShowPass] = useState(false);
-    const [showPassConfirm, setShowPassConfirm] = useState(false);
     const [otpCode, setOtpCode] = useState('');
     const [useRecoveryCode, setUseRecoveryCode] = useState(false);
     const [localError, setLocalError] = useState('');
@@ -65,7 +63,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ status, onSubmit, onTwoFactorSu
                     <h1>{status === 'setup' ? 'Create your account' : status === 'two_factor' ? 'Verify your identity' : 'Sign in'}</h1>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-8">
+                <form onSubmit={handleSubmit} className="auth-form space-y-5">
                     {status === 'two_factor' ? (
                         <div className="space-y-3">
                             <label htmlFor="auth-otp" className="block text-xs font-bold theme-text-muted tracking-wide">
@@ -117,98 +115,22 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ status, onSubmit, onTwoFactorSu
                             </button>
                         </div>
                     ) : (
-                    <div className="space-y-4">
-                        {status === 'setup' && (
-                            <div className="space-y-2">
-                                <label htmlFor="auth-name" className="text-xs font-bold theme-text-muted tracking-wide">Name</label>
-                                <input
-                                    id="auth-name"
-                                    type="text"
-                                    value={name}
-                                    onChange={(e) => setName(e.target.value)}
-                                    placeholder="Full Name"
-                                    className={inputClass}
-                                    autoComplete="name"
-                                />
-                            </div>
-                        )}
-                        <div className="space-y-2">
-                            <label htmlFor="auth-email" className="text-xs font-bold theme-text-muted tracking-wide">Email</label>
-                            <input
-                                id="auth-email"
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder="user@example.com"
-                                className={inputClass}
-                                required
-                                autoComplete="email"
-                            />
+                        <div className="space-y-5">
+                            {status === 'setup' && <TextField label="Name" name="auth-name" value={name}
+                                onChange={e => setName(e.target.value)} autoComplete="name" required disabled={busy} />}
+                            <TextField label="Email" name="auth-email" type="email" value={email}
+                                onChange={e => setEmail(e.target.value)} autoComplete="email" required disabled={busy} />
+                            <PasswordField label="Password" name="auth-pass" value={pass}
+                                onChange={e => setPass(e.target.value)} autoComplete={status === 'setup' ? 'new-password' : 'current-password'}
+                                required disabled={busy} />
+                            {status === 'setup' && <PasswordField label="Confirm password" name="auth-pass-confirm" value={passConfirm}
+                                onChange={e => setPassConfirm(e.target.value)} autoComplete="new-password" required disabled={busy} />}
                         </div>
-                        <div className="space-y-2">
-                            <label htmlFor="auth-pass" className="text-xs font-bold theme-text-muted tracking-wide">Password</label>
-                            <div className="relative">
-                                <input
-                                    id="auth-pass"
-                                    type={showPass ? "text" : "password"}
-                                    value={pass}
-                                    onChange={(e) => setPass(e.target.value)}
-                                    placeholder="••••••••"
-                                    className={`${inputClass} pr-12`}
-                                    required
-                                    autoComplete={status === 'setup' ? "new-password" : "current-password"}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowPass(!showPass)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-lg theme-text-faint hover:text-[var(--app-text)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                                    aria-label={showPass ? "Hide password" : "Show password"}
-                                    title={showPass ? "Hide password" : "Show password"}
-                                >
-                                    <TablerIcon name={showPass ? "visibility_off" : "visibility"} className="text-lg" />
-                                </button>
-                            </div>
-                        </div>
-                        {status === 'setup' && (
-                            <div className="space-y-2">
-                                <label htmlFor="auth-pass-confirm" className="text-xs font-bold theme-text-muted tracking-wide">Confirm Password</label>
-                                <div className="relative">
-                                    <input
-                                        id="auth-pass-confirm"
-                                        type={showPassConfirm ? "text" : "password"}
-                                        value={passConfirm}
-                                        onChange={(e) => setPassConfirm(e.target.value)}
-                                        placeholder="••••••••"
-                                        className={`${inputClass} pr-12`}
-                                        required
-                                        autoComplete="new-password"
-                                    />
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowPassConfirm(!showPassConfirm)}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 p-1.5 rounded-lg theme-text-faint hover:text-[var(--app-text)] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
-                                        aria-label={showPassConfirm ? "Hide password confirmation" : "Show password confirmation"}
-                                        title={showPassConfirm ? "Hide password confirmation" : "Show password confirmation"}
-                                    >
-                                        <TablerIcon name={showPassConfirm ? "visibility_off" : "visibility"} className="text-lg" />
-                                    </button>
-                                </div>
-                            </div>
-                        )}
-                    </div>
                     )}
 
-                    <button
-                        type="submit"
-                        disabled={busy}
-                        aria-busy={busy}
-                        className="w-full theme-accent-bg py-4 rounded-2xl font-bold text-xs tracking-[0.3em] hover:scale-[1.02] active:scale-[0.98] transition-all disabled:opacity-60 disabled:cursor-default flex items-center justify-center gap-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                    >
-                        {busy && (
-                            <div className="w-4 h-4 border-2 border-current/10 border-t-current rounded-full animate-spin" />
-                        )}
-                        {buttonLabel}
-                    </button>
+                    <div className="auth-submit">
+                        <LoadingButton variant="primary" type="submit" loading={busy} loadingLabel={buttonLabel} disabled={busy}>{buttonLabel}</LoadingButton>
+                    </div>
 
                     {status === 'two_factor' && onCancelTwoFactor && (
                         <button type="button" onClick={onCancelTwoFactor} disabled={busy} className="w-full text-xs font-bold theme-text-muted tracking-wide hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 disabled:opacity-60 disabled:no-underline">
@@ -217,9 +139,7 @@ const AuthScreen: React.FC<AuthScreenProps> = ({ status, onSubmit, onTwoFactorSu
                     )}
 
                     {(localError || error) && (
-                        <div role="alert" className="text-xs font-bold text-red-500 text-center tracking-wide">
-                            {localError || error}
-                        </div>
+                        <div role="alert"><InlineAlert kind="error">{localError || error}</InlineAlert></div>
                     )}
                 </form>
             </div>

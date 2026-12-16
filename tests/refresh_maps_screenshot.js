@@ -29,16 +29,16 @@ async function main() {
   await page.goto(APP, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(1200);
 
-  const email = page.locator('#auth-email');
+  const email = page.locator('input[name="auth-email"]');
   if (await email.count()) {
-    if (await page.locator('#auth-name').count()) {
-      await page.fill('#auth-name', 'Figranium');
-      await page.fill('#auth-email', 'screenshot@example.com');
-      await page.fill('#auth-pass', 'FigraniumScreenshot123!');
-      await page.fill('#auth-pass-confirm', 'FigraniumScreenshot123!');
+    if (await page.locator('input[name="auth-name"]').count()) {
+      await page.fill('input[name="auth-name"]', 'Figranium');
+      await page.fill('input[name="auth-email"]', 'screenshot@example.com');
+      await page.fill('input[name="auth-pass"]', 'FigraniumScreenshot123!');
+      await page.fill('input[name="auth-pass-confirm"]', 'FigraniumScreenshot123!');
     } else {
-      await page.fill('#auth-email', 'screenshot@example.com');
-      await page.fill('#auth-pass', 'FigraniumScreenshot123!');
+      await page.fill('input[name="auth-email"]', 'screenshot@example.com');
+      await page.fill('input[name="auth-pass"]', 'FigraniumScreenshot123!');
     }
     await page.click('button[type="submit"]');
   }

@@ -173,7 +173,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                     <RunSummary metrics={metrics} />
                     <div className={tasks.length ? 'task-layout' : ''}>
                         <section className="task-library" aria-label="Tasks">
-                            {!!tasks.length && <div className="task-tools">
+                            <div className="task-tools">
                                 <div className="filter-track">
                                     <SegmentedControl label="Show tasks" value={scope} onChange={setScope} options={[
                                         { value: 'all', label: 'All' }, { value: 'agent', label: 'Agent' },
@@ -200,7 +200,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                                         ariaLabel="Sort Tasks"
                                     />
                                 </div>
-                            </div>}
+                            </div>
 
                             {visibleTasks.length ? (
                                 <div className="task-stack">

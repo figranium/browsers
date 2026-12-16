@@ -38,21 +38,21 @@ async function authenticateThroughUi(page) {
     try {
         const response = await page.goto(frontendServerUrl, { waitUntil: 'domcontentloaded' });
         assert.ok(response && response.status() < 400, `UI root returned ${response?.status()}`);
-        await page.waitForSelector('#auth-email', { timeout: 10000 });
+        await page.waitForSelector('input[name="auth-email"]', { timeout: 10000 });
 
-        const isSetup = await page.locator('#auth-name').count() > 0;
+        const isSetup = await page.locator('input[name="auth-name"]').count() > 0;
         if (isSetup) {
-            await page.fill('#auth-name', 'Qualification UI User');
-            await page.fill('#auth-email', email);
-            await page.fill('#auth-pass', password);
-            await page.fill('#auth-pass-confirm', password);
+            await page.fill('input[name="auth-name"]', 'Qualification UI User');
+            await page.fill('input[name="auth-email"]', email);
+            await page.fill('input[name="auth-pass"]', password);
+            await page.fill('input[name="auth-pass-confirm"]', password);
         } else {
-            await page.fill('#auth-email', email);
-            await page.fill('#auth-pass', password);
+            await page.fill('input[name="auth-email"]', email);
+            await page.fill('input[name="auth-pass"]', password);
         }
 
         await page.click('button[type="submit"]');
-        await page.waitForSelector('h1:has-text("Overview")', { timeout: 15000 });
+        await page.waitForSelector('h1:has-text("Tasks")', { timeout: 15000 });
         await page.waitForSelector('input[aria-label="Search Tasks"]', { timeout: 10000 });
         const themeIntroSkip = page.getByRole('button', { name: 'Skip', exact: true });
         if (await themeIntroSkip.isVisible().catch(() => false)) {
@@ -79,7 +79,7 @@ const tests = [
         name: 'UI E2E - Authentication Flow & Dashboard Render',
         subsystem: 'ui-editor',
         setup: 'Real Chromium against the local Figranium server with restorable user storage',
-        steps: 'Open Figranium, complete setup or login through the actual form, and wait for the Overview dashboard and Task search control.',
+        steps: 'Open Figranium, complete setup or login through the actual form, and wait for the Tasks dashboard and Task search control.',
         expected: 'Authentication completes in the browser and the authenticated dashboard renders its core controls.',
         severity: 'CRITICAL',
         blocksV1: true,
@@ -91,7 +91,7 @@ const tests = [
                 browser = await chromium.launch({ headless: true });
                 const page = await browser.newPage();
                 originalUsers = await authenticateThroughUi(page);
-                assert.strictEqual(await page.locator('h1:has-text("Overview")').count(), 1);
+                assert.strictEqual(await page.locator('h1:has-text("Tasks")').count(), 1);
                 assert.strictEqual(await page.locator('input[aria-label="Search Tasks"]').count(), 1);
                 assert.ok(await page.locator('button[aria-label="Create new Task (Alt + N)"], button.create-task-split-main').count() > 0);
             } finally {
@@ -104,7 +104,7 @@ const tests = [
         name: 'UI E2E - Create Task, Autosave, Dashboard Search, and Cleanup',
         subsystem: 'ui-editor',
         setup: 'Authenticated Chromium session and restorable user storage',
-        steps: 'Create a Task from the dashboard, name it in the editor, wait for autosave/ID assignment, return to Overview, search for the Task, then delete the test Task through the authenticated API.',
+        steps: 'Create a Task from the dashboard, name it in the editor, wait for autosave/ID assignment, return to Tasks, search for the Task, then delete the test Task through the authenticated API.',
         expected: 'The Task is created by the UI, persisted by autosave, visible through dashboard search, and removable without leaving test data.',
         severity: 'CRITICAL',
         blocksV1: true,
@@ -140,7 +140,7 @@ const tests = [
                 }
                 assert.ok(taskId, 'UI-created Task must be persisted with an ID');
 
-                await page.click('[data-testid="sidebar-dashboard"]');
+                await page.click('button[aria-label="Back to tasks"]');
                 const search = page.locator('input[aria-label="Search Tasks"]');
                 await search.waitFor({ state: 'visible', timeout: 10000 });
                 await search.fill('V1 Qualification UI Task');

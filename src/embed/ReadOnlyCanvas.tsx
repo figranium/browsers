@@ -8,7 +8,7 @@ export interface ReadOnlyCanvasProps {
 }
 
 const noop = () => {};
-const TASK_WIDTH = 400;
+const TASK_WIDTH = 500;
 const VIEWPORT_PADDING = 20;
 
 /** Canonical immutable Figranium task canvas for embeds and previews. */
