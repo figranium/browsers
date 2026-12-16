@@ -91,8 +91,8 @@ button, input, select, textarea { font-family: inherit; }
 .bg-sidebar-create { display: inline-flex; }
 .bg-sidebar-create .bg-action {
     width: 48px; height: 48px; min-height: 48px; padding: 0;
-    --bg-fill: var(--bubblgum-role-brand);
-    color: var(--bubblgum-role-on-brand);
+    --bg-fill: var(--app-surface-2);
+    color: var(--app-text);
 }
 .bg-confirm-actions .bg-action { flex: 1; min-width: 0; }
 .bg-confirm-actions .bg-action[data-variant="secondary"] { --bg-fill: var(--app-input); color: var(--app-text); }

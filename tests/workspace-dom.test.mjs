@@ -120,6 +120,9 @@ try {
         await find('.app-list-row');
         const nav = await find('aside button[data-testid="sidebar-dashboard"]');
         assert.equal(nav.getAttribute('aria-current'), 'page');
+        const create = await find('aside .bg-sidebar-create button');
+        assert.equal(create.getAttribute('data-variant'), 'secondary', 'Create uses a neutral action rather than the selected navigation tone');
+        assert.equal(create.hasAttribute('aria-current'), false);
         const path = nav.querySelector('.tactile-skin path');
         assert.ok(path.getAttribute('d'), 'Sidebar uses actual SoftBody geometry');
         const resting = path.getAttribute('d');

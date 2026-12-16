@@ -27,7 +27,7 @@ const Sidebar: React.FC<SidebarProps> = ({ onNavigate, onNewTask, currentScreen 
 
             <div className="flex-1 flex flex-col gap-6">
                 <span className="bg-sidebar-create">
-                    <IconButton variant="primary" icon={IconPlus} label="New Task (Alt/Option + N)" title="New Task (Alt/Option + N)" onClick={onNewTask} />
+                    <IconButton variant="secondary" icon={IconPlus} label="New Task (Alt/Option + N)" title="New Task (Alt/Option + N)" onClick={onNewTask} />
                 </span>
 
                 {([
