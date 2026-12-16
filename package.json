@@ -74,10 +74,10 @@
   "description": "Figranium Browsers — open-source visual browser automation: build reusable browser Tasks visually and run them through an API, schedules, SDKs, or MCP.",
   "dependencies": {
     "@1password/sdk": "^0.5.0",
+    "@fontsource/questrial": "^5.3.0",
     "@fontsource/space-mono": "^5.3.0",
     "@tabler/icons-react": "^3.50.0",
     "bcryptjs": "^3.0.3",
-    "bubblgum": "0.1.0",
     "cheerio": "^1.2.0",
     "cookie": "^2.0.0",
     "cookie-signature": "^1.2.2",

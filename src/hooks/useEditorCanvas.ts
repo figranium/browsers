@@ -14,19 +14,16 @@ export const useEditorCanvas = () => {
         canvasScaleRef.current = canvasScale;
     }, [canvasScale]);
 
-    const centerCanvas = useCallback(() => {
-        const width = canvasViewportRef.current?.clientWidth || 1000;
-        const scale = Math.min(1, Math.max(0.25, (width - 32) / 384));
-        setCanvasScale(scale);
-        // The origin is the 500px graph wrapper, with a 60px inset above the start node.
-        setCanvasOffset({ x: (width - 500 * scale) / 2, y: 100 - 60 * scale });
-    }, []);
-
+    // Center canvas content in viewport on mount
     useEffect(() => {
         if (hasInitializedCanvas.current) return;
         hasInitializedCanvas.current = true;
-        centerCanvas();
-    }, [centerCanvas]);
+        const vp = canvasViewportRef.current;
+        if (!vp) return;
+        const vpWidth = vp.clientWidth;
+        // Center the node graph (which starts at x=0) in the viewport
+        setCanvasOffset({ x: (vpWidth - 400) / 2, y: 20 });
+    }, []);
 
     // Native wheel listener for ctrl+scroll zoom (React onWheel is passive and can't preventDefault)
     useEffect(() => {
@@ -74,7 +71,6 @@ export const useEditorCanvas = () => {
     }, []);
 
     return {
-        centerCanvas,
         canvasOffset,
         setCanvasOffset,
         canvasScale,

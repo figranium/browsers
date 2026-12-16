@@ -38,12 +38,12 @@ async function run() {
         await page.getByRole('heading', { name: 'Unable to load Tasks' }).waitFor();
         run.failTasks = false;
         await page.getByRole('button', { name: 'Try again' }).click();
-        await page.getByRole('heading', { name: 'Tasks', exact: true }).waitFor();
+        await page.getByRole('heading', { name: 'Overview' }).waitFor();
         await page.keyboard.press('/');
         assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Search Tasks');
         await page.getByRole('textbox', { name: 'Search Tasks' }).fill('not present');
         await page.getByText('No matching Tasks').waitFor();
-        await page.getByRole('button', { name: 'Clear filters', exact: true }).last().click();
+        await page.getByRole('button', { name: 'Clear search', exact: true }).last().click();
 
         const toggle = page.getByRole('button', { name: 'More task creation options' });
         await toggle.focus();

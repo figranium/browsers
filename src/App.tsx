@@ -2,7 +2,7 @@ import { Suspense, useState, useEffect, useRef, useCallback } from 'react';
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
 import { Task, ViewMode, Results } from './types';
 
-import WorkspaceHeader from './components/WorkspaceHeader';
+import Sidebar from './components/Sidebar';
 import AuthScreen from './components/AuthScreen';
 import DashboardScreen from './components/DashboardScreen';
 import LoadingScreen, { type LoadingScreenVariant } from './components/LoadingScreen';
@@ -255,7 +255,7 @@ export default function App() {
         if (location.pathname === '/templates') return 'templates';
         if (location.pathname === '/vault') return 'vault';
         if (location.pathname.startsWith('/executions')) return 'executions';
-        if (location.pathname.startsWith('/cabinets')) return 'cabinets';
+        if (location.pathname === '/cabinets') return 'cabinets';
         return 'dashboard';
     };
 
@@ -382,11 +382,12 @@ export default function App() {
         content = <LoadingScreen variant="auth" title="Authenticating" subtitle="Verifying session state" />;
     } else {
         content = (
-            <div className="workspace h-full flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
+            <div className="h-full flex flex-row overflow-hidden" style={{ backgroundColor: 'var(--app-bg)' }}>
                 <ReleaseNotesModal />
-                <WorkspaceHeader
+                <Sidebar
                     onNavigate={handleNavigate}
                     onNewTask={handleNewTask}
+                    onLogout={handleLogout}
                     currentScreen={getCurrentScreen()}
                 />
 

@@ -24,7 +24,7 @@ const CenterAlert: React.FC<CenterAlertProps> = ({ message, tone, onClose }) => 
     }, [closing, onClose]);
 
     return (
-        <div className={`fixed bottom-6 left-1/2 -translate-x-1/2 z-[220] max-w-sm w-[92vw] ${closing ? 'animate-out fade-out slide-out-to-bottom-3 duration-200' : 'animate-in fade-in slide-in-from-bottom-3 duration-300'}`}>
+        <div className={`fixed bottom-6 right-6 z-[220] max-w-sm w-full ${closing ? 'animate-out fade-out slide-out-to-bottom-3 duration-200' : 'animate-in fade-in slide-in-from-bottom-3 duration-300'}`}>
             <div
                 role={tone === 'error' ? 'alert' : 'status'}
                 aria-label={tone === 'error' ? 'Error' : 'Success'}

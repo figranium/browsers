@@ -97,9 +97,9 @@ export default function CabinetsScreen({ onConfirm, onNotify }: { onConfirm: (r:
     return <main className="app-page custom-scrollbar animate-in fade-in duration-500">
         <div className="app-page-inner">
             <header className="app-page-header"><div><h1 className="app-page-title">Cabinets</h1><p className="app-page-subtitle">Downloads ready for your automations</p></div><div className="app-toolbar">{button('Refresh', 'sync', load)}{button('New Cabinet', 'create_new_folder', () => setDialog({ title: 'Create Cabinet', label: 'Cabinet name', confirm: 'Create', submit: name => mutate(() => post('/api/cabinets', { name }), 'Cabinet created') }))}</div></header>
-            <div className="cabinet-space">
-                <aside className="cabinet-list" aria-label="Cabinets">
-                    {cabinets.map(c => <button aria-pressed={active === c.id} key={c.id} onClick={() => navigate(`/cabinets/${c.id}`)} onContextMenu={event => { event.preventDefault(); setContextMenu({ cabinet: c, x: event.clientX, y: event.clientY }); }} className={`w-full cursor-pointer rounded-xl p-3 text-left ${active === c.id ? 'theme-highlight' : 'theme-hover theme-text-faint'}`}>
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-[250px_1fr]">
+                <aside className="app-panel space-y-2 p-3" aria-label="Cabinets">
+                    {cabinets.map(c => <button key={c.id} onClick={() => navigate(`/cabinets/${c.id}`)} onContextMenu={event => { event.preventDefault(); setContextMenu({ cabinet: c, x: event.clientX, y: event.clientY }); }} className={`w-full cursor-pointer rounded-xl p-3 text-left ${active === c.id ? 'theme-highlight' : 'theme-hover theme-text-faint'}`}>
                         <div className="flex justify-between gap-2"><span className="truncate text-sm font-bold">{c.name}</span>{c.isDefault && <TablerIcon name="star" className="text-sm" />}</div>
                         <div className="mt-1 text-[10px] tracking-normal">{c.itemCount} items · {c.unuploadedCount} ready</div>
                     </button>)}

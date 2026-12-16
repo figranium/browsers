@@ -45,7 +45,6 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
     }, [activeIndex, open]);
 
     const handleKeyDown = (e: React.KeyboardEvent) => {
-        const columns = window.matchMedia('(max-width: 680px)').matches ? 1 : 2;
         if (e.key === 'Escape') {
             if (query) {
                 e.stopPropagation();
@@ -55,10 +54,10 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
             }
         } else if (e.key === 'ArrowDown') {
             e.preventDefault();
-            setActiveIndex(prev => prev === -1 ? 0 : (prev + columns < filtered.length ? prev + columns : prev));
+            setActiveIndex(prev => prev === -1 ? 0 : (prev + 2 < filtered.length ? prev + 2 : prev));
         } else if (e.key === 'ArrowUp') {
             e.preventDefault();
-            setActiveIndex(prev => prev <= 0 ? -1 : prev - columns);
+            setActiveIndex(prev => prev <= 0 ? -1 : prev - 2);
         } else if (e.key === 'ArrowRight') {
             e.preventDefault();
             setActiveIndex(prev => prev === -1 ? 0 : (prev + 1 < filtered.length ? prev + 1 : prev));
@@ -81,7 +80,7 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
             onClick={onClose}
         >
             <div
-                className="theme-modal-elevation action-palette-modal w-full max-w-3xl rounded-[28px] border p-6 animate-in fade-in zoom-in-95 duration-200"
+                className="theme-modal-elevation action-palette-modal w-full max-w-xl rounded-[28px] border p-6 animate-in fade-in zoom-in-95 duration-200"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between mb-4">
@@ -130,11 +129,11 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                                 role="option"
                                 aria-selected={idx === activeIndex}
                                 onClick={() => onSelect(item.type)}
-                                className={`action-palette-item flex items-center gap-3 text-left p-4 rounded-2xl border transition-[background-color,border-color,box-shadow] group focus:outline-none focus-visible:ring-2 ${idx === activeIndex ? 'action-palette-item-active ring-1' : ''}`}
+                                className={`action-palette-item flex flex-col items-start gap-2 text-left p-4 rounded-2xl border transition-[background-color,border-color,box-shadow] group focus:outline-none focus-visible:ring-2 ${idx === activeIndex ? 'action-palette-item-active ring-1' : ''}`}
                             >
                                 <TablerIcon
                                     name={item.icon || 'extension'}
-                                    className="action-palette-item-icon text-2xl transition-colors shrink-0"
+                                    className="action-palette-item-icon text-2xl transition-colors shrink-0 mb-1"
                                     style={{ color: getActionIconColor(item.type) }}
                                 />
                                 <div>

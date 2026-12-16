@@ -250,9 +250,6 @@ const ActionItem: React.FC<ActionItemProps> = React.memo(({
             <div
                 id={`action-${action.id}`}
                 data-action-id={action.id}
-                data-block={action.type}
-                data-status={statusClass ? status : undefined}
-                data-selected={isSelected}
                 onPointerDown={(e) => {
                     if (isInteractiveTarget(e.target)) return;
                     if (e.button !== 0) return;

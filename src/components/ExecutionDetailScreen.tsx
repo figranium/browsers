@@ -181,8 +181,7 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                     </button>
                 </header>
 
-                <div className="run-layout">
-                <section className="run-facts" aria-label="Execution information">
+                <section className="app-panel grid grid-cols-5 mb-6 max-lg:grid-cols-2 overflow-hidden">
                     {metrics.map(({ label, value, mono }, index) => (
                         <div key={label} className="app-metric !py-4">
                             <div className="app-metric-label">{label}</div>
@@ -224,7 +223,6 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                             fullWidth
                         />
                 </section>
-                </div>
             </div>
         </main>
     );

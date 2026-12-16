@@ -1,5 +1,3 @@
-import { SegmentedControl } from 'bubblgum';
-import { RunSummary } from './RunSummary';
 import { authorizedCloudFetch } from '../platform/api';
 import { isCloud } from '../platform/runtime';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -42,7 +40,6 @@ const renderExecutionRow = ({ index, style, items, deleteExecution, navigate }: 
             <div
                 onClick={() => navigate(`/executions/${execution.id}`)}
                 onKeyDown={(event) => {
-                    if (event.target !== event.currentTarget) return;
                     if (event.key === 'Enter' || event.key === ' ') {
                         event.preventDefault();
                         navigate(`/executions/${execution.id}`);
@@ -50,7 +47,7 @@ const renderExecutionRow = ({ index, style, items, deleteExecution, navigate }: 
                 }}
                 role="button"
                 tabIndex={0}
-                className="app-list-row run-row h-full grid items-center gap-4 px-5 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/30"
+                className="app-list-row h-full grid grid-cols-[minmax(240px,1.5fr)_110px_120px_120px_44px] items-center gap-4 px-5 max-lg:grid-cols-[minmax(220px,1fr)_110px_44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/30"
             >
                 <div className="flex items-center gap-3 min-w-0">
                     <TablerIcon name={execution.source === 'api' ? 'cloud' : execution.source === 'scheduler' ? 'event_repeat' : 'monitor'} className="text-xl theme-text-faint shrink-0" />
@@ -197,14 +194,17 @@ const ExecutionsScreen: React.FC<ExecutionsScreenProps> = ({ onConfirm, onNotify
                     </div>
                 </header>
 
-                <RunSummary metrics={metrics} />
+                <section className="app-panel app-metrics" aria-label="Execution summary">
+                    {metrics.map((metric) => <div className="app-metric" key={metric.label}><div className="app-metric-label">{metric.label}</div><div className="app-metric-value">{metric.value}</div></div>)}
+                </section>
 
                 <section className="app-panel overflow-hidden">
                     <div className="app-panel-header">
                         <div><h2 className="text-sm font-bold theme-text">Run history</h2><p className="mt-1 text-[10px] tracking-[0.14em] theme-text-faint">{filtered.length} executions</p></div>
-                        <div className="filter-track">
-                            <SegmentedControl label="Run source" value={filter} onChange={v => setFilter(v as typeof filter)}
-                                options={Object.entries(FILTER_LABELS).map(([value, label]) => ({ value, label }))} />
+                        <div role="tablist" className="app-toolbar rounded-xl border theme-border p-1 theme-input">
+                            {(['all', 'editor', 'api', 'scheduler'] as const).map((mode) => (
+                                <button key={mode} role="tab" aria-selected={filter === mode} onClick={() => setFilter(mode)} className={`min-h-8 px-3 rounded-lg text-[10px] font-bold tracking-wide transition-all ${filter === mode ? 'theme-accent-bg' : 'theme-text-faint hover:theme-text'}`}>{FILTER_LABELS[mode]}</button>
+                            ))}
                         </div>
                     </div>
                     {loading ? (
