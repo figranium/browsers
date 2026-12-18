@@ -1,6 +1,7 @@
 # This Dockerfile supports multi-arch builds (linux/amd64, linux/arm64)
 # relying on multi-arch base images from Node and Playwright.
-FROM node:26-bookworm AS build
+# Build the architecture-independent frontend on the native builder to avoid QEMU Node crashes.
+FROM --platform=$BUILDPLATFORM node:26-bookworm AS build
 
 WORKDIR /app
 
