@@ -131,7 +131,7 @@ export default function OtpCodeInput({
                     onKeyDown={(event) => handleKeyDown(index, event)}
                     onPaste={(event) => handlePaste(index, event)}
                     onFocus={(event) => event.currentTarget.select()}
-                    className="flex-1 min-w-0 max-w-[52px] h-12 theme-input border theme-border rounded-xl text-center font-mono text-lg font-semibold theme-text focus:outline-none focus:border-[var(--app-border-strong)] focus-visible:ring-2 focus-visible:ring-white/50 transition-all disabled:opacity-50"
+                    className="flex-1 min-w-0 max-w-[52px] h-12 theme-input border theme-border rounded-xl text-center text-lg font-semibold theme-text focus:outline-none focus:border-[var(--app-border-strong)] focus-visible:ring-2 focus-visible:ring-white/50 transition-all disabled:opacity-50"
                 />
             ))}
         </div>

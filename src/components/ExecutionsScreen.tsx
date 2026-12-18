@@ -1,3 +1,4 @@
+import InlineSpinner from './common/InlineSpinner';
 import { Button } from 'bubblgum';
 import { authorizedCloudFetch } from '../platform/api';
 import { isCloud } from '../platform/runtime';
@@ -189,7 +190,7 @@ const ExecutionsScreen: React.FC<ExecutionsScreenProps> = ({ onConfirm, onNotify
                     <div><h1 className="app-page-title">Executions</h1><p className="app-page-subtitle">Run history and task outcomes</p></div>
                     <div className="app-toolbar">
                         <span className="workspace-action"><Button size="small" variant="secondary" onClick={loadExecutions} disabled={loading || refreshing}  aria-busy={loading || refreshing}>
-                            <TablerIcon name="sync" className={`text-base ${loading || refreshing ? 'animate-spin' : ''}`} /> Refresh
+                            {loading || refreshing ? <InlineSpinner label="Refreshing executions" /> : <TablerIcon name="sync" className="text-base" />} Refresh
                         </Button></span>
                         {<span className="workspace-action"><Button size="small" variant="destructive" onClick={clearExecutions}><TablerIcon name="delete" className="text-base" /> Clear all</Button></span>}
                     </div>

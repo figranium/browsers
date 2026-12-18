@@ -6,7 +6,7 @@ import CodeEditor from '../CodeEditor';
 import { Task, ExtractionField, ExtractionGroup } from '../../types';
 import { generateExtractionScript } from '../../utils/extractionScriptGen';
 import { taskFieldInspectId, taskGroupContainerInspectId, taskGroupFieldInspectId } from '../../utils/extractionFieldIds';
-import CustomSelect from '../common/CustomSelect';
+import BubblgumSelect from '../common/BubblgumSelect';
 import { EXTRACTION_ATTRIBUTE_OPTIONS } from './extractionOptions';
 import ConfigModalShell from './ConfigModalShell';
 import ConfigVariableList from './ConfigVariableList';
@@ -175,7 +175,7 @@ const ExtractionScriptBlock: React.FC<ExtractionScriptBlockProps> = ({ task, onU
                                             </div>
                                         )}
                                         <div className="flex items-center gap-2 flex-wrap">
-                                            <CustomSelect
+                                            <BubblgumSelect
                                                 value={extractionField.attribute}
                                                 onChange={(attribute) => updateField(extractionField.id, { attribute })}
                                                 options={EXTRACTION_ATTRIBUTE_OPTIONS}
@@ -327,7 +327,7 @@ const ExtractionScriptBlock: React.FC<ExtractionScriptBlockProps> = ({ task, onU
                                                             </div>
                                                         )}
                                                         <div className="flex items-center gap-2 flex-wrap">
-                                                            <CustomSelect
+                                                            <BubblgumSelect
                                                                 value={field.attribute}
                                                                 onChange={(attribute) => updateGroupField(group.id, field.id, { attribute })}
                                                                 options={EXTRACTION_ATTRIBUTE_OPTIONS}
@@ -384,7 +384,7 @@ const ExtractionScriptBlock: React.FC<ExtractionScriptBlockProps> = ({ task, onU
                     <div className="space-y-1.5">
                         <label className="text-xs font-bold text-gray-600 tracking-wide pl-1">Output Format</label>
                         <div className="bg-white/[0.03] border border-white/5 rounded-xl px-3 py-2.5 focus-within:border-white/20 transition-all">
-                            <CustomSelect
+                            <BubblgumSelect
                                 value={task.extractionFormat || 'json'}
                                 onChange={(extractionFormat) => onUpdate({ extractionFormat })}
                                 options={[

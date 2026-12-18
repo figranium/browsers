@@ -1,3 +1,4 @@
+import InlineSpinner from '../common/InlineSpinner';
 import { Switch } from 'bubblgum';
 import React from 'react';
 import { createPortal } from 'react-dom';
@@ -602,14 +603,14 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                 <div className="flex items-center justify-between">
                                     <label className="text-xs font-bold text-[var(--app-text-muted)] tracking-wide">Version History</label>
                                     <div className="flex items-center gap-3">
-                                        {versionsLoading && <div className="h-3 w-3 animate-spin rounded-full border-2 border-[var(--app-border)] border-t-[var(--app-text)]" />}
+                                        {versionsLoading && <InlineSpinner label="Loading versions" />}
                                         <button
                                             type="button"
                                             onClick={onCreateVersion}
                                             disabled={isCreatingVersion || versionsLoading}
                                             className="theme-accent-bg flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-opacity hover:opacity-90 disabled:cursor-wait disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--app-border-strong)]"
                                         >
-                                            <TablerIcon name={isCreatingVersion ? 'progress_activity' : 'add'} className={`text-sm ${isCreatingVersion ? 'animate-spin' : ''}`} />
+                                            {isCreatingVersion ? <InlineSpinner label="Creating version" /> : <TablerIcon name="add" className="text-sm" />}
                                             {isCreatingVersion ? 'Creating…' : 'New Version'}
                                         </button>
                                     </div>

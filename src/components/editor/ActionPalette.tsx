@@ -80,12 +80,12 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
             onClick={onClose}
         >
             <div
-                className="theme-modal-elevation action-palette-modal w-full max-w-xl rounded-[28px] border p-6 animate-in fade-in zoom-in-95 duration-200"
+                className="theme-modal-elevation action-palette-modal w-full max-w-xl rounded-2xl border p-6 animate-in fade-in zoom-in-95 duration-200"
                 onClick={(e) => e.stopPropagation()}
             >
                 <div className="flex items-center justify-between mb-4">
                     <div>
-                        <p className="text-base font-semibold normal-case tracking-normal theme-text">Add Block</p>
+                        <p className="text-base font-semibold normal-case tracking-normal theme-text">Add block</p>
                         <p className="text-xs theme-text-muted mt-1">Search actions and control flow blocks.</p>
                     </div>
                     <button
@@ -103,7 +103,7 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                         value={query}
                         onChange={(e) => onQueryChange(e.target.value)}
                         onKeyDown={handleKeyDown}
-                        placeholder="Type to filter (e.g., if, click, while)"
+                        placeholder="Search actions, e.g. click or while"
                         aria-label="Search actions"
                         aria-activedescendant={filtered[activeIndex] ? `action-item-${filtered[activeIndex].type}` : undefined}
                         className="action-palette-input w-full rounded-xl border px-4 py-3 pr-10 text-sm focus:outline-none transition-all focus-visible:ring-2"
@@ -119,8 +119,8 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                         </button>
                     )}
                 </div>
-                <div ref={scrollContainerRef} className="soft-scroll-edges mt-4 max-h-[400px] overflow-y-auto custom-scrollbar pt-4 pr-2">
-                    <div className="grid grid-cols-2 gap-3 pb-2" role="listbox">
+                <div ref={scrollContainerRef} className="mt-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-1">
+                    <div className="grid grid-cols-2 gap-1 pb-2" role="listbox">
                         {filtered.map((item, idx) => (
                             <button
                                 key={item.type}
@@ -129,16 +129,16 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                                 role="option"
                                 aria-selected={idx === activeIndex}
                                 onClick={() => onSelect(item.type)}
-                                className={`action-palette-item flex flex-col items-start gap-2 text-left p-4 rounded-2xl border transition-[background-color,border-color,box-shadow] group focus:outline-none focus-visible:ring-2 ${idx === activeIndex ? 'action-palette-item-active ring-1' : ''}`}
+                                className={`action-palette-item flex items-start gap-3 text-left p-3 border transition-[background-color,border-color,box-shadow] group focus:outline-none focus-visible:ring-2 ${idx === activeIndex ? 'action-palette-item-active ring-1' : ''}`}
                             >
                                 <TablerIcon
                                     name={item.icon || 'extension'}
-                                    className="action-palette-item-icon text-2xl transition-colors shrink-0 mb-1"
+                                    className="action-palette-item-icon text-xl transition-colors shrink-0 mt-0.5"
                                     style={{ color: getActionIconColor(item.type) }}
                                 />
                                 <div>
-                                    <div className="action-palette-item-title text-xs font-bold mb-1">{item.label}</div>
-                                    <div className="action-palette-item-description text-xs line-clamp-2 leading-relaxed">{item.description}</div>
+                                    <div className="action-palette-item-title text-sm font-semibold mb-0.5">{item.label}</div>
+                                    <div className="action-palette-item-description text-xs line-clamp-2 leading-snug">{item.description}</div>
                                 </div>
                             </button>
                         ))}

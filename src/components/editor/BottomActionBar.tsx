@@ -1,6 +1,9 @@
 import React from 'react';
+import InlineSpinner from '../common/InlineSpinner';
+
+const StoppingIcon = () => <InlineSpinner label="Stopping task" />;
 import { LoadingButton, IconButton } from 'bubblgum';
-import { IconPlayerPlay, IconPlayerStop, IconLoader2, IconBrowserMaximize } from '@tabler/icons-react';
+import { IconPlayerPlay, IconPlayerStop, IconBrowserMaximize } from '@tabler/icons-react';
 
 interface BottomActionBarProps {
     isExecuting: boolean;
@@ -26,14 +29,14 @@ const BottomActionBar: React.FC<BottomActionBarProps> = ({
     return (
         <div className="editor-action-bar fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 p-2 rounded-full">
             <span className="bg-run-control">
-                <LoadingButton variant="primary" icon={IconPlayerPlay} loading={isExecuting} loadingLabel={isStopping ? 'Stopping...' : 'Running...'}
+                <LoadingButton variant="primary" icon={isExecuting ? undefined : IconPlayerPlay} loading={isExecuting} loadingLabel={isStopping ? 'Stopping...' : 'Running...'}
                     disabled={isExecuting || isHeadfulOpen || isHeadfulStarting}
                     title="Run Task (Ctrl + Enter)" label="Run Task (Ctrl + Enter)" onClick={onRun}>
                     Run Task
                 </LoadingButton>
             </span>
             {isExecuting && (
-                <IconButton icon={isStopping ? IconLoader2 : IconPlayerStop} variant="secondary"
+                <IconButton icon={isStopping ? StoppingIcon : IconPlayerStop} variant="secondary"
                     label={isStopping ? 'Stopping task' : 'Stop task'} disabled={isStopping}
                     onClick={() => onStop?.()} />
             )}

@@ -1,8 +1,10 @@
 import { Button } from 'bubblgum';
+import BubblgumQRCode from '../common/BubblgumQRCode';
 import { useCallback, useEffect, useState } from 'react';
 import type { ReactElement } from 'react';
 import { isCloud } from '../../platform/runtime';
 import OtpCodeInput from '../OtpCodeInput';
+import CopyButton from '../CopyButton';
 
 type TwoFactorStatus = { enabled: boolean; recoveryCodesRemaining: number };
 type Enrollment = { secret: string; otpauthUri: string };
@@ -200,9 +202,16 @@ export default function TwoFactorPanel({ onNotify }: { onNotify: (message: strin
         );
     } else if (enrollment) {
         body = (
-            <div className="mt-5 space-y-4">
-                <p className="text-sm theme-text">1. In your authenticator app, add an account and enter this setup key:</p>
-                <code className="block break-all rounded-xl border theme-border p-4 font-mono text-sm theme-text select-all">{enrollment.secret}</code>
+            <div className="two-factor-setup-reveal"><div className="two-factor-setup-content"><div className="mt-5 space-y-4">
+                <p className="text-sm theme-text">1. Scan this QR code with your authenticator app:</p>
+                <div className="two-factor-qr">
+                    <BubblgumQRCode value={enrollment.otpauthUri} title="Authenticator setup QR code" />
+                </div>
+                <p className="text-xs theme-text-muted">Can’t scan it? Enter this setup key instead:</p>
+                <div className="flex items-center gap-3 rounded-xl border theme-border p-4">
+                    <code className="min-w-0 flex-1 break-all font-mono text-sm theme-text select-all">{enrollment.secret}</code>
+                    <CopyButton text={enrollment.secret} title="Copy setup key" className="shrink-0 p-2 theme-text-muted hover:theme-text" />
+                </div>
                 <p className="text-xs theme-text-faint">
                     Or <a href={enrollment.otpauthUri} className="underline">open the setup link</a> on a device that has your authenticator app.
                 </p>
@@ -221,7 +230,7 @@ export default function TwoFactorPanel({ onNotify }: { onNotify: (message: strin
                         <span className="workspace-action"><Button size="small" variant="secondary" type="button" disabled={busy}  onClick={() => { setEnrollment(null); setCode(''); setLocalError(''); }}>Cancel</Button></span>
                     </div>
                 </form>
-            </div>
+            </div></div></div>
         );
     } else if (status?.enabled) {
         body = (

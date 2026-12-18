@@ -238,3 +238,50 @@ input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(
     .editor-top-bar-actions { max-width: 65%; overflow-x: auto; min-width: 0; padding: 4px; }
     .editor-top-bar-actions .bg-chain { width: max-content; min-width: max-content; }
 }
+
+/* Compact editor controls and a scannable action catalog. */
+.editor-tool-list { display: flex; align-items: center; gap: 2px; }
+.editor-tool-button { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 36px; padding: 0; color: var(--app-text-muted); background: transparent; border: 0; border-radius: 7px; }
+.editor-tool-button:hover { color: var(--app-text); background: var(--app-glass-card-hover); }
+.action-palette-modal .action-palette-input { border-radius: 8px; }
+.action-palette-modal .action-palette-item { border-radius: 8px; background: transparent; border-color: transparent; min-height: 68px; }
+.action-palette-modal .action-palette-item:hover, .action-palette-modal .action-palette-item-active { background: var(--app-glass-card-hover); border-color: var(--app-border); }
+@media (max-width: 1050px) {
+    .editor-tool-list { width: max-content; }
+}
+
+.bg-run-control .bg-spinner[data-size="small"] { width: 19px; height: 19px; }
+
+/* Match inset tab corners to their rounded containers. */
+[role="tablist"].rounded-lg > [role="tab"] { border-radius: 5px; }
+[role="tablist"].rounded-xl > [role="tab"] { border-radius: 8px; }
+.editor-results-drawer .editor-results-grip { border-radius: 12px 0 0 12px; }
+
+.bg-dialog:has(.config-modal-content) {
+    width: min(1200px, 92vw);
+    max-width: 1200px;
+    max-height: 90vh;
+    overflow: hidden;
+}
+.bg-dialog .config-modal-content { min-height: min(440px, 60vh); max-height: calc(90vh - 120px); overflow-y: auto; }
+
+/* Keep a white quiet zone and soften the dark QR modules. */
+.two-factor-qr { display: inline-flex; background: #fff; border-radius: 12px; overflow: hidden; }
+.two-factor-qr svg { display: block; max-width: 100%; height: auto; }
+.bubblgum-qr path:last-of-type { fill: color-mix(in srgb, var(--bubblgum-role-brand) 32%, #160c15); shape-rendering: geometricPrecision; }
+
+.two-factor-setup-reveal { display: grid; grid-template-rows: 1fr; animation: two-factor-reveal 360ms cubic-bezier(.2,.7,.3,1) both; }
+.two-factor-setup-content { min-height: 0; overflow: hidden; }
+@keyframes two-factor-reveal { from { grid-template-rows: 0fr; opacity: 0; } to { grid-template-rows: 1fr; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .two-factor-setup-reveal { animation: none; } }
+[data-motion="reduce"] .two-factor-setup-reveal { animation: none; }
+
+.inline-spinner { display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.inline-spinner .bg-spinner[data-size="small"] { width: 16px; height: 16px; }
+
+.task-action-menu { transform-origin: top right; animation: task-menu-in 180ms cubic-bezier(.2,.7,.3,1) both; }
+.task-action-menu.is-closing { animation: task-menu-out 140ms ease-in both; pointer-events: none; }
+@keyframes task-menu-in { from { opacity: 0; transform: translateY(-4px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes task-menu-out { to { opacity: 0; transform: translateY(-3px) scale(.98); } }
+@media (prefers-reduced-motion: reduce) { .task-action-menu, .task-action-menu.is-closing { animation: none; } }
+[data-motion="reduce"] .task-action-menu { animation: none; }

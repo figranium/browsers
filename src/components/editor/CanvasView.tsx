@@ -1,5 +1,5 @@
 import { IconButton } from 'bubblgum';
-import { IconBolt, IconSettings, IconPencil } from '@tabler/icons-react';
+import { IconSettings, IconPencil } from '@tabler/icons-react';
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import TablerIcon from '../TablerIcon';
 import ActionItem from './ActionItem';
@@ -563,7 +563,6 @@ const CanvasView: React.FC<CanvasViewProps> = ({
                     <div data-interactive-target="true" className="canvas-execution-card relative z-10 w-[384px] pointer-events-auto">
                         <div className="execution-entry-header">
                             <div className="execution-entry-title">
-                                <IconBolt size={21} stroke={1.8} aria-hidden="true" />
                                 <span>On Execution</span>
                             </div>
                             <IconButton icon={IconPencil} size="small" label="Configure On Execution triggers and start settings"

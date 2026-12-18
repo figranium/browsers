@@ -1,3 +1,4 @@
+import { MorphingSpinner } from 'bubblgum';
 import { Button } from 'bubblgum';
 import { isCloud } from '../../platform/runtime';
 import React, { useEffect, useRef, useState } from 'react';
@@ -141,7 +142,7 @@ const HeadfulModal: React.FC<HeadfulModalProps> = ({
                 <div ref={headfulFrameRef} className="w-full aspect-video relative theme-surface-3 flex items-center justify-center">
                     {useNovnc === null && !isCloud ? (
                         <div className="text-center p-8 flex flex-col items-center justify-center gap-3">
-                            <div className="w-8 h-8 border-2 theme-border border-t-[var(--app-text)] rounded-full animate-spin" />
+                            <MorphingSpinner size="small" label="Checking browser status" />
                             <p className="theme-text-muted text-xs tracking-normal ">Checking browser status...</p>
                         </div>
                     ) : useNovnc === false && !isCloud ? (

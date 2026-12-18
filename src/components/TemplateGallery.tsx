@@ -1,3 +1,4 @@
+import InlineSpinner from './common/InlineSpinner';
 import { Button } from 'bubblgum';
 import { useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
@@ -145,7 +146,7 @@ export default function TemplateGallery({ templates, onImport, featured = false 
                 <h2>{template.title}</h2>
                 <p className="template-description">{template.description || 'A community automation template.'}</p>
                 <div className="template-meta"><span className="min-w-0 max-w-full"><TablerIcon name="public" /> <UrlVariableDisplay value={urlSummary} emptyLabel="Web automation" /></span><span><TablerIcon name="format_list_numbered" /> {actionCount} steps</span></div>
-                <div className="template-card-footer"><span className="template-creator">{avatarUrl ? <img src={avatarUrl} alt="" /> : <span className="template-creator-fallback">{creatorInitials(creatorName)}</span>}<span>{creatorName}</span><TablerIcon name={verified ? 'rosette_discount_check' : 'shield'} className={verified ? 'text-blue-500' : 'theme-text-faint'} /><span className="sr-only">{verified ? 'Verified creator' : 'Creator not verified'}</span></span><span className="workspace-action template-import-button"><Button size="small" variant="primary" type="button" onClick={(event) => { event.stopPropagation(); importTemplate(template); }} disabled={importingId === template.id}>{importingId === template.id ? <TablerIcon name="progress_activity" className="animate-spin" /> : <TablerIcon name="download" />} Import</Button></span></div>
+                <div className="template-card-footer"><span className="template-creator">{avatarUrl ? <img src={avatarUrl} alt="" /> : <span className="template-creator-fallback">{creatorInitials(creatorName)}</span>}<span>{creatorName}</span><TablerIcon name={verified ? 'rosette_discount_check' : 'shield'} className={verified ? 'text-blue-500' : 'theme-text-faint'} /><span className="sr-only">{verified ? 'Verified creator' : 'Creator not verified'}</span></span><span className="workspace-action template-import-button"><Button size="small" variant="primary" type="button" onClick={(event) => { event.stopPropagation(); importTemplate(template); }} disabled={importingId === template.id}>{importingId === template.id ? <InlineSpinner label="Importing template" /> : <TablerIcon name="download" />} Import</Button></span></div>
             </article>;
         })}</div>
 
@@ -157,7 +158,7 @@ export default function TemplateGallery({ templates, onImport, featured = false 
                     {preview.readme ? <section className="template-readme"><ReactMarkdown remarkPlugins={[remarkGfm]}>{preview.readme}</ReactMarkdown></section> : <section className="template-readme"><p>{preview.description || 'No README is available for this template.'}</p></section>}
                     {preview.expected_output ? <section className="template-expected-output"><h3>Expected output</h3><pre>{formatExpectedOutput(preview.expected_output)}</pre></section> : null}
                 </>}
-                <footer><span className="workspace-action"><Button size="small" variant="secondary" onClick={closePreview}>Cancel</Button></span><span className="workspace-action"><Button size="small" variant="primary" onClick={() => preview && importTemplate(preview)} disabled={!preview || importingId === previewId}>{importingId === previewId ? <TablerIcon name="progress_activity" className="animate-spin" /> : <TablerIcon name="download" />} Import</Button></span></footer>
+                <footer><span className="workspace-action"><Button size="small" variant="secondary" onClick={closePreview}>Cancel</Button></span><span className="workspace-action"><Button size="small" variant="primary" onClick={() => preview && importTemplate(preview)} disabled={!preview || importingId === previewId}>{importingId === previewId ? <InlineSpinner label="Importing template" /> : <TablerIcon name="download" />} Import</Button></span></footer>
             </section>
         </div> : null}
     </>;

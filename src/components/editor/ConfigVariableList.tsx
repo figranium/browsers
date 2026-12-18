@@ -1,3 +1,4 @@
+import InlineSpinner from '../common/InlineSpinner';
 import { useEffect, useRef, useState } from 'react';
 import { Variable } from '../../types';
 import TablerIcon from '../TablerIcon';
@@ -195,7 +196,7 @@ const ConfigVariableList: React.FC<ConfigVariableListProps> = ({
                 {activeTab === 'passwords' && TASK_LOGIN_VARIABLES.map(reservedVariableRow)}
                 {activeTab === 'passwords' && passwordVariables.map(reservedVariableRow)}
                 {activeTab === 'passwords' && passwordVariablesStatus === 'loading' && (
-                    <p className="flex items-center gap-2 text-xs text-[var(--app-text-faint)]"><TablerIcon name="progress_activity" className="animate-spin" /> Loading matching Login passwords…</p>
+                    <p className="flex items-center gap-2 text-xs text-[var(--app-text-faint)]"><InlineSpinner label="Loading matching passwords" /> Loading matching Login passwords…</p>
                 )}
                 {activeTab === 'passwords' && passwordVariablesStatus === 'unconfigured' && (
                     <p className="text-xs text-[var(--app-text-faint)]">Connect 1Password in Settings to use password variables.</p>

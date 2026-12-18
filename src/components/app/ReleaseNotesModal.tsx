@@ -1,3 +1,4 @@
+import { MorphingSpinner } from 'bubblgum';
 import { useState, useEffect } from 'react';
 import { APP_VERSION } from '../../utils/appInfo';
 
@@ -57,7 +58,7 @@ export default function ReleaseNotesModal() {
                 <div className="flex-1 overflow-y-auto pr-2 custom-scrollbar text-sm text-gray-300">
                     {loading ? (
                         <div className="flex justify-center items-center h-32">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-white"></div>
+                            <MorphingSpinner size="small" label="Loading release notes" />
                         </div>
                     ) : (
                         <div className="whitespace-pre-wrap text-xs">

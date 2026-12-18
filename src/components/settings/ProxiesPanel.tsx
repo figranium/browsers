@@ -1,3 +1,4 @@
+import InlineSpinner from '../common/InlineSpinner';
 import { Button } from 'bubblgum';
 import { Switch } from 'bubblgum';
 import { useRef, useState } from 'react';
@@ -254,7 +255,7 @@ const ProxiesPanel: React.FC<ProxiesPanelProps> = ({
                     title="Refresh proxy list"
                     aria-label="Refresh proxy list"
                 >
-                    <TablerIcon name="sync" className={`text-base ${loading ? 'animate-spin' : ''}`} />
+                    {loading ? <InlineSpinner label="Refreshing proxies" /> : <TablerIcon name="sync" className="text-base" />}
                     Refresh
                 </button>
             )}
@@ -319,7 +320,7 @@ const ProxiesPanel: React.FC<ProxiesPanelProps> = ({
             <div className="flex items-center gap-3">
                 <span className="workspace-action px-6 text-xs font-bold tracking-wide focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 flex items-center gap-2"><Button size="small" variant="primary" onClick={submit}
                     disabled={loading}>
-                    {loading && <div className="h-3 w-3 animate-spin rounded-full border-2" style={{ borderColor: 'color-mix(in srgb, var(--app-accent-text) 30%, transparent)', borderTopColor: 'var(--app-accent-text)' }} />}
+                    {loading && <InlineSpinner label="Adding proxy" />}
                     Add Proxy
                 </Button></span>
                 <button

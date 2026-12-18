@@ -1,3 +1,4 @@
+import InlineSpinner from './common/InlineSpinner';
 import { Button } from 'bubblgum';
 import { authorizedCloudFetch } from '../platform/api';
 import { isCloud } from '../platform/runtime';
@@ -200,7 +201,7 @@ const ExecutionDetailScreen: React.FC<ExecutionDetailScreenProps> = ({ onConfirm
                             <span className="text-xs font-bold theme-text-muted tracking-wide">Output</span>
                             {execution.result?.hasFullResult && !fullResultLoaded && (
                                 <span className="workspace-action text-xs"><Button size="small" variant="secondary" type="button" onClick={loadFullResult} disabled={fullResultLoading}>
-                                    <TablerIcon name={fullResultLoading ? 'sync' : 'visibility'} className={`text-base ${fullResultLoading ? 'animate-spin' : ''}`} />
+                                    {fullResultLoading ? <InlineSpinner label="Loading full data" /> : <TablerIcon name="visibility" className="text-base" />}
                                     {fullResultLoading ? 'Loading…' : 'Load full data'}
                                 </Button></span>
                             )}

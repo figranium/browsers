@@ -24,6 +24,19 @@ const getFavicon = (url: string) => {
 const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) => {
     const favicon = getFavicon(task.url);
     const [menuPosition, setMenuPosition] = useState<{ top: number; right: number } | null>(null);
+    const [menuClosing, setMenuClosing] = useState(false);
+    const menuCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const closeMenu = () => {
+        if (menuCloseTimer.current) return;
+        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.dataset.motion === 'reduce';
+        if (reduced) { setMenuPosition(null); return; }
+        setMenuClosing(true);
+        menuCloseTimer.current = setTimeout(() => {
+            setMenuPosition(null);
+            setMenuClosing(false);
+            menuCloseTimer.current = null;
+        }, 140);
+    };
     const [copiedItem, setCopiedItem] = useState<'share' | 'api' | null>(null);
     const copiedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const scheduleEnabled = !!task.schedule?.enabled;
@@ -34,7 +47,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
     useEffect(() => {
         if (!menuPosition) return;
         const handleKeyDown = (event: KeyboardEvent) => {
-            if (event.key === 'Escape') setMenuPosition(null);
+            if (event.key === 'Escape') closeMenu();
         };
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
@@ -42,6 +55,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
 
     useEffect(() => () => {
         if (copiedTimerRef.current) clearTimeout(copiedTimerRef.current);
+        if (menuCloseTimer.current) clearTimeout(menuCloseTimer.current);
     }, []);
 
     const copyMenuValue = async (kind: 'share' | 'api') => {
@@ -55,15 +69,15 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
 
     const menu = menuPosition ? createPortal(
         <>
-            <div className="fixed inset-0 z-40" onClick={() => setMenuPosition(null)} />
+            <div className="fixed inset-0 z-40" onClick={closeMenu} />
             <div
-                className="fixed z-50 w-[210px] bg-[var(--app-surface-2)] rounded-[20px] p-2 text-xs font-medium theme-text"
+                className={`task-action-menu fixed z-50 w-[210px] bg-[var(--app-surface-2)] rounded-[20px] p-2 text-xs font-medium theme-text ${menuClosing ? 'is-closing' : ''}`}
                 style={{ top: menuPosition.top, right: menuPosition.right }}
                 role="menu"
                 aria-label={`Actions for ${task.name || 'Untitled Task'}`}
                 onClick={(event) => event.stopPropagation()}
             >
-                <button onClick={() => { setMenuPosition(null); onEditTask(task); }} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors flex items-center gap-2.5" role="menuitem">
+                <button onClick={() => { closeMenu(); onEditTask(task); }} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors flex items-center gap-2.5" role="menuitem">
                     <TablerIcon name="open_in_new" className="text-sm theme-text-faint" />
                     Open
                 </button>
@@ -76,7 +90,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
                     {copiedItem === 'api' ? 'API URL copied' : 'Copy API URL'}
                 </button>
                 <div className="my-1 border-t border-white/10" />
-                <button onClick={() => { setMenuPosition(null); if (task.id) onDeleteTask(task.id); }} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors text-red-400 flex items-center gap-2.5" role="menuitem">
+                <button onClick={() => { closeMenu(); if (task.id) onDeleteTask(task.id); }} className="w-full text-left px-3 py-2 rounded-full hover:bg-[var(--app-glass-card-hover)] transition-colors text-red-400 flex items-center gap-2.5" role="menuitem">
                     <TablerIcon name="delete" className="text-sm text-red-400/70" />
                     Delete
                 </button>
