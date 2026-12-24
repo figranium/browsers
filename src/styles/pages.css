@@ -691,10 +691,9 @@
 .sticky-note-markdown th { background: var(--app-sticky-code-bg); color: var(--app-sticky-text); }
 .sticky-note-markdown input[type="checkbox"] { accent-color: #3b82f6; }
 
-/* ── Logo color: SVG uses fill="currentColor" but <img> doesn't reliably
-   propagate CSS color to SVG currentColor. The SVG defaults to black, so we
-   use filter: invert(1) on dark themes to make it white. ── */
+/* Static brand SVGs use the default Bubblgum Ink. Preserve a white
+   silhouette on dark surfaces without changing the SVG geometry. */
 [data-theme='dark'] .theme-logo,
 [data-theme='solarized-dark'] .theme-logo {
-    filter: invert(1) hue-rotate(180deg);
+    filter: brightness(0) invert(1);
 }
