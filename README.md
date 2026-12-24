@@ -325,6 +325,7 @@ Figranium Browsers includes a built-in scheduler that handles automated Task exe
 
 - Never commit your `SESSION_SECRET` or API keys into shared repositories.
 - Use `ALLOWED_IPS`/`data/allowed_ips.json` to gate the UI when deploying to a network-exposed host.
+- All `/api` endpoints have a 1,800-request/minute per-IP boundary (`API_RATE_LIMIT_MAX`); tighter existing authentication and operation limits still apply.
 - Rotate API keys periodically via Settings, and use Executions to review automation runs.
 - Turn on two-factor sign-in under Settings > Advanced to require an authenticator app code after your password. Store the recovery codes shown at setup somewhere safe; each works once.
 - If you lose your authenticator and every recovery code, an operator running from a source checkout can run `node scripts/reset-2fa.js <email>` to turn two-factor off for that account. Stop the server first, then start it again. This script is included in the npm package; run it from the installed package directory.

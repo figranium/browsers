@@ -10,7 +10,7 @@ const WINDOW_STEPS = 1;
 const SECRET_BYTES = 20;
 const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
-// 32 symbols without look-alikes (0/O, 1/I). 256 % 32 === 0, so byte modulo is unbiased.
+// 32 symbols without look-alikes (0/O, 1/I).
 const RECOVERY_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const RECOVERY_CODE_COUNT = 10;
 const RECOVERY_CODE_LENGTH = 16; // 16 symbols * 5 bits = 80 bits of entropy
@@ -111,8 +111,8 @@ function generateRecoveryCodes(count = RECOVERY_CODE_COUNT) {
     const codes = [];
     for (let index = 0; index < count; index += 1) {
         let raw = '';
-        for (const byte of crypto.randomBytes(RECOVERY_CODE_LENGTH)) {
-            raw += RECOVERY_ALPHABET[byte % RECOVERY_ALPHABET.length];
+        for (let char = 0; char < RECOVERY_CODE_LENGTH; char++) {
+            raw += RECOVERY_ALPHABET[crypto.randomInt(RECOVERY_ALPHABET.length)];
         }
         codes.push(raw.match(/.{1,4}/g).join('-'));
     }

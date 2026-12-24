@@ -50,6 +50,7 @@ const { isValidWebSocketOrigin, fetchWithRedirectValidation } = require('./url-u
 const {
     authRateLimiter,
     dataRateLimiter,
+    apiBoundaryLimiter,
     csrfProtection,
     requireIpAllowlist,
     requireAuth,
@@ -153,6 +154,7 @@ setStopChecker((runId) => {
 setStopCleaner((runId) => stopRequests.delete(runId));
 
 // App Middleware
+app.use('/api', apiBoundaryLimiter);
 app.use(requireIpAllowlist);
 
 // Security Headers

@@ -3,6 +3,7 @@ const crypto = require('crypto');
 let pending = null;
 let lastFingerprint = null;
 let lastAt = 0;
+const fingerprintKey = crypto.randomBytes(32);
 
 function installPageCapture() {
     if (window.__figraniumPasswordCaptureInstalled) return;
@@ -31,7 +32,7 @@ function offer(sessionId, frameUrl, candidate) {
     const username = String(candidate?.username || '').trim().slice(0, 255);
     const password = String(candidate?.password || '');
     if (!password || password.length > 4096) return;
-    const fingerprint = crypto.createHash('sha256').update(`${sessionId}\0${url.hostname}\0${username}\0${password}`).digest('hex');
+    const fingerprint = crypto.createHmac('sha256', fingerprintKey).update(`${sessionId}\0${url.hostname}\0${username}\0${password}`).digest('hex');
     if (fingerprint === lastFingerprint && Date.now() - lastAt < 5000) return;
     lastFingerprint = fingerprint;
     lastAt = Date.now();

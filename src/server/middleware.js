@@ -22,6 +22,17 @@ const dataRateLimiter = rateLimit({
     validate: { xForwardedForHeader: false, trustProxy: false }
 });
 
+// Cap requests before body parsing/session I/O, including otherwise cheap
+// health/read endpoints. Existing stricter per-operation limits still apply.
+const apiBoundaryLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: Math.max(1, Number(process.env.API_RATE_LIMIT_MAX) || 1800),
+    standardHeaders: false,
+    legacyHeaders: false,
+    message: { error: 'TOO_MANY_REQUESTS' },
+    validate: { xForwardedForHeader: false, trustProxy: false }
+});
+
 const csrfProtection = (req, res, next) => {
     if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
         return next();
@@ -167,6 +178,7 @@ const requireScopedPermission = (permission, options = {}) => (req, res, next) =
 module.exports = {
     authRateLimiter,
     dataRateLimiter,
+    apiBoundaryLimiter,
     csrfProtection,
     requireIpAllowlist,
     requireAuth,
