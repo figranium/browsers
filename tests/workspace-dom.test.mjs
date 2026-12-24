@@ -159,6 +159,14 @@ try {
         await find('button:not([disabled])');
         assert.ok(document.body.textContent.includes('2 selected'));
         await click('Cancel');
+        const createMenu = await find('button[aria-label="More Create Task options"]');
+        createMenu.focus();
+        createMenu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true, cancelable: true }));
+        await wait(() => document.activeElement.textContent.includes('Create from a template'), 'ArrowUp opens Task creation menu at last option');
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true }));
+        await wait(() => document.activeElement.textContent.includes('Start from scratch'), 'ArrowDown wraps to first task creation option');
+        document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+        await wait(() => createMenu.getAttribute('aria-expanded') === 'false' && document.activeElement === createMenu, 'Escape dismisses creation menu and restores focus');
         await click('Create Task');
         await find('.editor-top-bar');
         await find('.editor-action-bar .bg-action');

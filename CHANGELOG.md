@@ -6,7 +6,7 @@ This is the first 1.0 release candidate, not the stable release. Back up your wo
 
 ### Interface
 - Adopted Bubblgum Sans, design tokens, motion, native form controls, segmented selection, dialogs, loading indicators and QR rendering in the original Browsers workspace. Refined the sidebar, task canvas, execution entry, header tools, results drawer, appearance settings and action catalog, with responsive layouts and accessible keyboard controls.
-- Added keyboard navigation to Task creation, separated On Execution configuration from Task Settings, and exposed errors with an explicit Retry action when Tasks fail to load. Keep the editor mounted across its initial autosave route transition and prevent global canvas shortcuts from interfering with modal controls.
+- Added keyboard navigation to Task creation, separated On Execution configuration from Task Settings, and exposed errors with an explicit Retry action when Tasks fail to load. Keep the editor mounted across its initial autosave route transition and prevent global canvas shortcuts from interfering with modal controls. Fit the entry node on narrow viewports, retain camera position on resize, anchor zoom at the viewport center and allow touch panning.
 - Refined the logo, banner and screenshots, restored the original workspace layout after the redesign, and updated repository references to `figranium/browsers`.
 
 ### Reliability, packaging and security

@@ -36,8 +36,11 @@ async function run() {
         run.failTasks = true;
         await page.goto(process.env.FIGRANIUM_UI_TEST_URL || 'http://127.0.0.1:4189/');
         await page.getByRole('heading', { name: 'Unable to load Tasks' }).waitFor();
+        // Focus the explicit retry before restoring the fixture. Background refreshes
+        // may otherwise replace the error UI just as Playwright tries to click.
+        await page.getByRole('button', { name: 'Try again' }).focus();
         run.failTasks = false;
-        await page.getByRole('button', { name: 'Try again' }).click();
+        await page.keyboard.press('Enter');
         await page.getByRole('heading', { name: 'Overview' }).waitFor();
         await page.keyboard.press('/');
         assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Search Tasks');
@@ -45,10 +48,11 @@ async function run() {
         await page.getByText('No matching Tasks').waitFor();
         await page.getByRole('button', { name: 'Clear search', exact: true }).last().click();
 
-        const toggle = page.getByRole('button', { name: 'More task creation options' });
+        const toggle = page.getByRole('button', { name: 'More Create Task options' });
         await toggle.focus();
         await page.keyboard.press('ArrowUp');
         const focused = () => page.evaluate(() => document.activeElement.textContent.trim());
+        await page.waitForFunction(() => document.activeElement.textContent.includes('Create from a template'));
         assert.match(await focused(), /Create from a template/);
         await page.keyboard.press('ArrowDown');
         assert.match(await focused(), /Start from scratch/);

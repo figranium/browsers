@@ -155,6 +155,7 @@ const tests = [
                 const toolGroup = page.getByRole('group', { name: 'Task tools' });
                 assert.equal(await toolGroup.getByRole('button').count(), 6);
                 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'Mobile editor must not overflow the viewport');
+                await page.waitForFunction(() => { const card = document.querySelector('.canvas-execution-card')?.getBoundingClientRect(); const canvas = document.querySelector('.canvas-workflow')?.getBoundingClientRect(); return card && canvas && card.left >= canvas.left - 1 && card.right <= canvas.right + 1; });
                 await page.setViewportSize({ width: 1280, height: 720 });
 
                 await page.click('[data-testid="sidebar-dashboard"]');
