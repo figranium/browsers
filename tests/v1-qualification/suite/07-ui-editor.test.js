@@ -139,6 +139,23 @@ const tests = [
                     taskId = tasks.find(t => t.name === 'V1 Qualification UI Task')?.id || null;
                 }
                 assert.ok(taskId, 'UI-created Task must be persisted with an ID');
+                const configure = page.getByRole('button', { name: 'Configure On Execution triggers and start settings' });
+                await configure.click();
+                const dialog = page.getByRole('dialog', { name: 'On Execution' });
+                await dialog.waitFor();
+                const cookieState = dialog.getByRole('combobox', { name: 'Attached cookie state' });
+                await cookieState.click();
+                assert.equal(await cookieState.getAttribute('aria-expanded'), 'true');
+                await cookieState.press('Escape');
+                assert.equal(await cookieState.getAttribute('aria-expanded'), 'false');
+                assert.ok(await dialog.isVisible(), 'Escaping a nested select must not close its dialog');
+                await dialog.getByRole('button', { name: 'Close', exact: true }).click();
+                await dialog.waitFor({ state: 'hidden' });
+                await page.setViewportSize({ width: 390, height: 844 });
+                const toolGroup = page.getByRole('group', { name: 'Task tools' });
+                assert.equal(await toolGroup.getByRole('button').count(), 6);
+                assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'Mobile editor must not overflow the viewport');
+                await page.setViewportSize({ width: 1280, height: 720 });
 
                 await page.click('[data-testid="sidebar-dashboard"]');
                 const search = page.locator('input[aria-label="Search Tasks"]');

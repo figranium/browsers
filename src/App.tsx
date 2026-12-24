@@ -23,7 +23,6 @@ import { serializeTaskSnapshot } from './utils/taskUtils';
 import { lazyWithRetry } from './utils/lazyWithRetry';
 
 const CookiesScreen = lazyWithRetry(() => import('./components/CookiesScreen'));
-const EditorScreen = lazyWithRetry(() => import('./components/EditorScreen'));
 const SettingsScreen = lazyWithRetry(() => import('./components/SettingsScreen'));
 const ExecutionsScreen = lazyWithRetry(() => import('./components/ExecutionsScreen'));
 const ExecutionDetailScreen = lazyWithRetry(() => import('./components/ExecutionDetailScreen'));
@@ -399,36 +398,6 @@ export default function App() {
                     <Route path="/vault" element={<CookiesScreen onNotify={showAlert} onConfirm={requestConfirm} />} />
                     <Route path="/cookies" element={<Navigate to="/vault" replace />} />
                     <Route path="/passwords" element={<Navigate to="/vault" replace />} />
-                    <Route path="/tasks/new" element={
-                        currentTask ? (
-                            <EditorScreen
-                                currentTask={currentTask}
-                                setCurrentTask={setCurrentTask}
-                                tasks={tasks}
-                                editorView={editorView}
-                                setEditorView={setEditorView}
-                                triggerExpanded={triggerExpanded}
-                                setTriggerExpanded={setTriggerExpanded}
-                                isExecuting={isCurrentTaskExecuting}
-                                isStopping={isCurrentTaskStopping}
-                                onSave={handleSaveTask}
-                                onRun={() => runTaskWithSnapshot(currentTask, currentTask, setCurrentTask)}
-                                results={results}
-                                pinnedResults={pinnedResults}
-                                onConfirm={requestConfirm}
-                                onNotify={showAlert}
-                                onPinResults={pinResults}
-                                onUnpinResults={unpinResults}
-                                runId={currentTaskRunId}
-                                onStop={() => stopTask()}
-                                isHeadfulOpen={isHeadfulOpen}
-                                isHeadfulStarting={isHeadfulStarting}
-                                onOpenHeadful={(url, targetActionId, taskSnapshot, variables) => openHeadful(url, targetActionId, taskSnapshot, variables)}
-                                onStopHeadful={stopHeadful}
-                                useNovnc={useNovnc}
-                            />
-                        ) : <LoadingScreen variant="editor" title="Loading workspace" subtitle="Preparing task workspace" />
-                    } />
                     <Route
                         path="/tasks/:id"
                         element={

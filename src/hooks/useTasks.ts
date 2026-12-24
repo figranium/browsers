@@ -123,7 +123,7 @@ export function useTasks(
         const requestId = ++latestSaveRequestRef.current;
         const taskToSave = { ...taskToUpdate, last_opened: Date.now() };
         const params = new URLSearchParams();
-        params.set(currentPath.includes('new') ? 'create' : 'update', 'true');
+        params.set(currentPath === '/tasks/new' ? 'create' : 'update', 'true');
         if (createVersion) params.set('version', 'true');
         const res = await taskFetch(`/api/tasks?${params.toString()}`, {
             method: 'POST',
@@ -150,7 +150,7 @@ export function useTasks(
         markTaskAsSaved(saved);
         setTasks((previous) => [saved, ...previous.filter((task) => task.id !== saved.id)]);
         void loadTasks(false);
-        if (currentPath.includes('new')) {
+        if (currentPath === '/tasks/new') {
             navigate(`/tasks/${saved.id}`, { replace: true });
         }
     }, [navigate, loadTasks]);

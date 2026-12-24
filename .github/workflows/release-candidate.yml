@@ -1,0 +1,138 @@
+name: Qualify and publish v1 release candidate
+
+on:
+  push:
+    branches: ['release/v1.0.0-rc.1']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-candidate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  qualify:
+    if: github.ref == 'refs/heads/release/v1.0.0-rc.1'
+    uses: ./.github/workflows/v1-qualification.yml
+    permissions:
+      contents: read
+
+  build:
+    if: github.ref == 'refs/heads/release/v1.0.0-rc.1'
+    name: Native build and smoke (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify Playwright runtime matches locked dependency
+        run: |
+          locked=$(node -p 'require("./package-lock.json").packages["node_modules/playwright"].version')
+          image=$(sed -nE 's#^FROM mcr\.microsoft\.com/playwright:v([0-9]+\.[0-9]+\.[0-9]+)-noble AS runtime$#\1#p' Dockerfile)
+          test "$locked" = "$image"
+      - name: Build and push immutable candidate digest
+        id: image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          provenance: false
+          outputs: type=image,name=ghcr.io/${{ github.repository }},push-by-digest=true,name-canonical=true,push=true
+      - name: Smoke test the actual image on native hardware
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}@${{ steps.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE"
+          docker run --rm --entrypoint node "$IMAGE" -e 'const [major,minor,patch] = process.versions.node.split(".").map(Number); if (major !== 26 || minor < 15 || (minor === 15 && patch < 1)) process.exit(1); console.log(process.versions.node);'
+          docker run --rm --entrypoint node "$IMAGE" -e 'const {chromium}=require("playwright");(async()=>{let b=await chromium.launch({headless:true,args:["--no-sandbox"]});try{let p=await b.newPage();await p.setContent("<h1>Figranium</h1>");if(await p.locator("h1").textContent()!=="Figranium")throw Error("smoke failed");}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})'
+          docker run --rm --entrypoint python3 "$IMAGE" -c 'import folate; print("Folate import passed")'
+          mkdir -p digests
+          printf '%s\n' "${{ steps.image.outputs.digest }}" > "digests/${{ matrix.arch }}.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-digest-${{ matrix.arch }}
+          path: digests/*.txt
+          if-no-files-found: error
+
+  publish:
+    name: Publish exclusively to the RC channel
+    needs: [qualify, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: candidate-digest-*
+          path: digests
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Assemble the tested multi-architecture manifest
+        id: manifest
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          test "$version" = '1.0.0-rc.1'
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          amd=$(cat digests/amd64.txt); arm=$(cat digests/arm64.txt)
+          test "$amd" != "$arm"
+          for digest in "$amd" "$arm"; do [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; done
+          docker buildx imagetools create --tag "$IMAGE:v$version" --tag "$IMAGE:$version" "$IMAGE@$amd" "$IMAGE@$arm"
+          docker buildx imagetools inspect "$IMAGE:v$version" --raw | jq -e '[.manifests[].platform.architecture] | sort == ["amd64","arm64"]'
+          digest=$(docker buildx imagetools inspect "$IMAGE:v$version" | awk '/^Digest:/ { print $2; exit }')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest@v4
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ steps.manifest.outputs.digest }}
+          push-to-registry: false
+      - name: Publish GitHub prerelease for this exact tested commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: |
+          set -euo pipefail
+          tag=v1.0.0-rc.1
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo 'Release already exists; refusing to overwrite.' >&2; exit 1
+          fi
+          if git rev-parse --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            echo 'Tag already exists; refusing to overwrite.' >&2; exit 1
+          fi
+          awk '/^## \[1\.0\.0-rc\.1\]/{found=1;next} /^## \[/{if(found)exit} found' CHANGELOG.md > /tmp/release-notes.md
+          test -s /tmp/release-notes.md
+          printf '\nContainer: `ghcr.io/%s:%s` (AMD64 + ARM64)\n\nManifest: `%s`\n\nQualification and native smoke-test evidence: %s/%s/actions/runs/%s\n\nThis is a prerelease. Stable/latest and Cloud Stable are unchanged. Back up your workspace before testing.\n' "$GITHUB_REPOSITORY" "$tag" "$IMAGE_DIGEST" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> /tmp/release-notes.md
+          gh release create "$tag" --target "$GITHUB_SHA" --title 'Figranium Browsers v1.0.0-rc.1' --prerelease --latest=false --notes-file /tmp/release-notes.md

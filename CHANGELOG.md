@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.0.0-rc.1] - 2026-12-24
+
+This is the first 1.0 release candidate, not the stable release. Back up your workspace before testing.
+
+### Interface
+- Adopted Bubblgum Sans, design tokens, motion, native form controls, segmented selection, dialogs, loading indicators and QR rendering in the original Browsers workspace. Refined the sidebar, task canvas, execution entry, header tools, results drawer, appearance settings and action catalog, with responsive layouts and accessible keyboard controls.
+- Added keyboard navigation to Task creation, separated On Execution configuration from Task Settings, and exposed errors with an explicit Retry action when Tasks fail to load. Keep the editor mounted across its initial autosave route transition and prevent global canvas shortcuts from interfering with modal controls.
+- Refined the logo, banner and screenshots, restored the original workspace layout after the redesign, and updated repository references to `figranium/browsers`.
+
+### Reliability, packaging and security
+- Package the complete server and agent runtime, include the operator recovery script and expose the agent module as the Node package entry point. `--help`/`-h` are supported. Standalone agent/scrape commands now exit nonzero for unsuccessful Task outcomes; successful commands preserve the existing JSON output. `HOST` now controls the server bind address; an invalid or occupied explicit `PORT` fails rather than silently switching ports.
+- Preserve malformed and partially migrated legacy state, archive the original bytes only when every destination profile has migrated successfully, and include these recovery copies in workspace reset.
+- Updated security-sensitive dependencies and replaced Cheerio with the existing JSDOM dependency for standard CSS-based scraping, eliminating vulnerable legacy selector dependencies. Parse in an isolated worker with an 8 MiB response limit and a timeout. Revalidate redirects, reject private DNS results at connection time, and strip cross-origin credential headers. Ensure the final container Node runtime is at least 26.15.1.
+- Removed generated analysis output and local logs from version control, clarified configuration and CLI documentation, and added package completeness and migration regression tests. Preserved Cabinet qualification coverage and added assertions for the six accessible task tools.
+- Release candidates use native AMD64 and ARM64 builds and per-architecture image smoke tests. Publish the RC manifest and GitHub prerelease only after qualification succeeds; do not move stable/latest or trigger Cloud Stable.
+
+### Compatibility
+- Existing Task JSON, REST API and automation action types are unchanged; see `AGENT_SPEC.md`. Unsuccessful one-off CLI runs now have a nonzero process exit code. Explicit `HOST` is honored; default remains `0.0.0.0` for compatible container operation.
+
 ## [0.24.0] - 2026-11-28
 
 ### Frowse browser sessions

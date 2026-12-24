@@ -99,7 +99,10 @@ app.disable('x-powered-by');
 
 const { createVncViewerTicket, consumeVncViewerTicket } = require('./src/server/vnc-viewer-tickets');
 
-const port = Number(process.env.PORT) || DEFAULT_PORT;
+const explicitPort = process.env.PORT !== undefined && process.env.PORT !== '';
+const port = explicitPort ? Number(process.env.PORT) : DEFAULT_PORT;
+if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PORT must be an integer between 1 and 65535');
+const host = process.env.HOST || '0.0.0.0';
 
 // Session Secret Setup
 let SESSION_SECRET = process.env.SESSION_SECRET;
@@ -715,12 +718,12 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server
-findAvailablePort(port, 20)
+findAvailablePort(port, explicitPort ? 0 : 20)
     .then((availablePort) => {
         if (availablePort !== port) {
             console.log(`Port ${port} in use, switched to ${availablePort}.`);
         }
-        const server = app.listen(availablePort, '0.0.0.0', () => {
+        const server = app.listen(availablePort, host, () => {
             const address = server.address();
             const displayPort = typeof address === 'object' && address ? address.port : availablePort;
             console.log(`Server running at http://localhost:${displayPort}`);

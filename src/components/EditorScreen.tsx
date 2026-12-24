@@ -240,6 +240,8 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
     // Keyboard Hotkeys
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            // A modal owns its keyboard input, including Escape and Enter.
+            if (e.defaultPrevented || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                 e.preventDefault();
                 setIsResultsOpen(true);

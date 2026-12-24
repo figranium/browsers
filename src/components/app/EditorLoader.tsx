@@ -1,9 +1,10 @@
-import { useEffect, useState, Dispatch, SetStateAction } from 'react';
+import { useEffect, useState, useRef, Dispatch, SetStateAction } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Task } from '../../types';
 import LoadingScreen from '../LoadingScreen';
 import NotFoundScreen from '../NotFoundScreen';
 import EditorScreen from '../EditorScreen';
+import { buildNewTask } from '../../utils/taskUtils';
 
 interface EditorLoaderProps {
     tasks: Task[];
@@ -48,10 +49,25 @@ const EditorLoader: React.FC<EditorLoaderProps> = ({
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
     const [notFound, setNotFound] = useState(false);
+    const isNew = id === 'new';
+    // Keep an unsaved workspace alive through its first successful save, while
+    // resetting editor-local selections and open panels on intentional Task changes.
+    const editorSession = useRef({ id, key: 0 });
+    if (editorSession.current.id !== id) {
+        const firstSave = editorSession.current.id === 'new' && currentTask?.id === id;
+        editorSession.current = { id, key: editorSession.current.key + (firstSave ? 0 : 1) };
+    }
 
     useEffect(() => {
+        let cancelled = false;
         const init = async () => {
-            if (currentTask?.id === id) return;
+            if (isNew) {
+                setLoading(false);
+                setNotFound(false);
+                if (!currentTask || currentTask.id) setCurrentTask(buildNewTask());
+                return;
+            }
+            if (currentTask?.id === id) { setLoading(false); setNotFound(false); return; }
 
             setLoading(true);
             setNotFound(false);
@@ -59,6 +75,7 @@ const EditorLoader: React.FC<EditorLoaderProps> = ({
             if (tasks.length === 0) {
                 targetTasks = await loadTasks();
             }
+            if (cancelled) return;
 
             const task = targetTasks.find((t: any) => String(t.id) === String(id));
             if (task) {
@@ -85,10 +102,11 @@ const EditorLoader: React.FC<EditorLoaderProps> = ({
             }
             setLoading(false);
         };
-        init();
-    }, [id, tasks]);
+        void init();
+        return () => { cancelled = true; };
+    }, [id, tasks, isNew]);
 
-    if (notFound) {
+    if (!isNew && notFound && String(currentTask?.id) !== String(id)) {
         return (
             <NotFoundScreen
                 title="Task Not Found"
@@ -98,11 +116,11 @@ const EditorLoader: React.FC<EditorLoaderProps> = ({
         );
     }
 
-    if (loading || !currentTask || String(currentTask.id) !== String(id)) {
+    if (!currentTask || (!isNew && (loading || String(currentTask.id) !== String(id)))) {
         return <LoadingScreen variant="editor" title="Loading task" subtitle="Getting task ready" />;
     }
 
-    return <EditorScreen currentTask={currentTask} setCurrentTask={setCurrentTask} tasks={tasks} {...props} />;
+    return <EditorScreen key={editorSession.current.key} currentTask={currentTask} setCurrentTask={setCurrentTask} tasks={tasks} {...props} />;
 };
 
 export default EditorLoader;

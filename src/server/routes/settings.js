@@ -41,7 +41,8 @@ router.post('/reset', csrfProtection, dataRateLimiter, requireAuthForSettings, a
             fs.promises.rm(path.join(DATA_DIR, 'browser-profile-scrape'), { recursive: true, force: true }),
             fs.promises.rm(path.join(DATA_DIR, 'browser-profile-headful'), { recursive: true, force: true }),
             fs.promises.rm(path.join(DATA_DIR, 'captcha-model'), { recursive: true, force: true }),
-            fs.promises.rm(STORAGE_STATE_PATH, { recursive: true, force: true })
+            fs.promises.rm(STORAGE_STATE_PATH, { recursive: true, force: true }),
+            fs.promises.rm(path.join(DATA_DIR, 'legacy-storage'), { recursive: true, force: true })
         ]);
         await require('../cookie-states').clearCookieStates();
         await require('../onepassword').saveConfig({});

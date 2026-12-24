@@ -143,7 +143,7 @@ try {
         await wait(() => sort.textContent.includes('Name') && sort.getAttribute('aria-expanded') === 'false', 'Sort choice updates');
         sort.click();
         await wait(() => sort.getAttribute('aria-expanded') === 'true', 'Sort reopens');
-        sort.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        sort.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         await wait(() => sort.getAttribute('aria-expanded') === 'false', 'Escape dismisses sort menu');
         window.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
         const search = await find('input[aria-label="Search Tasks"]');
@@ -170,22 +170,28 @@ try {
         taskName.blur();
         await wait(() => savedTask?.id === 'saved-task' && location.pathname === '/tasks/saved-task', 'Named task should autosave and receive a server ID');
         assert.equal(savedTask.name, 'Saved workspace task');
+        // Let asynchronous route rendering settle before interacting with the saved task.
+        await sleep(150);
         const entry = await find('.canvas-execution-card');
         assert.equal(entry.querySelector('.execution-entry-title').textContent.trim(), 'On Execution');
         assert.equal(entry.querySelectorAll('button.bg-action').length, 2, 'Only entry edit/settings are buttons');
         assert.ok(!entry.querySelector('button[data-variant="primary"]'), 'The workflow node is not a primary action');
-        assert.equal(document.querySelectorAll('.editor-top-bar-actions .bg-action').length, 6);
+        const tools = await find('[role="group"][aria-label="Task tools"]');
+        assert.deepEqual([...tools.querySelectorAll('button')].map(button => button.getAttribute('aria-label')), ['API', 'Schedule', 'Variables', 'Behavior', 'States', 'Version History']);
+        assert.ok([...tools.querySelectorAll('button')].every(button => !button.disabled && button.type === 'button'), 'All six task tools are operable buttons');
         await click('Configure On Execution triggers and start settings');
-        const entryDialog = await find('[role="dialog"][aria-labelledby="config-modal-title"]');
+        const entryDialog = await wait(() => [...document.querySelectorAll('dialog[open]')].find(dialog => document.getElementById(dialog.getAttribute('aria-labelledby'))?.textContent === 'On Execution'), 'On Execution dialog opens with accessible title');
         assert.ok(entryDialog.querySelector('.bg-chain'), 'Execution mode uses Bubblgum segmented control');
+        // The native dialog has a 400ms entry transition. Wait before interacting with a nested dropdown.
+        await sleep(450);
         const cookie = await find('button[role="combobox"][aria-label="Attached cookie state"]');
         cookie.focus();
         cookie.click();
         await wait(() => cookie.getAttribute('aria-expanded') === 'true', 'Cookie state selection opens');
-        cookie.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        cookie.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
         await wait(() => cookie.getAttribute('aria-expanded') === 'false', 'Escape closes cookie dropdown');
         assert.ok(entryDialog.isConnected, 'Escape from the dropdown does not dismiss the execution dialog');
-        (await find('[role="dialog"] button[aria-label="Close"]')).click();
+        entryDialog.querySelector('button[aria-label="Close"]').click();
         await wait(() => !entryDialog.isConnected, 'Close execution modal');
         await click('Open Results Drawer');
         assert.equal(document.querySelector('#task-results-content').hasAttribute('inert'), false);

@@ -168,7 +168,7 @@ Browser-backed Tasks can translate the rendered target page before their actions
 
 - `enabled` defaults to `false`.
 - `targetLanguage` is a translate.js language name, such as `english`, `spanish`, `french`, `german`, `italian`, `portuguese`, `japanese`, `korean`, `chinese_simplified`, or `arabic`.
-- This setting applies to Agent and headful browser sessions, including later navigations in the same page. Scrape mode is HTTP-only and does not execute page translation.
+- This setting applies to Agent and headful browser sessions, including later navigations in the same page. Scrape mode is HTTP-only and does not execute page translation. Scrape extraction uses standard DOM CSS selectors (not jQuery-specific selectors) and parses HTML without running page scripts or loading page subresources. HTML responses larger than 8 MiB are rejected to bound parsing memory.
 - Enabling translation loads translate.js and sends rendered page text to its configured external translation service. Only enable it for target pages whose content may be shared with that service.
 
 ## 4) JavaScript action context

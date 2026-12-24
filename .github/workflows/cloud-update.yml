@@ -14,6 +14,8 @@ concurrency:
   cancel-in-progress: true
 jobs:
   deploy:
+    # Release candidates must never replace Cloud Stable.
+    if: ${{ !(github.ref_type == 'tag' && contains(github.ref_name, '-')) && !(github.event_name == 'release' && github.event.release.prerelease) }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
