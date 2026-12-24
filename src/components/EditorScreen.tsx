@@ -240,6 +240,8 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
     // Keyboard Hotkeys
     useEffect(() => {
         const handleKeyDown = (e: KeyboardEvent) => {
+            // A modal owns its keyboard input, including Escape and Enter.
+            if (e.defaultPrevented || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                 e.preventDefault();
                 setIsResultsOpen(true);
@@ -436,7 +438,9 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                 }, [isHeadfulOpen, onOpenHeadful, headful.setActiveInspectActionId])}
                 isHeadfulOpen={isHeadfulOpen}
                 onPointerDown={(e) => {
-                    if (e.button === 1 || (e.button === 0 && canvas.spaceHeldRef.current)) {
+                    if (e.pointerType === 'touch' && e.isPrimary && !isInteractiveTarget(e.target as HTMLElement) && !(e.target as HTMLElement).closest('[data-action-id], [data-sticky-note-id]')) {
+                        canvas.startPanning(e);
+                    } else if (e.button === 1 || (e.button === 0 && canvas.spaceHeldRef.current)) {
                         canvas.startPanning(e);
                     } else if (e.button === 0 && !isInteractiveTarget(e.target as HTMLElement)) {
                         if ((e.target as HTMLElement).closest('[data-action-id]')) return;
@@ -496,7 +500,7 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                 aria-label="Zoom controls"
             >
                 <button
-                    onClick={() => canvas.setCanvasScale(Math.min(2, canvas.canvasScale * 1.2))}
+                    onClick={() => canvas.zoomBy(1.2)}
                     className="editor-floating-button w-8 h-8 rounded-lg transition-all flex items-center justify-center text-sm font-bold focus:outline-none focus-visible:ring-2"
                     aria-label="Zoom in"
                     title="Zoom in"
@@ -510,7 +514,7 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                     {Math.round(canvas.canvasScale * 100)}%
                 </div>
                 <button
-                    onClick={() => canvas.setCanvasScale(Math.max(0.25, canvas.canvasScale * 0.8))}
+                    onClick={() => canvas.zoomBy(0.8)}
                     className="editor-floating-button w-8 h-8 rounded-lg transition-all flex items-center justify-center text-sm font-bold focus:outline-none focus-visible:ring-2"
                     aria-label="Zoom out"
                     title="Zoom out"
@@ -518,11 +522,7 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                     −
                 </button>
                 <button
-                    onClick={() => {
-                        canvas.setCanvasScale(1);
-                        const vp = canvas.canvasViewportRef.current;
-                        canvas.setCanvasOffset({ x: ((vp ? vp.clientWidth : 1000) - 400) / 2, y: 20 });
-                    }}
+                    onClick={canvas.resetCamera}
                     className="editor-floating-button w-8 h-8 rounded-lg transition-all flex items-center justify-center focus:outline-none focus-visible:ring-2"
                     aria-label="Reset zoom and center"
                     title="Reset zoom and center"

@@ -29,6 +29,13 @@ WORKDIR /app
 # Install VNC + noVNC tooling for containerized headful viewer (optional for CI)
 ARG INSTALL_VNC=1
 ENV DEBIAN_FRONTEND=noninteractive
+
+# Patch Node supplied by the Playwright runtime, including the installed package.
+ARG NODE_RUNTIME_PACKAGE=26.15.1-1nodesource1
+RUN if ! dpkg --compare-versions "$(node -p 'process.versions.node')" ge 26.15.1; then \
+    apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update \
+    && apt-get install -y --no-install-recommends "nodejs=${NODE_RUNTIME_PACKAGE}" \
+    && rm -rf /var/lib/apt/lists/*; fi
 RUN if [ "$INSTALL_VNC" = "1" ]; then \
     apt-get -o Acquire::Retries=3 -o Acquire::http::Timeout=30 -o Acquire::https::Timeout=30 update \
     && apt-get install -y --no-install-recommends \
@@ -80,5 +87,8 @@ ENV NODE_ENV=production \
     FOLATE_MODEL_DIR=/opt/folate-model \
     FROWSE_PYTHON=/opt/frowse-venv/bin/python \
     FROWSE_BROWSERS_PATH=/opt/frowse-browsers
+
+# Fail the image build if any later layer replaced the server's Node executable.
+RUN dpkg --compare-versions "$(node -p 'process.versions.node')" ge 26.15.1
 
 CMD ["/app/entrypoint.sh"]

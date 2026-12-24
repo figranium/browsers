@@ -1,11 +1,13 @@
-const cheerio = require('cheerio');
+const { parseScrapeDom } = require('./src/agent/scrape-dom');
 const fs = require('fs');
 const path = require('path');
 const { spawn } = require('child_process');
 const { getProxySelection } = require('./proxy-rotation');
 const { selectUserAgent } = require('./user-agent-settings');
 const { formatHTML } = require('./html-utils');
-const { validateUrl } = require('./url-utils');
+const { validateUrl, isPrivateIP } = require('./url-utils');
+const { ALLOW_PRIVATE_NETWORKS } = require('./src/server/constants');
+const dns = require('node:dns');
 const { toCsvString } = require('./common-utils');
 const { resolveTaskOutcome, findAntiBotReason } = require('./src/agent/outcomes');
 const { consumeStopRequest, clearStopRequest, registerActiveRun, unregisterActiveRun } = require('./src/agent/execution-control');
@@ -50,13 +52,6 @@ async function buildCookieHeader(targetUrl, cookieStateId) {
         console.error('[SCRAPE] Failed to inject shared browser cookies:', e.message);
         return undefined;
     }
-}
-
-function outerHtmlOf($, selection) {
-    return selection.map((i, el) => {
-        $(el).find(USELESS_SELECTOR).remove();
-        return $.html(el);
-    }).get().join('\n');
 }
 
 const EXTRACTION_WORKER_MAX_BYTES = Number(process.env.EXTRACTION_WORKER_MAX_BYTES || 256 * 1024);
@@ -130,6 +125,28 @@ async function runExtractionScript(script, html, pageUrl) {
     });
 }
 
+// Validate each redirect separately. Got strips Authorization and Cookie itself,
+// but custom user-supplied API authentication headers also need protection.
+async function validateScrapeRedirect(options, response) {
+    await validateUrl(String(options.url));
+    if (new URL(response.url).origin !== options.url.origin) {
+        for (const name of Object.keys(options.headers || {})) {
+            if (/^(authorization|proxy-authorization|cookie|x-api-key|token|x-auth-token)$/i.test(name)) delete options.headers[name];
+        }
+    }
+}
+
+function guardedDnsLookup(hostname, options, callback) {
+    return dns.lookup(hostname, options, (error, address, family) => {
+        if (error) return callback(error);
+        const addresses = Array.isArray(address) ? address.map(item => item.address) : [address];
+        if (!ALLOW_PRIVATE_NETWORKS && addresses.some(isPrivateIP)) {
+            return callback(Object.assign(new Error('Access to private network is restricted'), { code: 'EACCES' }));
+        }
+        return callback(null, address, family);
+    });
+}
+
 async function runScrape(data) {
     const url = data.url;
     const customHeaders = data.headers || {};
@@ -184,6 +201,8 @@ async function runScrape(data) {
             },
             ...(proxyUrl ? { proxyUrl } : {}),
             timeout: { request: 60000 },
+            dnsLookup: guardedDnsLookup,
+            hooks: { beforeRedirect: [validateScrapeRedirect] },
             throwHttpErrors: false
         });
     } catch (error) {
@@ -193,47 +212,17 @@ async function runScrape(data) {
 
     try {
         const html = response.body;
-        const $ = cheerio.load(html);
-
-        let productHtml = '';
-        let usedFallback = false;
-
-        if (userSelector) {
-            const found = $(userSelector);
-            if (found.length > 0) {
-                productHtml = outerHtmlOf($, found);
-            } else {
-                usedFallback = true;
-            }
-        } else {
-            usedFallback = true;
-        }
-
-        if (usedFallback) {
-            const body = $('body');
-            body.find(USELESS_SELECTOR).remove();
-            productHtml = body.html() || '';
-        }
+        const { productHtml, usedFallback, title, links } = await parseScrapeDom(html, userSelector, url);
 
         const extraction = await runExtractionScript(extractionScript, productHtml, url);
 
         const rawExtraction = extraction.result !== undefined ? extraction.result : (extraction.logs.length ? extraction.logs.join('\n') : undefined);
         const formattedExtraction = extractionFormat === 'csv' ? toCsvString(rawExtraction) : rawExtraction;
 
-        const links = $('a[href]').map((i, el) => $(el).attr('href')).get()
-            .map(href => {
-                try {
-                    return new URL(href, url).href;
-                } catch {
-                    return null;
-                }
-            })
-            .filter(href => href && href.startsWith('http'));
-
         const antiBotReason = findAntiBotReason({
             status: response.statusCode,
             url: response.url || url,
-            title: $('title').first().text().trim(),
+            title,
             html
         });
         const stopped = isForceStopped || consumeStopRequest(runId);
@@ -244,7 +233,7 @@ async function runScrape(data) {
 
         return {
             outcome,
-            title: $('title').first().text().trim(),
+            title,
             url: response.url || url,
             html: formatHTML(productHtml),
             data: formattedExtraction,
@@ -293,4 +282,4 @@ async function handleScrape(req, res) {
     }
 }
 
-module.exports = { runScrape, handleScrape, ScrapeInputError };
+module.exports = { runScrape, handleScrape, ScrapeInputError, validateScrapeRedirect, guardedDnsLookup };

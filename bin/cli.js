@@ -104,14 +104,14 @@ async function start() {
       try {
         const result = await runScrape(data);
         console.log('\n--- Extraction Result ---');
-        console.log(JSON.stringify(result.data || result, null, 2));
-        process.exit(0);
+        console.log(JSON.stringify(result.data ?? result, null, 2));
+        process.exit(result.outcome && result.outcome !== 'success' ? 1 : 0);
       } catch (err) {
         console.error('Scrape failed:', err.message);
         process.exit(1);
       }
     } else if (flags.agent) {
-      const { runAgent } = require('../src/agent/index');
+      const { runFigranite: runAgent } = require('../agent');
       console.log(`Mode: Agent | URL: ${data.url || 'None'}`);
       try {
         const result = await runAgent(data);
@@ -121,8 +121,8 @@ async function start() {
           result.logs.forEach(l => console.log(`  ${l}`));
         }
         console.log('\nData Output:');
-        console.log(JSON.stringify(result.data || result, null, 2));
-        process.exit(0);
+        console.log(JSON.stringify(result.data ?? result, null, 2));
+        process.exit(result.outcome && result.outcome !== 'success' ? 1 : 0);
       } catch (err) {
         console.error('Agent failed:', err.message);
         process.exit(1);

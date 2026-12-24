@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: v1-qualification-${{ github.workflow }}-${{ github.ref }}
@@ -59,7 +60,7 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm install
+        run: npm ci --legacy-peer-deps
 
       - name: Typecheck migrated verification scripts
         run: npm run test:verification:typecheck
@@ -67,14 +68,23 @@ jobs:
       - name: Run migrated agent HTML verification
         run: npm run verify:agent-html
 
-      - name: Test Task import HTTP failure handling
-        run: npx -y vite-node tests/task-import.test.ts
-
-      - name: Test Cloud frontend API authorization boundary
-        run: npx -y vite-node tests/frontend-platform.test.ts
+      - name: Run all TypeScript regression tests
+        run: |
+          for test in tests/*.test.ts; do
+            npx -y vite-node@6.0.0 "$test" || exit 1
+          done
 
       - name: Build frontend
         run: npm run build
+
+      - name: Check packaged runtime and migration
+        run: |
+          node scripts/check-npm-package.js
+          node --test tests/legacy-storage-migration.test.js tests/scrape-dom.test.js tests/api-boundary-limit.test.js
+          node tests/security_hardening_validation.test.js
+          node tests/sentinel_security.test.js
+          node tests/headful-optimizations.test.js
+          npm audit --omit=dev --audit-level=high
 
       - name: Test bundled workspace and authentication
         run: |

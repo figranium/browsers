@@ -35,6 +35,7 @@ async function testAuthForSettings() {
     console.log('--- Testing requireAuthForSettings Security ---');
 
     const mockRes = {
+        locals: {},
         status: (code) => {
             mockRes.statusCode = code;
             return mockRes;
@@ -76,8 +77,10 @@ async function testApiKeyLoopbackBypass() {
     console.log('\n--- Testing API Key Loopback Bypass (CVE Prevention) ---');
 
     const { requireApiKey } = require('../src/server/middleware');
+    const { internalRunHeader } = require('../src/server/internal-run');
 
     const mockRes = {
+        locals: {},
         status: (code) => {
             mockRes.statusCode = code;
             return mockRes;
@@ -92,7 +95,8 @@ async function testApiKeyLoopbackBypass() {
     console.log('Test 1: Legitimate internal request');
     let nextCalled1 = false;
     const req1 = {
-        get: (header) => (header.toLowerCase() === 'x-internal-run' ? '1' : null),
+        get: (header) => (header.toLowerCase() === 'x-internal-run' ? internalRunHeader() : null),
+        method: 'POST', path: '/tasks/fixture/api', params: { id: 'fixture' },
         socket: { remoteAddress: '127.0.0.1' },
         ip: '127.0.0.1'
     };
@@ -104,7 +108,8 @@ async function testApiKeyLoopbackBypass() {
     console.log('Test 2: Spoofed internal request via local proxy');
     let nextCalled2 = false;
     const req2 = {
-        get: (header) => (header.toLowerCase() === 'x-internal-run' ? '1' : null),
+        get: (header) => (header.toLowerCase() === 'x-internal-run' ? internalRunHeader() : null),
+        method: 'POST', path: '/tasks/fixture/api', params: { id: 'fixture' },
         socket: { remoteAddress: '127.0.0.1' },
         ip: '8.8.8.8'
     };
