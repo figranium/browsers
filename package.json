@@ -57,7 +57,8 @@
     "scripts/reset-2fa.js",
     "NOTICE",
     "openapi.json",
-    "AGENT_SPEC.md"
+    "AGENT_SPEC.md",
+    "stealth-chromium.js"
   ],
   "keywords": [
     "browser-automation",

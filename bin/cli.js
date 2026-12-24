@@ -111,7 +111,7 @@ async function start() {
         process.exit(1);
       }
     } else if (flags.agent) {
-      const { runAgent } = require('../src/agent/index');
+      const { runFigranite: runAgent } = require('../agent');
       console.log(`Mode: Agent | URL: ${data.url || 'None'}`);
       try {
         const result = await runAgent(data);
