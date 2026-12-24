@@ -4,6 +4,7 @@ const { REQUEST_LIMIT_WINDOW_MS, AUTH_RATE_LIMIT_MAX, DATA_RATE_LIMIT_MAX } = re
 const { loadAllowedIps, verifyApiKey } = require('./storage');
 const { normalizeIp } = require('./utils');
 const { recordActivity } = require('./telemetry');
+const { isTrustedInternalRun } = require('./internal-run');
 
 const authRateLimiter = rateLimit({
     windowMs: REQUEST_LIMIT_WINDOW_MS,
@@ -67,7 +68,7 @@ const csrfProtection = (req, res, next) => {
     }
 
     if (!origin && !referer) {
-        const isApi = req.xhr || req.get('x-api-key') || req.get('authorization') || req.get('x-internal-run') || req.get('key');
+        const isApi = req.xhr || req.get('x-api-key') || req.get('authorization') || isTrustedInternalRun(req, isLoopback) || req.get('key');
         if (!isApi) {
             return res.status(403).json({ error: 'CSRF_MISSING_ORIGIN' });
         }
@@ -122,10 +123,10 @@ const isLoopback = (ip) => {
 };
 
 const requireApiKey = async (req, res, next) => {
-    const internalRun = req.get('x-internal-run');
-    // Security: Validate both the resolved IP (req.ip) and the direct connection IP (socket.remoteAddress)
-    // to prevent spoofing of the loopback bypass when trust proxy is enabled.
-    if (internalRun === '1' && isLoopback(req.ip) && isLoopback(req.socket?.remoteAddress)) {
+    // Only an authenticated, process-local capability can start a child task.
+    // A bare header or a reverse proxy's loopback connection grants nothing.
+    if (isTrustedInternalRun(req, isLoopback)) {
+        req.apiKey = { id: 'internal-run', permissions: ['tasks:run'], taskIds: [String(req.params.id)] };
         return next();
     }
     const headerKey = req.get('x-api-key') || req.get('key');

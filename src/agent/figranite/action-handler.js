@@ -1,7 +1,7 @@
 const { validateUrl, fetchWithRedirectValidation } = require('../../../url-utils');
 const { parseCoords, parseValue, parseCsv, sanitizeRunId } = require('../../../common-utils');
 const { moveMouseHumanlike, idleMouse, overshootScroll, humanType } = require('./human-interaction');
-const { loadApiKey } = require('../../server/storage'); // Need to access server storage for internal API key loading
+const { internalRunHeader } = require('../../server/internal-run');
 const { solveCaptcha, waitForCaptcha } = require('./captcha-client');
 const { isNaturalLanguageSelector, stripFolatePrefix, resolveWithFolate } = require('./folate-client');
 const fs = require('fs');
@@ -798,20 +798,14 @@ const executeAction = async (act, context) => {
             const taskId = sanitizeRunId(rawTaskId);
             if (!taskId || !/^[a-zA-Z0-9_-]+$/.test(taskId)) throw new Error('Invalid task id.');
 
-            const apiKey = (await loadApiKey()) || context.options.apiKey; // Handle API key from context option if needed, but mainly loadApiKey
-            if (!apiKey) {
-                logs.push('No API key available; attempting internal start.');
-            }
             logs.push(`Starting task: ${taskId}`);
             const headers = {
                 'Content-Type': 'application/json',
-                'x-internal-run': '1'
+                'x-internal-run': internalRunHeader()
             };
-            if (apiKey) {
-                headers['x-api-key'] = apiKey;
-            }
             const response = await fetch(`${baseUrl}/tasks/${taskId}/api`, {
                 method: 'POST',
+                redirect: 'error',
                 headers,
                 body: JSON.stringify({
                     variables: runtimeVars,

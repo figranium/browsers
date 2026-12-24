@@ -81,6 +81,9 @@ jobs:
         run: |
           node scripts/check-npm-package.js
           node --test tests/legacy-storage-migration.test.js tests/scrape-dom.test.js tests/api-boundary-limit.test.js
+          node tests/security_hardening_validation.test.js
+          node tests/sentinel_security.test.js
+          node tests/headful-optimizations.test.js
           npm audit --omit=dev --audit-level=high
 
       - name: Test bundled workspace and authentication
