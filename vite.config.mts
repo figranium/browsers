@@ -32,7 +32,6 @@ export default defineConfig({
         proxy: {
             '/api': `http://localhost:${process.env.VITE_BACKEND_PORT || 11345}`,
             '/scrape': `http://localhost:${process.env.VITE_BACKEND_PORT || 11345}`,
-            '/scraper': `http://localhost:${process.env.VITE_BACKEND_PORT || 11345}`,
             '/agent': `http://localhost:${process.env.VITE_BACKEND_PORT || 11345}`,
             '/headful': `http://localhost:${process.env.VITE_BACKEND_PORT || 11345}`,
             '/screenshots': `http://localhost:${process.env.VITE_BACKEND_PORT || 11345}`,

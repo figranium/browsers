@@ -1,4 +1,5 @@
 const express = require('express');
+const { randomUUID } = require('node:crypto');
 const { requireAuth, requireApiKey, requireAuthOrApiKey, requireScopedPermission, dataRateLimiter } = require('../middleware');
 const {
     loadTasks, saveTasks, getTaskById, getTaskIndexById
@@ -10,6 +11,18 @@ const { runFigranite } = require('../../agent/figranite/index');
 const { clearStopRequest } = require('../../agent/execution-control');
 
 const router = express.Router();
+const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+function validTaskPayload(payload) {
+    if (!isRecord(payload) || ['__proto__', 'constructor', 'prototype', 'apiKey', 'key'].some(key => Object.hasOwn(payload, key))) return false;
+    if (payload.id !== undefined && (typeof payload.id !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(payload.id))) return false;
+    if (payload.name !== undefined && typeof payload.name !== 'string') return false;
+    if (payload.url !== undefined && typeof payload.url !== 'string') return false;
+    if (payload.mode !== undefined && !['agent', 'scrape', 'headful'].includes(payload.mode)) return false;
+    if (payload.actions !== undefined && (!Array.isArray(payload.actions) || payload.actions.some(action => !isRecord(action) || typeof action.type !== 'string'))) return false;
+    if (payload.stickyNotes !== undefined && (!Array.isArray(payload.stickyNotes) || payload.stickyNotes.some(note => !isRecord(note) || typeof note.id !== 'string' || ![note.x, note.y, note.width, note.height].every(Number.isFinite)))) return false;
+    return true;
+}
+const rejectTaskPayload = res => res.status(400).json({ error: 'INVALID_PAYLOAD' });
 
 router.get('/', requireAuthOrApiKey, requireScopedPermission('tasks:read'), async (req, res) => {
     const tasks = await loadTasks();
@@ -55,6 +68,7 @@ router.get('/list', requireApiKey, requireScopedPermission('tasks:read'), async 
 });
 
 router.post('/', requireAuthOrApiKey, requireScopedPermission('tasks:manage', { taskBody: 'id' }), async (req, res) => {
+    if (!validTaskPayload(req.body)) return rejectTaskPayload(res);
     await taskMutex.lock();
     try {
         const tasks = await loadTasks();
@@ -65,12 +79,13 @@ router.post('/', requireAuthOrApiKey, requireScopedPermission('tasks:manage', { 
         delete newTask.statelessExecution;
         if (legacyStatelessExecution) newTask.cookieStateId = null;
         const isExplicitUpdate = req.query.update === 'true';
-        if (!newTask.id) newTask.id = 'task_' + Date.now();
+        if (!newTask.id) newTask.id = 'task_' + randomUUID();
 
         const index = getTaskIndexById(newTask.id);
         if (isExplicitUpdate && index === -1) {
             return res.status(404).json({ error: 'TASK_NOT_FOUND' });
         }
+        if (req.query.create === 'true' && index > -1) return res.status(409).json({ error: 'TASK_ID_EXISTS' });
         if (index > -1) {
             const existingTask = tasks[index];
             if (req.query.version === 'true') {
@@ -126,10 +141,8 @@ router.patch('/:id', requireAuthOrApiKey, requireScopedPermission('tasks:manage'
         if (index === -1) return res.status(404).json({ error: 'TASK_NOT_FOUND' });
 
         const existing = tasks[index];
-        const updates = req.body || {};
-        if (typeof updates !== 'object' || Array.isArray(updates)) {
-            return res.status(400).json({ error: 'INVALID_PAYLOAD' });
-        }
+        const updates = req.body;
+        if (!validTaskPayload(updates)) return rejectTaskPayload(res);
 
         // Snapshot current state into versions before editing
         appendTaskVersion(existing);

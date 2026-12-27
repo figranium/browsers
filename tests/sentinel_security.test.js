@@ -96,7 +96,7 @@ async function testApiKeyLoopbackBypass() {
     let nextCalled1 = false;
     const req1 = {
         get: (header) => (header.toLowerCase() === 'x-internal-run' ? internalRunHeader() : null),
-        method: 'POST', path: '/tasks/fixture/api', params: { id: 'fixture' },
+        method: 'POST', path: '/api/tasks/fixture/api', params: { id: 'fixture' },
         socket: { remoteAddress: '127.0.0.1' },
         ip: '127.0.0.1'
     };
@@ -109,7 +109,7 @@ async function testApiKeyLoopbackBypass() {
     let nextCalled2 = false;
     const req2 = {
         get: (header) => (header.toLowerCase() === 'x-internal-run' ? internalRunHeader() : null),
-        method: 'POST', path: '/tasks/fixture/api', params: { id: 'fixture' },
+        method: 'POST', path: '/api/tasks/fixture/api', params: { id: 'fixture' },
         socket: { remoteAddress: '127.0.0.1' },
         ip: '8.8.8.8'
     };

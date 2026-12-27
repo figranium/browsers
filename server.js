@@ -479,17 +479,16 @@ const executeTaskById = async (req, res) => {
     }
 };
 
-app.post('/tasks/:id/api', requireApiKey, requireApiPermission('tasks:run', { taskParam: 'id' }), dataRateLimiter, prepareExecution({ source: 'api' }), concurrencyGate, executeTaskById);
+app.post('/tasks/:id/api', requireApiKey, requireApiPermission('tasks:run', { taskParam: 'id' }), dataRateLimiter, (_req, res) =>
+    res.status(410).json({ error: 'TASK_RUN_ENDPOINT_REPLACED', message: 'Use POST /api/tasks/:id/api.' }));
 app.post('/api/tasks/:id/api', requireApiKey, requireApiPermission('tasks:run', { taskParam: 'id' }), dataRateLimiter, prepareExecution({ source: 'api' }), concurrencyGate, executeTaskById);
 
 app.all('/scrape', requireAuth, dataRateLimiter, prepareExecution({ mode: 'scrape' }), concurrencyGate, (req, res) => {
     preprocessScrapeRequest(req);
     return handleScrape(req, res);
 });
-app.all('/scraper', requireAuth, dataRateLimiter, prepareExecution({ mode: 'scrape' }), concurrencyGate, (req, res) => {
-    preprocessScrapeRequest(req);
-    return handleScrape(req, res);
-});
+app.all('/scraper', requireAuth, dataRateLimiter, (_req, res) =>
+    res.status(410).json({ error: 'SCRAPE_ENDPOINT_REPLACED', message: 'Use /scrape.' }));
 app.all('/agent', requireAuth, dataRateLimiter, prepareExecution({ mode: 'agent' }), concurrencyGate, (req, res) => {
     return handleAgent(req, res);
 });

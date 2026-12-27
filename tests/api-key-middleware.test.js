@@ -21,10 +21,10 @@ fs.promises.readFile = async (file, ...args) => {
 
 const { requireApiKey, requireApiPermission, requireScopedPermission } = require('../src/server/middleware');
 
-async function check(value, expectedStatus) {
+async function check(value, expectedStatus, header = 'x-api-key', body = {}) {
     const req = {
-        get: name => name === 'x-api-key' ? value : null,
-        body: {},
+        get: name => name === header ? value : null,
+        body,
         ip: '127.0.0.1',
         socket: { remoteAddress: '127.0.0.1' },
         params: {}
@@ -65,6 +65,12 @@ function checkManageOnlyRoute(permissions, expectedStatus, taskIds = []) {
     try {
         await check(secret, 200);
         await check('wrong-key', 401);
+        await check('Bearer ' + secret, 200, 'authorization');
+        await check(secret, 401, 'authorization');
+        await check(secret, 401, 'key');
+        await check(null, 401, 'x-api-key', { apiKey: secret });
+        await check(null, 401, 'x-api-key', secret);
+
         checkManageOnlyRoute(['tasks:read'], 403);
         checkManageOnlyRoute(['tasks:run'], 403);
         checkManageOnlyRoute(['tasks:manage'], 200);

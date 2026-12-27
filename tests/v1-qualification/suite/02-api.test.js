@@ -229,6 +229,57 @@ const tests = [
         }
     },
     {
+        id: 'API-TASK-EDGE',
+        name: 'Task payload, duplicate IDs, concurrent creation, and retired routes',
+        subsystem: 'api', severity: 'CRITICAL', blocksV1: true,
+        setup: 'Authenticated isolated qualification server',
+        steps: 'Reject invalid task payloads, stress 24 simultaneous creates, reject explicit duplicates and invalid changes, verify alias retirement and clean up.',
+        expected: 'Structured 400/409/410 responses, unique IDs and no invalid state persisted.',
+        run: async () => {
+            const base = await ensureServerRunning();
+            const h = headers(true);
+            const url = base + '/api/tasks';
+            const created = [];
+            let accessKeyId;
+            try {
+                const invalidBodies = [[], {mode:'unknown'}, {name:5}, {url:[]}, {id:[]}, {actions:{}}, {actions:[null]}, {stickyNotes:[null]}, {apiKey:'do-not-persist'}, JSON.parse('{"__proto__":{"unsafe":true}}')];
+                for (const bad of invalidBodies) {
+                    const response = await fetch(url, {method:'POST', headers:h, body:JSON.stringify(bad)});
+                    assert.equal(response.status,400, JSON.stringify(bad));
+                    assert.equal((await response.json()).error,'INVALID_PAYLOAD');
+                }
+                const responses = await Promise.all(Array.from({length:24},(_,i)=>fetch(url+'?create=true',{
+                    method:'POST', headers:h, body:JSON.stringify({name:'Qualification concurrent '+i,mode:'agent',actions:[]})
+                })));
+                for (const response of responses) {
+                    assert.equal(response.status,200);
+                    created.push(await response.json());
+                }
+                assert.equal(new Set(created.map(task=>task.id)).size,24);
+                const id = created[0].id;
+                const duplicate = await fetch(url+'?create=true',{method:'POST',headers:h,body:JSON.stringify({...created[0],name:'must not overwrite'})});
+                assert.equal(duplicate.status,409);
+                for (const bad of invalidBodies) {
+                    const response=await fetch(url+'/'+id,{method:'PATCH',headers:h,body:JSON.stringify(bad)});
+                    assert.equal(response.status,400,JSON.stringify(bad));
+                }
+                const list=await (await fetch(url,{headers:h})).json();
+                assert.equal(list.find(task=>task.id===id).name,created[0].name);
+                assert.equal((await fetch(base+'/scraper',{method:'POST',headers:h,body:'{}'})).status,410);
+                const keyResponse=await fetch(base+'/api/api-keys',{method:'POST',headers:h,body:JSON.stringify({name:'Qualification alias key',permissions:['tasks:run'],taskIds:[id]})});
+                assert.equal(keyResponse.status,201);
+                const {key,secret}=await keyResponse.json();
+                accessKeyId=key.id;
+                assert.equal((await fetch(base+'/tasks/'+id+'/api',{method:'POST',headers:{'x-api-key':secret}})).status,410);
+                assert.equal((await fetch(base+'/api/tasks/list',{headers:{'key':secret}})).status,401);
+                assert.equal((await fetch(base+'/api/tasks/list',{headers:{'Authorization':'Bearer '+secret}})).status,200);
+            } finally {
+                if (accessKeyId) await fetch(base+'/api/api-keys/'+accessKeyId,{method:'DELETE',headers:h});
+                await Promise.all(created.map(task=>fetch(url+'/'+task.id,{method:'DELETE',headers:h})));
+            }
+        }
+    },
+    {
         id: 'API-COOKIE-STATE-EDGE',
         name: 'Named cookie state validation and retired global APIs',
         subsystem: 'api', severity: 'CRITICAL', blocksV1: true,

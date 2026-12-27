@@ -803,7 +803,7 @@ const executeAction = async (act, context) => {
                 'Content-Type': 'application/json',
                 'x-internal-run': internalRunHeader()
             };
-            const response = await fetch(`${baseUrl}/tasks/${taskId}/api`, {
+            const response = await fetch(`${baseUrl}/api/tasks/${taskId}/api`, {
                 method: 'POST',
                 redirect: 'error',
                 headers,

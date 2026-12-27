@@ -2,6 +2,8 @@
 
 ## Unreleased (1.0)
 
+- Retired legacy `/tasks/:id/api` and `/scraper` aliases with HTTP 410. Use the documented `POST /api/tasks/:id/api` and `/scrape` routes instead. Internal child tasks now use the canonical route. Task saves reject malformed payloads with 400 and explicit creation conflicts with 409; generated task IDs use random UUIDs to avoid collisions. API key authentication now accepts the documented `x-api-key` and `Authorization: Bearer` headers only; do not send keys in request bodies or the generic `key` header.
+
 - Removed the unused pre-scoped API-key settings UI. The retired single-key settings endpoint returns HTTP 410; use `/api/api-keys` to create named, scoped keys and keep existing keys until their integrations have migrated.
 - Retired global cookie read/delete/clear endpoints (including `/api/data` aliases) with HTTP 410. Read `GET /api/cookie-states/cookies_default` or update the chosen named state using `PATCH /api/cookie-states/:id` with a valid `state` object. Legacy files and existing state migration are preserved; the old endpoints no longer mutate storage. Malformed state inputs return 400 without writing. Serialize state reads and writes, replace files atomically, preserve corrupt originals and prevent old shared sessions from being restored after a reset or explicit import.
 - Improved keyboard navigation, modal focus, note editing/positioning, action movement, contrast, labels, and narrow-screen editor controls. Prevented loading-indicator animation callbacks after unmount.

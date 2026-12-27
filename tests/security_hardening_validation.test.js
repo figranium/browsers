@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { requireApiKey, requireApiPermission } = require('../src/server/middleware');
 const { internalRunHeader } = require('../src/server/internal-run');
-async function attempt({ ip='127.0.0.1', remote='127.0.0.1', token='1', path='/tasks/fixture/api', method='POST' } = {}) {
+async function attempt({ ip='127.0.0.1', remote='127.0.0.1', token='1', path='/api/tasks/fixture/api', method='POST' } = {}) {
     const req = { ip, socket: { remoteAddress: remote }, method, path, params: { id: 'fixture' }, get: name => name === 'x-internal-run' ? token : null };
     const res = { locals: {}, status(code) { this.statusCode = code; return this; }, json(body) { this.body = body; return this; } };
     let authorized = false;
@@ -10,7 +10,7 @@ async function attempt({ ip='127.0.0.1', remote='127.0.0.1', token='1', path='/t
     return { req, res, authorized };
 }
 (async () => {
-    for (const options of [{}, { token: 'é'.repeat(64) }, { token: internalRunHeader(), remote: '192.168.1.50' }, { token: internalRunHeader(), ip: '192.168.1.50' }, { token: internalRunHeader(), path: '/api/settings' }, { token: internalRunHeader(), method: 'GET' }]) {
+    for (const options of [{}, { token: 'é'.repeat(64) }, { token: internalRunHeader(), remote: '192.168.1.50' }, { token: internalRunHeader(), ip: '192.168.1.50' }, { token: internalRunHeader(), path: '/api/settings' }, { token: internalRunHeader(), path: '/tasks/fixture/api' }, { token: internalRunHeader(), method: 'GET' }]) {
         const result = await attempt(options);
         assert.equal(result.authorized, false);
         assert.equal(result.res.statusCode, 401);

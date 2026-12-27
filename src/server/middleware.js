@@ -68,7 +68,7 @@ const csrfProtection = (req, res, next) => {
     }
 
     if (!origin && !referer) {
-        const isApi = req.xhr || req.get('x-api-key') || req.get('authorization') || isTrustedInternalRun(req, isLoopback) || req.get('key');
+        const isApi = req.xhr || req.get('x-api-key') || req.get('authorization') || isTrustedInternalRun(req, isLoopback);
         if (!isApi) {
             return res.status(403).json({ error: 'CSRF_MISSING_ORIGIN' });
         }
@@ -129,15 +129,10 @@ const requireApiKey = async (req, res, next) => {
         req.apiKey = { id: 'internal-run', permissions: ['tasks:run'], taskIds: [String(req.params.id)] };
         return next();
     }
-    const headerKey = req.get('x-api-key') || req.get('key');
+    const headerKey = req.get('x-api-key');
     const authHeader = req.get('authorization');
-    const bearerKey = authHeader ? authHeader.replace(/^Bearer\s+/i, '') : '';
-    const bodyKey = typeof req.body === 'string' ? req.body : null;
-    const providedKey =
-        headerKey ||
-        bearerKey ||
-        (req.body && (req.body.apiKey || req.body.key)) ||
-        bodyKey;
+    const bearerKey = typeof authHeader === 'string' ? authHeader.match(/^Bearer[ 	]+(\S+)$/i)?.[1] : null;
+    const providedKey = headerKey || bearerKey;
 
     if (!providedKey || typeof providedKey !== 'string') {
         return res.status(401).json({ error: 'INVALID_API_KEY' });
