@@ -28,7 +28,7 @@ const BottomActionBar: React.FC<BottomActionBarProps> = ({
     onStopHeadful,
 }) => {
     return (
-        <div className="editor-action-bar fixed bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 p-2 rounded-full">
+        <div className="editor-action-bar absolute bottom-8 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 p-2 rounded-full">
             <span className="bg-run-control">
                 <LoadingButton variant="primary" icon={isExecuting ? undefined : IconPlayerPlay} loading={isExecuting} loadingLabel={isStopping ? 'Stopping...' : 'Running...'}
                     disabled={isExecuting || isHeadfulOpen || isHeadfulStarting}

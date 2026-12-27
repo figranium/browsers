@@ -171,7 +171,9 @@ const tests = [
                     const bar = document.querySelector('.editor-top-bar')?.getBoundingClientRect();
                     const card = document.querySelector('.canvas-execution-card')?.getBoundingClientRect();
                     const name = document.querySelector('input[aria-label="Task name"]')?.getBoundingClientRect();
-                    return bar && card && name && name.left >= bar.left && name.right <= bar.right && card.top >= bar.bottom - 1;
+                    const runBar = document.querySelector('.editor-action-bar')?.getBoundingClientRect();
+                    const canvas = document.querySelector('.canvas-workflow')?.getBoundingClientRect();
+                    return bar && card && name && runBar && canvas && name.left >= bar.left && name.right <= bar.right && card.top >= bar.bottom - 1 && runBar.left >= canvas.left && runBar.right <= canvas.right;
                 });
                 await page.setViewportSize({ width: 1280, height: 720 });
 
