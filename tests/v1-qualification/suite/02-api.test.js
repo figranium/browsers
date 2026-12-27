@@ -266,13 +266,18 @@ const tests = [
                 const list=await (await fetch(url,{headers:h})).json();
                 assert.equal(list.find(task=>task.id===id).name,created[0].name);
                 assert.equal((await fetch(base+'/scraper',{method:'POST',headers:h,body:'{}'})).status,410);
-                const keyResponse=await fetch(base+'/api/api-keys',{method:'POST',headers:h,body:JSON.stringify({name:'Qualification alias key',permissions:['tasks:run'],taskIds:[id]})});
+                const keyResponse=await fetch(base+'/api/api-keys',{method:'POST',headers:h,body:JSON.stringify({name:'Qualification alias key',permissions:['tasks:manage'],taskIds:[id]})});
                 assert.equal(keyResponse.status,201);
                 const {key,secret}=await keyResponse.json();
                 accessKeyId=key.id;
                 assert.equal((await fetch(base+'/tasks/'+id+'/api',{method:'POST',headers:{'x-api-key':secret}})).status,410);
                 assert.equal((await fetch(base+'/api/tasks/list',{headers:{'key':secret}})).status,401);
                 assert.equal((await fetch(base+'/api/tasks/list',{headers:{'Authorization':'Bearer '+secret}})).status,200);
+                for (const route of ['/api/cookie-states','/api/cookie-states/cookies_default','/api/data/cookies']) {
+                    const response=await fetch(base+route,{headers:{Authorization:'Bearer '+secret},redirect:'manual'});
+                    assert.equal(response.status,401,route+' requires a dashboard session, even for a valid API key');
+                    assert.match(response.headers.get('content-type'),/application\/json/);
+                }
             } finally {
                 if (accessKeyId) await fetch(base+'/api/api-keys/'+accessKeyId,{method:'DELETE',headers:h});
                 await Promise.all(created.map(task=>fetch(url+'/'+task.id,{method:'DELETE',headers:h})));

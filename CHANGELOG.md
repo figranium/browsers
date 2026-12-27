@@ -2,6 +2,8 @@
 
 ## Unreleased (1.0)
 
+- Mounted API routes return structured JSON 401/403 responses to unauthorized SDK and HTTP clients instead of redirecting to the login page.
+
 - Default sticky notes now follow the selected Bubblgum accent in light and dark mode; explicitly chosen colors remain independent. Refined note backgrounds, focus rings and sizing.
 
 - Serialized autosaves so older delayed requests cannot overwrite newer edits, and subsequent saves before the first Task ID assignment update the same Task. Preserve unsaved drafts against intermediate server broadcasts; fix sticky-note editing and name blur to save the current value. Keep scaled note controls operable on mobile, expose unscaled color and geometry controls, and add WCAG-tagged axe checks and a 120-action editor stress case to release qualification.

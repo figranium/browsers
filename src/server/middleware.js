@@ -83,21 +83,30 @@ const isIpAllowed = async (ip) => {
     return allowlist.has(normalizeIp(ip));
 };
 
+// Express trims the mounted router prefix from req.path. Classify by
+// originalUrl/baseUrl as well, so unauthenticated API clients never receive
+// a login-page redirect that fetch may follow into an HTTP 200 HTML shell.
+const isApiRequest = req => req.xhr || [req.originalUrl, req.baseUrl, req.path].some(value => {
+    if (typeof value !== 'string') return false;
+    const pathname = value.split('?')[0];
+    return pathname === '/api' || pathname.startsWith('/api/');
+});
+
 const requireIpAllowlist = async (req, res, next) => {
     const ip = req.ip || req.connection?.remoteAddress || req.socket?.remoteAddress;
     if (await isIpAllowed(ip)) return next();
-    if (req.xhr || req.path.startsWith('/api/')) {
+    if (isApiRequest(req)) {
         return res.status(403).json({ error: 'IP_NOT_ALLOWED' });
     }
     return res.status(403).send('Forbidden');
 };
 
 const requireAuth = (req, res, next) => {
-    if (req.session.user) {
+    if (req.session?.user) {
         res.locals.figraniumActivity = 'ui';
         next();
     } else {
-        if (req.xhr || req.path.startsWith('/api/')) {
+        if (isApiRequest(req)) {
             res.status(401).json({ error: 'UNAUTHORIZED' });
         } else {
             res.redirect('/login');
@@ -111,7 +120,7 @@ const requireAuthForSettings = (req, res, next) => {
 };
 
 const requireAuthOrApiKey = async (req, res, next) => {
-    if (req.session.user) {
+    if (req.session?.user) {
         return next();
     }
     return requireApiKey(req, res, next);

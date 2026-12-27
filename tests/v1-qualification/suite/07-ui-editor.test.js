@@ -335,6 +335,62 @@ const tests = [
             }
         }
     }
+,
+    {
+        id:'UI-ACCENT-STICKY', name:'Sticky notes follow all five Bubblgum accents in light and dark mode',
+        subsystem:'ui-editor', setup:'Real Chromium with isolated Task and authenticated workspace',
+        steps:'Create default and manually green notes, select five accents in each appearance mode, compare note fills and scan WCAG rules.',
+        expected:'Default note follows each accent; explicit note color remains fixed within each theme; no automated violations or uncaught errors.',
+        severity:'HIGH', blocksV1:true,
+        run:async()=>{
+            await ensureServerRunning();
+            let browser, originalUsers, taskId, previousTheme;
+            try {
+                browser=await chromium.launch({headless:true});
+                const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce',colorScheme:'light'});
+                originalUsers=await authenticateThroughUi(page);
+                const errors=[];
+                page.on('pageerror',error=>errors.push(error.message));
+                previousTheme=await page.evaluate(async()=> (await (await fetch('/api/settings/theme')).json()).theme);
+                taskId=await page.evaluate(async()=>{
+                    const base={width:220,height:160,y:200};
+                    const stickyNotes=[{...base,id:'theme-note',x:-290,color:'default',content:'Theme accent'}, {...base,id:'fixed-note',x:570,color:'green',content:'Fixed green'}];
+                    const response=await fetch('/api/tasks?create=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Qualification note accents',mode:'agent',url:'',actions:[],variables:{},stickyNotes})});
+                    if(!response.ok)throw Error('Task creation failed: '+response.status);
+                    return (await response.json()).id;
+                });
+                for(const mode of ['Light','Dark']){
+                    const automatic=new Set(),manual=new Set();
+                    for(const accent of ['Pink','Coral','Lilac','Blue','Mint']){
+                        await page.goto(frontendServerUrl+'/settings/appearance',{waitUntil:'commit'});
+                        await page.getByRole('button',{name:mode,exact:true}).click();
+                        await page.getByRole('button',{name:accent,exact:true}).click();
+                        await page.waitForFunction(a=>document.documentElement.dataset.accent===a,accent.toLowerCase());
+                        await page.goto(frontendServerUrl+'/tasks/'+taskId,{waitUntil:'commit'});
+                        const themed=page.locator('[data-sticky-note-id="theme-note"] [data-sticky-note-surface]');
+                        const fixed=page.locator('[data-sticky-note-id="fixed-note"] [data-sticky-note-surface]');
+                        await themed.waitFor();
+                        await page.waitForFunction(m=>document.documentElement.dataset.theme===m,mode.toLowerCase());
+                        automatic.add(await themed.evaluate(el=>getComputedStyle(el).backgroundColor));
+                        manual.add(await fixed.evaluate(el=>getComputedStyle(el).backgroundColor));
+                        await assertAxe(page,mode+' '+accent+' note accents');
+                    }
+                    assert.equal(automatic.size,5,mode+' default note must follow all five accents');
+                    assert.equal(manual.size,1,mode+' explicitly chosen green must not follow the accent');
+                }
+                assert.deepEqual(errors,[]);
+            }finally{
+                if(browser){
+                    const page=browser.contexts()[0]?.pages()[0];
+                    if(page){
+                        if(taskId)await page.evaluate(async id=>fetch('/api/tasks/'+id,{method:'DELETE',headers:{'X-Requested-With':'XMLHttpRequest'}}),taskId).catch(()=>{});
+                        if(previousTheme)await page.evaluate(theme=>fetch('/api/settings/theme',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({theme})}),previousTheme).catch(()=>{});
+                    }
+                }
+                await closeAndRestore(browser,originalUsers);
+            }
+        }
+    }
 
 ];
 
