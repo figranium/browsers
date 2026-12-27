@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import CanvasDotGrid from './editor/CanvasDotGrid';
 import OtpCodeInput from './OtpCodeInput';
-import { TextField, PasswordField, LoadingButton, InlineAlert } from 'bubblgum';
+import { TextField, PasswordField, InlineAlert } from 'bubblgum';
+import { SafeLoadingButton as LoadingButton } from './common/SafeMorphingSpinner';
 
 interface AuthScreenProps {
     status: 'login' | 'setup' | 'two_factor';

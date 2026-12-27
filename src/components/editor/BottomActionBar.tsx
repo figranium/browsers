@@ -2,7 +2,8 @@ import React from 'react';
 import InlineSpinner from '../common/InlineSpinner';
 
 const StoppingIcon = () => <InlineSpinner label="Stopping task" />;
-import { LoadingButton, IconButton } from 'bubblgum';
+import { IconButton } from 'bubblgum';
+import { SafeLoadingButton as LoadingButton } from '../common/SafeMorphingSpinner';
 import { IconPlayerPlay, IconPlayerStop, IconBrowserMaximize } from '@tabler/icons-react';
 
 interface BottomActionBarProps {
