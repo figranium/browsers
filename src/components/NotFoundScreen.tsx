@@ -17,7 +17,7 @@ const NotFoundScreen: React.FC<NotFoundScreenProps> = ({
             <div className="app-panel app-empty-state w-full max-w-xl">
                 <div className="app-empty-icon"><TablerIcon name="explore_off" className="text-2xl" /></div>
                 <div className="app-page-kicker !mt-0">Error 404</div>
-                <h2 className="text-2xl font-bold tracking-tight theme-text">{title}</h2>
+                <h1 className="text-2xl font-bold tracking-tight theme-text">{title}</h1>
                 <p className="text-xs theme-text-faint">{subtitle}</p>
                 {onBack && (
                     <span className="workspace-action"><Button size="small" variant="primary" onClick={onBack}>

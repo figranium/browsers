@@ -42,7 +42,7 @@ const VersionPanel = ({ version, buildChannel, buildCommit }: VersionPanelProps)
         <div className="app-panel p-7 space-y-6">
             <div className="flex items-center gap-4 mb-2">
                 <div>
-                    <h3 className="text-sm font-bold theme-text">Version</h3>
+                    <h2 className="text-sm font-bold theme-text">Version</h2>
                     <p className="text-xs theme-text-faint mt-1">Package metadata</p>
                 </div>
             </div>

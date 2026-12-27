@@ -151,11 +151,28 @@ const tests = [
                 assert.ok(await dialog.isVisible(), 'Escaping a nested select must not close its dialog');
                 await dialog.getByRole('button', { name: 'Close', exact: true }).click();
                 await dialog.waitFor({ state: 'hidden' });
+                const settings = page.getByRole('button', { name: 'Open Task Settings' });
+                await settings.press('Enter');
+                const taskSettings = page.getByRole('dialog', { name: 'Task Settings' });
+                await taskSettings.waitFor();
+                for (let tab = 0; tab < 24; tab += 1) {
+                    await page.keyboard.press('Tab');
+                    assert.equal(await taskSettings.evaluate(el => el.contains(document.activeElement)), true,
+                        'Task Settings must contain keyboard focus');
+                }
+                await taskSettings.getByRole('button', { name: 'Close settings' }).click();
+                await taskSettings.waitFor({ state: 'hidden' });
                 await page.setViewportSize({ width: 390, height: 844 });
                 const toolGroup = page.getByRole('group', { name: 'Task tools' });
                 assert.equal(await toolGroup.getByRole('button').count(), 6);
                 assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), true, 'Mobile editor must not overflow the viewport');
                 await page.waitForFunction(() => { const card = document.querySelector('.canvas-execution-card')?.getBoundingClientRect(); const canvas = document.querySelector('.canvas-workflow')?.getBoundingClientRect(); return card && canvas && card.left >= canvas.left - 1 && card.right <= canvas.right + 1; });
+                await page.waitForFunction(() => {
+                    const bar = document.querySelector('.editor-top-bar')?.getBoundingClientRect();
+                    const card = document.querySelector('.canvas-execution-card')?.getBoundingClientRect();
+                    const name = document.querySelector('input[aria-label="Task name"]')?.getBoundingClientRect();
+                    return bar && card && name && name.left >= bar.left && name.right <= bar.right && card.top >= bar.bottom - 1;
+                });
                 await page.setViewportSize({ width: 1280, height: 720 });
 
                 await page.click('[data-testid="sidebar-dashboard"]');

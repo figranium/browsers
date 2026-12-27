@@ -95,6 +95,7 @@ const ExecutionConfigModal: React.FC<ExecutionConfigModalProps> = ({ task, onUpd
                         <label className="block text-xs font-bold tracking-[0.16em] text-[var(--app-text-muted)]">Wait (seconds)</label>
                         <input
                             type="number"
+                            aria-label="Wait (seconds)"
                             min="0"
                             value={task.wait}
                             onChange={(event) => onUpdate({ wait: Number(event.target.value) || 0 })}

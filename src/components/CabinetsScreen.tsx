@@ -1,6 +1,7 @@
 import { Button } from 'bubblgum';
 import TactileButton from './common/TactileButton';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../hooks/useModalFocus';
 import { useNavigate, useParams } from 'react-router-dom';
 import TablerIcon from './TablerIcon';
 import FileTypeIcon from './FileTypeIcon';
@@ -14,14 +15,16 @@ type ContextMenu = { cabinet: Cabinet; x: number; y: number } | null;
 
 function GlassInput({ dialog, close }: { dialog: Dialog; close: () => void }) {
     const [value, setValue] = useState('');
+    const modalRef = useRef<HTMLDivElement>(null);
+    useModalFocus(Boolean(dialog), modalRef);
     useEffect(() => setValue(dialog?.value || ''), [dialog]);
     if (!dialog) return null;
     const submit = () => { if (value.trim()) { dialog.submit(value.trim()); close(); } };
     return <div className="fixed inset-0 z-[205] flex items-center justify-center bg-black/70 px-6 backdrop-blur-sm" onMouseDown={close}>
-        <div className="w-full max-w-md animate-in zoom-in-95 rounded-[32px] border p-8 shadow-2xl backdrop-blur-xl duration-200" style={{ background: 'var(--app-glass-modal)', borderColor: 'var(--app-border)' }} onMouseDown={e => e.stopPropagation()}>
-            <div><p className="text-xs font-bold tracking-[.28em] theme-text-faint">Cabinets</p><h2 className="mt-1 text-lg font-bold theme-text">{dialog.title}</h2></div>
-            <label className="mt-7 block text-xs font-bold tracking-[.18em] theme-text-muted">{dialog.label}</label>
-            <input autoFocus value={value} onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') close(); }} className="mt-2 w-full rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-input)] px-4 py-3 text-sm theme-text outline-none focus:ring-2 focus:ring-[var(--app-accent)]" />
+        <div ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="cabinet-dialog-title" tabIndex={-1} onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); close(); } }} className="w-full max-w-md animate-in zoom-in-95 rounded-[32px] border p-8 shadow-2xl backdrop-blur-xl duration-200" style={{ background: 'var(--app-glass-modal)', borderColor: 'var(--app-border)' }} onMouseDown={e => e.stopPropagation()}>
+            <div><p className="text-xs font-bold tracking-[.28em] theme-text-faint">Cabinets</p><h2 id="cabinet-dialog-title" className="mt-1 text-lg font-bold theme-text">{dialog.title}</h2></div>
+            <label htmlFor="cabinet-dialog-value" className="mt-7 block text-xs font-bold tracking-[.18em] theme-text-muted">{dialog.label}</label>
+            <input id="cabinet-dialog-value" data-initial-focus value={value} onChange={e => setValue(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') close(); }} className="mt-2 w-full rounded-xl border border-[var(--app-border-strong)] bg-[var(--app-input)] px-4 py-3 text-sm theme-text outline-none focus:ring-2 focus:ring-[var(--app-accent)]" />
             <div className="mt-6 flex gap-3"><span className="workspace-action flex-1 justify-center"><Button size="small" variant="secondary" onClick={close}>Cancel</Button></span><span className="workspace-action flex-1 justify-center"><Button size="small" variant="primary" onClick={submit}>{dialog.confirm}</Button></span></div>
         </div>
     </div>;

@@ -41,23 +41,15 @@ const renderExecutionRow = ({ index, style, items, deleteExecution, navigate }: 
         <div style={style}>
             <div
                 onClick={() => navigate(`/executions/${execution.id}`)}
-                onKeyDown={(event) => {
-                    if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        navigate(`/executions/${execution.id}`);
-                    }
-                }}
-                role="button"
-                tabIndex={0}
                 className="app-list-row h-full grid grid-cols-[minmax(240px,1.5fr)_110px_120px_120px_44px] items-center gap-4 px-5 max-lg:grid-cols-[minmax(220px,1fr)_110px_44px] focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/30"
             >
                 <div className="flex items-center gap-3 min-w-0">
                     <TablerIcon name={execution.source === 'api' ? 'cloud' : execution.source === 'scheduler' ? 'event_repeat' : 'monitor'} className="text-xl theme-text-faint shrink-0" />
                     <div className="min-w-0">
                         {execution.taskName ? (
-                            <div className="text-xs font-bold theme-text truncate">{execution.taskName}</div>
+                            <div className="text-xs font-bold theme-text truncate"><button type="button" className="app-row-title" onClick={event => { event.stopPropagation(); navigate(`/executions/${execution.id}`); }}>{execution.taskName}</button></div>
                         ) : (
-                            <div className="text-xs font-bold theme-text truncate">{modeLabel}</div>
+                            <div className="text-xs font-bold theme-text truncate"><button type="button" className="app-row-title" onClick={event => { event.stopPropagation(); navigate(`/executions/${execution.id}`); }}>{modeLabel}</button></div>
                         )}
                         <div className="mt-1 text-[10px] theme-text-faint truncate"><UrlVariableDisplay value={execution.url || undefined} emptyLabel={new Date(execution.timestamp).toLocaleString()} /></div>
                     </div>

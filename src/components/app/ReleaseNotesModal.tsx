@@ -1,4 +1,4 @@
-import { MorphingSpinner } from 'bubblgum';
+import MorphingSpinner from '../common/SafeMorphingSpinner';
 import { useState, useEffect } from 'react';
 import { APP_VERSION } from '../../utils/appInfo';
 

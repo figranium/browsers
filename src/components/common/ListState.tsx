@@ -16,7 +16,7 @@ export function PanelShell({ icon, title, description, headerActions, children }
             <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-4">
                     <div>
-                        <h3 className="text-sm font-bold theme-text">{title}</h3>
+                        <h2 className="text-sm font-bold theme-text">{title}</h2>
                         <p className="text-xs theme-text-faint mt-1">{description}</p>
                     </div>
                 </div>

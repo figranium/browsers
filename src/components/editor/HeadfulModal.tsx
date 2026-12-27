@@ -1,4 +1,4 @@
-import { MorphingSpinner } from 'bubblgum';
+import MorphingSpinner from '../common/SafeMorphingSpinner';
 import { Button } from 'bubblgum';
 import { isCloud } from '../../platform/runtime';
 import React, { useEffect, useRef, useState } from 'react';

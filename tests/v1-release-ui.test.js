@@ -73,6 +73,38 @@ async function run() {
         await settings.press('Space');
         await page.getByRole('dialog', { name: 'Task Settings' }).waitFor();
         assert.equal(await config.count(), 0, 'Task Settings must not also open the execution dialog');
+        const taskSettings = page.getByRole('dialog', { name: 'Task Settings' });
+        for (let i = 0; i < 24; i++) {
+            await page.keyboard.press('Tab');
+            assert.equal(await taskSettings.evaluate(el => el.contains(document.activeElement)), true,
+                'Keyboard focus must remain inside Task Settings');
+        }
+        await taskSettings.getByRole('button', { name: 'Close settings' }).click();
+        await taskSettings.waitFor({ state: 'hidden' });
+        await page.getByRole('button', { name: /Add action/i }).first().press('Enter');
+        const palette = page.getByRole('dialog', { name: 'Add block' });
+        const searchActions = palette.getByRole('combobox', { name: 'Search actions' });
+        await searchActions.fill('wait');
+        await searchActions.press('ArrowDown');
+        await searchActions.press('Enter');
+        const waitConfig = page.getByRole('dialog', { name: 'Wait' });
+        await waitConfig.waitFor();
+        await waitConfig.getByRole('button', { name: 'Close', exact: true }).click();
+        const blockConfig = page.getByRole('button', { name: /Configure block 1: Wait/ });
+        await blockConfig.press('Enter');
+        await waitConfig.waitFor();
+        await waitConfig.getByRole('button', { name: 'Close', exact: true }).click();
+        for (const width of [320, 390]) {
+            await page.setViewportSize({ width, height: 844 });
+            await page.waitForFunction(() => {
+                const bar = document.querySelector('.editor-top-bar')?.getBoundingClientRect();
+                const card = document.querySelector('.canvas-execution-card')?.getBoundingClientRect();
+                const name = document.querySelector('input[aria-label="Task name"]')?.getBoundingClientRect();
+                return bar && card && name && name.left >= bar.left && name.right <= bar.right && card.top >= bar.bottom - 1;
+            });
+            assert.equal(await page.getByRole('group', { name: 'Task tools' }).getByRole('button').count(), 6);
+        }
+
     } finally {
         await browser.close();
     }

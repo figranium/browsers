@@ -104,16 +104,6 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
         <div
             className="app-list-row group grid grid-cols-[minmax(260px,1.7fr)_110px_100px_minmax(150px,0.8fr)_44px] items-center gap-4 px-5 py-4 max-lg:grid-cols-[minmax(240px,1fr)_100px_44px] max-sm:grid-cols-[1fr_auto] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-white/30"
             onClick={() => onEditTask(task)}
-            onKeyDown={(event) => {
-                if (event.target !== event.currentTarget) return;
-                if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    onEditTask(task);
-                }
-            }}
-            role="button"
-            tabIndex={0}
-            aria-label={`Open ${task.name || 'Untitled Task'}`}
         >
             <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 flex items-center justify-center shrink-0">
@@ -131,7 +121,7 @@ const TaskCard: React.FC<TaskCardProps> = ({ task, onEditTask, onDeleteTask }) =
                     )}
                 </div>
                 <div className="min-w-0">
-                    <h3 className="text-sm font-bold theme-text truncate" title={task.name || 'Untitled'}>{task.name || 'Untitled'}</h3>
+                    <h3 className="text-sm font-bold theme-text truncate" title={task.name || 'Untitled'}><button type="button" className="app-row-title" aria-label={`Open ${task.name || 'Untitled'}`} onClick={(event) => { event.stopPropagation(); onEditTask(task); }}>{task.name || 'Untitled'}</button></h3>
                     <p className="mt-1 text-[11px] theme-text-faint truncate"><UrlVariableDisplay value={task.url} emptyLabel="Target undefined" /></p>
                 </div>
             </div>

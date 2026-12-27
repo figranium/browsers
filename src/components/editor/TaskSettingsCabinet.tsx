@@ -1,6 +1,7 @@
 import InlineSpinner from '../common/InlineSpinner';
 import { Switch } from 'bubblgum';
 import React from 'react';
+import { useModalFocus } from '../../hooks/useModalFocus';
 import { createPortal } from 'react-dom';
 import TablerIcon from '../TablerIcon';
 import { Task, VarType, Credential, TaskOutput } from '../../types';
@@ -62,6 +63,8 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
     onRollback
 }) => {
         const [activeTab, setActiveTab] = React.useState<typeof initialTab>(initialTab);
+        const modalRef = React.useRef<HTMLElement>(null);
+        useModalFocus(isOpen, modalRef);
         const [credentials, setCredentials] = React.useState<Credential[]>([]);
         const [newCred, setNewCred] = React.useState({ name: '', baseUrl: 'https://api.baserow.io', token: '' });
         const [showNewCredForm, setShowNewCredForm] = React.useState(false);
@@ -246,6 +249,8 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
             <>
             <div className="theme-modal-backdrop fixed inset-0 z-[190] flex items-center justify-center p-3 sm:p-6 lg:p-10" onClick={onClose}>
                 <section
+                    ref={modalRef}
+                    tabIndex={-1}
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="task-settings-title"
@@ -325,7 +330,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                             onClick={() => onUpdateTask({ mode: 'agent' })}
                                             className={`rounded-xl border p-4 text-left space-y-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${currentTask.mode === 'agent'
                                                 ? 'bg-[var(--app-surface-2)] border-[var(--app-border-strong)] ring-1 ring-[var(--app-border-strong)]'
-                                                : 'bg-[var(--app-surface-3)] border-[var(--app-border)] opacity-50 hover:opacity-100 hover:border-[var(--app-border-strong)]'
+                                                : 'bg-[var(--app-surface-3)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
                                                 }`}
                                         >
                                             <TablerIcon name="ads_click" className="text-lg text-[var(--app-text-muted)]" />
@@ -338,7 +343,7 @@ const TaskSettingsCabinet: React.FC<TaskSettingsCabinetProps & {
                                             onClick={() => onUpdateTask({ mode: 'scrape' })}
                                             className={`rounded-xl border p-4 text-left space-y-2 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50 ${currentTask.mode === 'scrape'
                                                 ? 'bg-[var(--app-surface-2)] border-[var(--app-border-strong)] ring-1 ring-[var(--app-border-strong)]'
-                                                : 'bg-[var(--app-surface-3)] border-[var(--app-border)] opacity-50 hover:opacity-100 hover:border-[var(--app-border-strong)]'
+                                                : 'bg-[var(--app-surface-3)] border-[var(--app-border)] hover:border-[var(--app-border-strong)]'
                                                 }`}
                                         >
                                             <TablerIcon name="language" className="text-lg text-[var(--app-text-muted)]" />

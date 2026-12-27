@@ -1,4 +1,5 @@
 import { useMemo, useRef, useEffect, useState } from 'react';
+import { useModalFocus } from '../../hooks/useModalFocus';
 import TablerIcon from '../TablerIcon';
 import { Action } from '../../types';
 import { EDITOR_ACTION_CATALOG, getActionIconColor } from './actionCatalog';
@@ -13,6 +14,8 @@ interface ActionPaletteProps {
 
 const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChange, onClose, onSelect }) => {
     const inputRef = useRef<HTMLInputElement | null>(null);
+    const modalRef = useRef<HTMLDivElement>(null);
+    useModalFocus(open, modalRef);
     const scrollContainerRef = useRef<HTMLDivElement | null>(null);
     const [activeIndex, setActiveIndex] = useState(-1);
 
@@ -50,6 +53,7 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                 e.stopPropagation();
                 onQueryChange('');
             } else {
+                e.stopPropagation();
                 onClose();
             }
         } else if (e.key === 'ArrowDown') {
@@ -80,6 +84,9 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
             onClick={onClose}
         >
             <div
+                ref={modalRef}
+                role="dialog" aria-modal="true" aria-label="Add block" tabIndex={-1}
+                onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.stopPropagation(); onClose(); } }}
                 className="theme-modal-elevation action-palette-modal w-full max-w-xl rounded-2xl border p-6 animate-in fade-in zoom-in-95 duration-200"
                 onClick={(e) => e.stopPropagation()}
             >
@@ -100,6 +107,8 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                 <div className="relative group/search">
                     <input
                         ref={inputRef}
+                        data-initial-focus
+                        role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls="action-palette-listbox"
                         value={query}
                         onChange={(e) => onQueryChange(e.target.value)}
                         onKeyDown={handleKeyDown}
@@ -111,7 +120,7 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                     {query && (
                         <button
                             onClick={() => { onQueryChange(''); inputRef.current?.focus(); }}
-                            className="action-palette-clear absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                            className="min-w-6 min-h-6 action-palette-clear absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
                             aria-label="Clear search"
                             title="Clear search"
                         >
@@ -120,13 +129,13 @@ const ActionPalette: React.FC<ActionPaletteProps> = ({ open, query, onQueryChang
                     )}
                 </div>
                 <div ref={scrollContainerRef} className="mt-4 max-h-[400px] overflow-y-auto custom-scrollbar pr-1">
-                    <div className="grid grid-cols-2 gap-1 pb-2" role="listbox">
+                    <div className="grid grid-cols-2 gap-1 pb-2" id="action-palette-listbox" role="listbox" aria-label="Available actions">
                         {filtered.map((item, idx) => (
                             <button
                                 key={item.type}
                                 id={`action-item-${item.type}`}
                                 data-index={idx}
-                                role="option"
+                                role="option" tabIndex={-1}
                                 aria-selected={idx === activeIndex}
                                 onClick={() => onSelect(item.type)}
                                 className={`action-palette-item flex items-start gap-3 text-left p-3 border transition-[background-color,border-color,box-shadow] group focus:outline-none focus-visible:ring-2 ${idx === activeIndex ? 'action-palette-item-active ring-1' : ''}`}

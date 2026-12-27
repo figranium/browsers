@@ -20,12 +20,12 @@ export default function ThemePanel({ currentThemeId, onSelect, accent, onSelectA
     return (
         <div className="app-panel p-7 space-y-7">
             <div>
-                <h3 className="text-sm font-bold theme-text mb-3">Theme</h3>
+                <h2 className="text-sm font-bold theme-text mb-3">Theme</h2>
                 <SegmentedControl label="Appearance mode" options={modes} value={currentThemeId}
                     onChange={value => { if (isThemePreference(value)) onSelect(value); }} />
             </div>
             <div>
-                <h3 className="text-sm font-bold theme-text mb-3">Color</h3>
+                <h2 className="text-sm font-bold theme-text mb-3">Color</h2>
                 <div className="appearance-colors" role="group" aria-label="Accent color">
                     {(Object.keys(accentPresets) as AccentName[]).map(id => (
                         <TactileButton key={id} type="button" aria-pressed={accent === id} onClick={() => onSelectAccent(id)}

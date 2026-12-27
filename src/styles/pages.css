@@ -697,3 +697,17 @@
 [data-theme='solarized-dark'] .theme-logo {
     filter: brightness(0) invert(1);
 }
+
+/* Keyboard affordances for independently interactive card controls. */
+.template-title-button, .app-row-title { color: inherit; font: inherit; text-align: left; min-height: 24px; max-width: 100%; background: transparent; border: 0; padding: 0; cursor: pointer; overflow: hidden; text-overflow: ellipsis; }
+:where(button, a[href], input, select, textarea, [contenteditable="true"], [tabindex="0"]):focus-visible { outline: 2px solid var(--app-text) !important; outline-offset: 2px; }
+
+.block-accessible-control { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; color: var(--app-text-muted); border-radius: 6px; font-size: 16px; }
+.block-accessible-control:hover { background: var(--app-glass-card-hover); color: var(--app-text); }
+
+.editor-context-danger { color: color-mix(in srgb, var(--app-text) 66%, #dc2626); }
+@media (max-width: 640px) {
+    /* The workflow camera scales the graph at phone widths; keep these two
+       newly exposed controls at least 24 CSS px after the default fit. */
+    .block-accessible-control { width: 44px; height: 44px; }
+}

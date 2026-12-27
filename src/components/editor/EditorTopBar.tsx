@@ -26,7 +26,7 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
     onOpenStates,
 }) => {
     return (
-        <div className="fixed top-0 left-0 right-0 z-40 w-full pointer-events-none">
+        <div className="absolute top-0 left-0 right-0 z-40 w-full pointer-events-none">
             <div className="editor-top-bar relative flex h-14 items-center justify-between px-6 border-b border-white/10 pointer-events-auto">
                 <div className="absolute inset-x-0 mx-auto w-full max-w-[400px] px-6 pointer-events-none">
                     <input
@@ -35,6 +35,8 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                         onChange={(e) => onUpdateTaskName(e.target.value)}
                         onBlur={() => onAutoSave()}
                         placeholder="Task name"
+                        aria-label="Task name"
+                        title={currentTask.name || 'Task name'}
                         className="bg-transparent border-none text-xs font-bold text-white tracking-[0.08em] focus:outline-none w-full pointer-events-auto text-center placeholder:text-white/20 py-1"
                     />
                 </div>

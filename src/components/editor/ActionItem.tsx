@@ -213,6 +213,7 @@ const ActionItem: React.FC<ActionItemProps> = React.memo(({
 
     const preview = getActionPreview(action);
     const hasConfig = !NO_CONFIG_TYPES.includes(action.type);
+    const actionLabel = ACTION_CATALOG.find(item => item.type === action.type)?.label || formatLabel(action.type);
 
     useEffect(() => {
         if (autoOpenConfig && hasConfig) {
@@ -288,7 +289,7 @@ const ActionItem: React.FC<ActionItemProps> = React.memo(({
                                 setIsModalOpen(true);
                             }}
                             className="action-type-select text-xs font-bold text-white focus:outline-none cursor-pointer rounded focus-visible:ring-2 focus-visible:ring-white/50 shrink-0"
-                            aria-label={`Change action type: ${action.type}`}
+                            aria-label={`Change action type: ${actionLabel}`}
                         >
                             {ACTION_CATALOG.find((item) => item.type === action.type)?.label || formatLabel(action.type)}
                         </button>
@@ -297,6 +298,10 @@ const ActionItem: React.FC<ActionItemProps> = React.memo(({
                             {preview.value}
                         </span>
                     )}
+                    <div className="ml-auto flex shrink-0 items-center gap-1">
+                        {hasConfig && <button type="button" aria-label={`Configure block ${index + 1}: ${actionLabel}`} title="Configure block" className="block-accessible-control" onClick={event => { event.stopPropagation(); setIsModalOpen(true); }}><TablerIcon name="edit" /></button>}
+                        <button type="button" aria-label={`Actions for block ${index + 1}: ${actionLabel}`} title="Block actions" aria-haspopup="dialog" className="block-accessible-control" onClick={event => { event.stopPropagation(); onOpenContextMenu(event, action.id); }}><TablerIcon name="more_vert" /></button>
+                    </div>
                 </div>
             </div>
 

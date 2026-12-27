@@ -4,7 +4,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 export function getInitialCanvasCamera(viewportWidth: number) {
     const width = viewportWidth > 0 ? viewportWidth : 1000;
     const scale = Math.min(1, Math.max(0.25, (width - 24) / 384));
-    return { scale, offset: { x: (width - 500 * scale) / 2, y: 20 } };
+    return { scale, offset: { x: (width - 500 * scale) / 2, y: width <= 560 ? Math.max(20, 96 - 60 * scale) : 20 } };
 }
 
 export const useEditorCanvas = () => {

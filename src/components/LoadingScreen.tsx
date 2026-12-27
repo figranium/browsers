@@ -1,4 +1,4 @@
-import { MorphingSpinner } from 'bubblgum';
+import MorphingSpinner from './common/SafeMorphingSpinner';
 
 export type LoadingScreenVariant = 'auth' | 'dashboard' | 'templates' | 'vault' | 'settings' | 'executions' | 'execution-detail' | 'cabinets' | 'not-found' | 'editor' | 'workspace';
 

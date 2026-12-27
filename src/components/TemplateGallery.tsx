@@ -1,6 +1,7 @@
 import InlineSpinner from './common/InlineSpinner';
 import { Button } from 'bubblgum';
 import { useRef, useState } from 'react';
+import { useModalFocus } from '../hooks/useModalFocus';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import TablerIcon from './TablerIcon';
@@ -92,6 +93,8 @@ interface TemplateGalleryProps {
 
 export default function TemplateGallery({ templates, onImport, featured = false }: TemplateGalleryProps) {
     const [previewId, setPreviewId] = useState<string | null>(null);
+    const previewRef = useRef<HTMLElement>(null);
+    useModalFocus(Boolean(previewId), previewRef);
     const [preview, setPreview] = useState<MarketplaceTemplate | null>(null);
     const [previewError, setPreviewError] = useState('');
     const [importError, setImportError] = useState('');
@@ -141,18 +144,18 @@ export default function TemplateGallery({ templates, onImport, featured = false 
             const verified = isVerifiedCreator(template);
             const iconUrl = templateIconUrl(template.icon, template.target_url || template.configuration?.url);
             const actionCount = template.action_count ?? (Array.isArray(template.configuration?.actions) ? template.configuration.actions.length : 0);
-            return <article key={template.id} className="template-card" role="button" tabIndex={0} aria-label={`Preview ${template.title}`} onClick={() => openPreview(template)} onKeyDown={(event) => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); openPreview(template); } }}>
+            return <article key={template.id} className="template-card" onClick={() => openPreview(template)}>
                 <div className="flex items-start justify-between gap-3"><div className="template-site-icon">{iconUrl ? <img src={iconUrl} alt="" /> : <span>F</span>}</div><span className="template-category"><TablerIcon name={categoryIcon(template.category)} /> {template.category || 'Other'}</span></div>
-                <h2>{template.title}</h2>
+                <h2><button type="button" className="template-title-button" aria-label={`Preview ${template.title}`} onClick={(event) => { event.stopPropagation(); void openPreview(template); }}>{template.title}</button></h2>
                 <p className="template-description">{template.description || 'A community automation template.'}</p>
                 <div className="template-meta"><span className="min-w-0 max-w-full"><TablerIcon name="public" /> <UrlVariableDisplay value={urlSummary} emptyLabel="Web automation" /></span><span><TablerIcon name="format_list_numbered" /> {actionCount} steps</span></div>
                 <div className="template-card-footer"><span className="template-creator">{avatarUrl ? <img src={avatarUrl} alt="" /> : <span className="template-creator-fallback">{creatorInitials(creatorName)}</span>}<span>{creatorName}</span><TablerIcon name={verified ? 'rosette_discount_check' : 'shield'} className={verified ? 'text-blue-500' : 'theme-text-faint'} /><span className="sr-only">{verified ? 'Verified creator' : 'Creator not verified'}</span></span><span className="workspace-action template-import-button"><Button size="small" variant="primary" type="button" onClick={(event) => { event.stopPropagation(); importTemplate(template); }} disabled={importingId === template.id}>{importingId === template.id ? <InlineSpinner label="Importing template" /> : <TablerIcon name="download" />} Import</Button></span></div>
             </article>;
         })}</div>
 
-        {previewId ? <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" role="dialog" aria-modal="true" aria-label={`${preview?.title || templates.find((item) => item.id === previewId)?.title || 'Template'} preview`}>
-            <button className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={closePreview} aria-label="Close template preview" />
-            <section className="template-preview-modal custom-scrollbar">
+        {previewId ? <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6" >
+            <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={closePreview} aria-hidden="true" />
+            <section ref={previewRef} role="dialog" aria-modal="true" aria-label={`${preview?.title || templates.find((item) => item.id === previewId)?.title || 'Template'} preview`} tabIndex={-1} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); closePreview(); } }} className="template-preview-modal custom-scrollbar">
                 <header><div><h2>{preview?.title || templates.find((item) => item.id === previewId)?.title}</h2>{preview ? <span className="template-creator template-preview-creator">{creatorAvatarUrl(preview) ? <img src={creatorAvatarUrl(preview)} alt="" /> : <span className="template-creator-fallback">{creatorInitials(creatorDisplayName(preview))}</span>}<span>{creatorDisplayName(preview)}</span>{isVerifiedCreator(preview) ? <TablerIcon name="rosette_discount_check" className="text-blue-500" /> : null}<span className="sr-only">{isVerifiedCreator(preview) ? 'Verified creator' : 'Creator not verified'}</span></span> : null}</div></header>
                 {previewError ? <div className="template-readme" role="alert"><p>{previewError}</p><span className="workspace-action"><Button size="small" variant="secondary" onClick={() => { const summary = templates.find((item) => item.id === previewId); if (summary) openPreview(summary); }}>Retry</Button></span></div> : !preview ? <div className="template-readme"><div className="template-skeleton-line template-skeleton-shine template-skeleton-title" /><div className="template-skeleton-line template-skeleton-shine" /><div className="template-skeleton-line template-skeleton-shine template-skeleton-short" /></div> : <>
                     {preview.readme ? <section className="template-readme"><ReactMarkdown remarkPlugins={[remarkGfm]}>{preview.readme}</ReactMarkdown></section> : <section className="template-readme"><p>{preview.description || 'No README is available for this template.'}</p></section>}

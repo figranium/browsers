@@ -16,7 +16,7 @@ const UserAgentPanel: React.FC<UserAgentPanelProps> = ({
     return (
         <div className="app-panel p-7 space-y-4">
             <div>
-                <h3 className="text-sm font-bold theme-text">User Agent</h3>
+                <h2 className="text-sm font-bold theme-text">User Agent</h2>
                 <p className="text-xs theme-text-faint mt-1">Default browser identity</p>
             </div>
             <div className="space-y-2">

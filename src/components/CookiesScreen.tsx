@@ -1,5 +1,6 @@
 import { Button } from 'bubblgum';
 import { useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '../hooks/useModalFocus';
 import TablerIcon from './TablerIcon';
 import PasswordsScreen from './PasswordsScreen';
 import { ConfirmRequest } from '../types';
@@ -14,6 +15,8 @@ export default function CookiesScreen({ onNotify, onConfirm }: { onNotify: (mess
     const [loading, setLoading] = useState(true);
     const [tab, setTab] = useState<'cookies' | 'passwords'>('cookies');
     const [creating, setCreating] = useState(false);
+    const createRef = useRef<HTMLElement>(null);
+    useModalFocus(creating, createRef);
     const [source, setSource] = useState<Source>('fresh');
     const [name, setName] = useState('');
     const [file, setFile] = useState<File | null>(null);
@@ -92,7 +95,7 @@ export default function CookiesScreen({ onNotify, onConfirm }: { onNotify: (mess
                     ) : states.length ? (
                         states.map((state) => <article key={state.id} className="app-list-row flex flex-wrap items-center justify-between gap-4 px-5 py-4">
                             <div className="min-w-0 flex-1">
-                                {editingId === state.id ? <input autoFocus value={editingName} onChange={(event) => setEditingName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') rename(state.id); if (event.key === 'Escape') setEditingId(null); }} className="max-w-md rounded-lg border theme-border bg-[var(--app-input)] px-3 py-2 text-sm theme-text" /> : <h2 className="text-sm font-bold theme-text">{state.name}</h2>}
+                                {editingId === state.id ? <input aria-label="Cookie state name" autoFocus value={editingName} onChange={(event) => setEditingName(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') rename(state.id); if (event.key === 'Escape') setEditingId(null); }} className="max-w-md rounded-lg border theme-border bg-[var(--app-input)] px-3 py-2 text-sm theme-text" /> : <h2 className="text-sm font-bold theme-text">{state.name}</h2>}
                                 <p className="mt-1 text-[11px] theme-text-faint">{state.cookies} cookies · {state.origins} origins · updated {new Date(state.updatedAt).toLocaleString()}</p>
                             </div>
                             <div className="flex items-center gap-3">{editingId === state.id ? <><button aria-label="Save name" title="Save" className="theme-text-faint hover:text-[var(--app-text)]" onClick={() => rename(state.id)}><TablerIcon name="check" /></button><button aria-label="Cancel rename" title="Cancel" className="theme-text-faint hover:text-[var(--app-text)]" onClick={() => setEditingId(null)}><TablerIcon name="close" /></button></> : <button aria-label={`Rename ${state.name}`} title="Rename" className="theme-text-faint hover:text-[var(--app-text)]" onClick={() => { setEditingId(state.id); setEditingName(state.name); }}><TablerIcon name="edit" /></button>}{state.id !== 'cookies_default' && <button title="Delete" aria-label={`Delete ${state.name}`} className="text-red-400 hover:text-red-500" onClick={() => void remove(state)}><TablerIcon name="delete" /></button>}</div>
@@ -104,11 +107,11 @@ export default function CookiesScreen({ onNotify, onConfirm }: { onNotify: (mess
             </>}
         </div>
         {creating && <div className="theme-modal-backdrop fixed inset-0 z-[205] flex items-center justify-center px-6 backdrop-blur-sm" onMouseDown={closeCreate}>
-            <section role="dialog" aria-modal="true" aria-labelledby="create-cookie-state-title" className="w-full max-w-lg rounded-[28px] border p-7 shadow-2xl" style={{ background: 'var(--app-glass-modal)', borderColor: 'var(--app-border)' }} onMouseDown={(event) => event.stopPropagation()}>
+            <section ref={createRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="create-cookie-state-title" onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); closeCreate(); } }} className="w-full max-w-lg rounded-[28px] border p-7 shadow-2xl" style={{ background: 'var(--app-glass-modal)', borderColor: 'var(--app-border)' }} onMouseDown={(event) => event.stopPropagation()}>
                 <div className="flex items-start justify-between gap-4"><div><h2 id="create-cookie-state-title" className="text-lg font-bold theme-text">Create state</h2><p className="mt-1 text-xs theme-text-faint">Start with a fresh session, or import a Playwright file.</p></div><button aria-label="Close" className="theme-text-faint hover:text-[var(--app-text)]" onClick={closeCreate}><TablerIcon name="close" /></button></div>
-                <label className="mt-6 block text-xs font-bold theme-text-muted">State name</label><input autoFocus value={name} onChange={(event) => setName(event.target.value)} placeholder="Client portal" className="mt-2 w-full rounded-xl border theme-border bg-[var(--app-input)] px-4 py-3 text-sm theme-text" />
+                <label htmlFor="cookie-state-name" className="mt-6 block text-xs font-bold theme-text-muted">State name</label><input id="cookie-state-name" data-initial-focus value={name} onChange={(event) => setName(event.target.value)} placeholder="Client portal" className="mt-2 w-full rounded-xl border theme-border bg-[var(--app-input)] px-4 py-3 text-sm theme-text" />
                 <p className="mt-5 text-xs font-bold theme-text-muted">Source</p>
-                <div className="mt-2 grid grid-cols-2 gap-2"><button onClick={() => setSource('fresh')} className={`rounded-xl border p-3 text-left text-xs ${source === 'fresh' ? 'border-[var(--app-accent)] bg-[var(--app-accent)] text-[var(--app-accent-text)]' : 'theme-border theme-hover theme-text-muted'}`}><span className="block font-bold">Fresh state</span><span className="mt-1 block opacity-75">Start with no cookies</span></button><button onClick={() => setSource('import')} className={`rounded-xl border p-3 text-left text-xs ${source === 'import' ? 'border-[var(--app-accent)] bg-[var(--app-accent)] text-[var(--app-accent-text)]' : 'theme-border theme-hover theme-text-muted'}`}><span className="block font-bold">Import JSON</span><span className="mt-1 block opacity-75">Playwright storage state</span></button></div>
+                <div className="mt-2 grid grid-cols-2 gap-2"><button onClick={() => setSource('fresh')} className={`rounded-xl border p-3 text-left text-xs ${source === 'fresh' ? 'border-[var(--app-accent)] bg-[var(--app-accent)] text-[var(--app-accent-text)]' : 'theme-border theme-hover theme-text-muted'}`}><span className="block font-bold">Fresh state</span><span className="mt-1 block">Start with no cookies</span></button><button onClick={() => setSource('import')} className={`rounded-xl border p-3 text-left text-xs ${source === 'import' ? 'border-[var(--app-accent)] bg-[var(--app-accent)] text-[var(--app-accent-text)]' : 'theme-border theme-hover theme-text-muted'}`}><span className="block font-bold">Import JSON</span><span className="mt-1 block">Playwright storage state</span></button></div>
                 {source === 'import' && <div className="mt-4"><input ref={fileRef} type="file" accept="application/json,.json" className="hidden" onChange={(event) => setFile(event.target.files?.[0] || null)} /><span className="workspace-action w-full justify-center"><Button size="small" variant="secondary" onClick={() => fileRef.current?.click()}><TablerIcon name="upload_file" /> {file ? file.name : 'Choose JSON file'}</Button></span></div>}
                 <div className="mt-6 flex justify-end gap-3"><span className="workspace-action"><Button size="small" variant="secondary" onClick={closeCreate}>Cancel</Button></span><span className="workspace-action"><Button size="small" variant="primary" disabled={!name.trim() || (source === 'import' && !file)} onClick={create}>Create state</Button></span></div>
             </section>

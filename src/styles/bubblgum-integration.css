@@ -285,3 +285,11 @@ input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: var(
 @keyframes task-menu-out { to { opacity: 0; transform: translateY(-3px) scale(.98); } }
 @media (prefers-reduced-motion: reduce) { .task-action-menu, .task-action-menu.is-closing { animation: none; } }
 [data-motion="reduce"] .task-action-menu { animation: none; }
+
+@media (max-width: 640px) {
+    .editor-top-bar { height: 84px; flex-direction: column; align-items: stretch; justify-content: center; gap: 3px; padding-inline: 8px; }
+    .editor-top-bar > div:first-child { flex: 0 0 28px; max-width: none; }
+    .editor-top-bar-actions { width: 100%; max-width: 100%; margin-left: 0; padding: 0; }
+    .editor-tool-list { width: 100%; justify-content: space-between; }
+    .editor-tool-button { width: 32px; height: 32px; flex: none; }
+}

@@ -6,6 +6,8 @@ import { Task, Action, StickyNote, StickyNoteColor, Results, ConfirmRequest, Vie
 import { generateExtractionScript } from '../utils/extractionScriptGen';
 import { TASK_FIELD_INSPECT_PREFIX, taskGroupContainerInspectId, taskGroupFieldInspectId } from '../utils/extractionFieldIds';
 import {
+    buildActionScopeMap,
+    getAllowedDropScopeIds,
     cloneActionsWithFreshIds,
     createActionSequence,
     expandActionIdsToBlocks,
@@ -17,6 +19,9 @@ import ActionPalette from './editor/ActionPalette';
 import TaskSettingsCabinet from './editor/TaskSettingsCabinet';
 
 // Hooks
+import { useModalFocus } from '../hooks/useModalFocus';
+import BubblgumSelect from './common/BubblgumSelect';
+import { ACTION_CATALOG } from './editor/actionCatalog';
 import { useEditorCanvas } from '../hooks/useEditorCanvas';
 import { useEditorHistory } from '../hooks/useEditorHistory';
 import { useEditorActions } from '../hooks/useEditorActions';
@@ -110,6 +115,9 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
     const { proxyList, proxyListLoaded } = useEditorProxies();
 
     const [contextMenu, setContextMenu] = useState<{ id: string; x: number; y: number } | null>(null);
+    const contextMenuRef = useRef<HTMLDivElement>(null);
+    const [moveDestination, setMoveDestination] = useState('');
+    useModalFocus(Boolean(contextMenu), contextMenuRef);
     const [actionClipboard, setActionClipboard] = useState<Action[]>([]);
     const [noteClipboard, setNoteClipboard] = useState<StickyNote[]>([]);
     const [actionPaletteOpen, setActionPaletteOpen] = useState(false);
@@ -352,10 +360,12 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
     const openContextMenu = useCallback((e: React.MouseEvent, id: string) => {
         e.preventDefault();
         const padding = 8;
-        const width = 200;
-        const height = 190;
-        const x = Math.min(Math.max(e.clientX + 12, padding), window.innerWidth - width - padding);
-        const y = Math.min(Math.max(e.clientY + 12, padding), window.innerHeight - height - padding);
+        const width = Math.min(280, window.innerWidth - padding * 2);
+        const height = Math.min(380, window.innerHeight - padding * 2);
+        const rect = e.currentTarget.getBoundingClientRect();
+        const x = Math.min(Math.max((e.detail === 0 ? rect.left : e.clientX) + 12, padding), window.innerWidth - width - padding);
+        const y = Math.min(Math.max((e.detail === 0 ? rect.bottom : e.clientY) + 8, padding), window.innerHeight - height - padding);
+        setMoveDestination('');
         setContextMenu({ id, x, y });
     }, []);
 
@@ -385,7 +395,8 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
     const availableTasks = useMemo(() => tasks.filter((task) => String(task.id || '') !== String(currentTask.id || '')), [tasks, currentTask.id]);
 
     return (
-        <div className="flex-1 flex overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 theme-bg relative">
+        <main aria-label="Task editor" className="flex-1 flex overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500 theme-bg relative">
+            <h1 className="sr-only">Task editor</h1>
             <EditorTopBar
                 currentTask={currentTask}
                 onUpdateTaskName={(name) => setCurrentTask({ ...currentTask, name })}
@@ -539,11 +550,28 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                 const selectedIds = isTargetSelected ? actions.selectedActionIds : new Set([target.id]);
                 const affectedIdSet = expandActionIdsToBlocks(currentTask.actions, selectedIds);
                 const affectedIds = Array.from(affectedIdSet);
+                const structure = buildActionScopeMap(currentTask.actions);
+                const labelFor = (id: string) => {
+                    const index = currentTask.actions.findIndex(action => action.id === id);
+                    const action = currentTask.actions[index];
+                    return `${index + 1}. ${ACTION_CATALOG.find(item => item.type === action?.type)?.label || action?.type || 'Block'}`;
+                };
+                const destinations = Array.from(getAllowedDropScopeIds(currentTask.actions, target.id)).flatMap(scopeId => {
+                    const scope = structure.scopes[scopeId];
+                    if (!scope) return [];
+                    const label = scope.kind === 'root' ? 'Main workflow' : `${labelFor(scope.ownerActionId!)} (${scope.kind === 'if-true' ? 'True' : scope.kind === 'if-false' ? 'False' : 'Loop'})`;
+                    return [...scope.actionIds.filter(id => id !== target.id).map(id => ({ value: JSON.stringify([scopeId, id]), label: `${label}: before ${labelFor(id)}` })), { value: JSON.stringify([scopeId, null]), label: `${label}: end` }];
+                });
 
                 return (
                     <>
                     <div className="fixed inset-0 z-40" onClick={() => setContextMenu(null)} />
-                    <div className="action-context-menu editor-context-menu fixed z-50 w-[200px] rounded-xl p-2 text-xs font-bold tracking-wide" style={{ left: contextMenu.x, top: contextMenu.y }}>
+                    <div ref={contextMenuRef} role="dialog" aria-modal="true" aria-label={`Actions for ${labelFor(target.id)}`} tabIndex={-1} onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.stopPropagation(); setContextMenu(null); } }} className="action-context-menu editor-context-menu fixed z-50 w-[280px] max-w-[calc(100vw-16px)] max-h-[calc(100vh-16px)] overflow-y-auto rounded-xl p-2 text-xs font-bold tracking-wide" style={{ left: contextMenu.x, top: contextMenu.y }}>
+                        <button className="w-full text-left px-3 py-2 rounded-lg" onClick={() => setContextMenu(null)}>Close actions</button>
+                        {!isTargetSelected && destinations.length > 0 && <div className="px-2 py-2 space-y-2 border-b theme-border">
+                            <BubblgumSelect ariaLabel="Move block to" value={moveDestination} options={[{value: '', label: 'Choose a position' }, ...destinations]} onChange={setMoveDestination} />
+                            <button type="button" className="w-full px-3 py-2 rounded-lg theme-text theme-hover disabled:opacity-50" disabled={!moveDestination} onClick={() => { const [scopeId, beforeActionId] = JSON.parse(moveDestination); actions.moveAction(target.id, { scopeId, beforeActionId, highlightActionId: beforeActionId }); setContextMenu(null); }}>Move block</button>
+                        </div>}
                         <button onClick={() => {
                             const nextState = !target.disabled;
                             const nextActions = currentTask.actions.map(a => affectedIds.includes(a.id) ? { ...a, disabled: nextState } : a);
@@ -577,8 +605,8 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                                 return next;
                             });
                             actions.setSelectedActionIds(new Set());
-                        }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 transition-colors text-red-400 flex items-center gap-2.5">
-                            <TablerIcon name="delete" className="text-sm text-red-400/70" />
+                        }} className="w-full text-left px-3 py-2 rounded-lg hover:bg-white/5 transition-colors editor-context-danger flex items-center gap-2.5">
+                            <TablerIcon name="delete" className="text-sm" />
                             Delete {isTargetSelected ? 'All' : ''}
                         </button>
                         <button onClick={() => {
@@ -738,7 +766,7 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                 onDeleteVersion={versioning.deleteVersion}
                 onRollback={versioning.rollbackToVersion}
             />
-        </div>
+        </main>
     );
 };
 

@@ -13,6 +13,7 @@ import type { MarketplaceTemplate } from './TemplateGallery';
 import UrlVariableDisplay from './UrlVariableDisplay';
 import LoadingScreen from './LoadingScreen';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { useModalFocus } from '../hooks/useModalFocus';
 
 interface DashboardScreenProps {
     tasks: Task[];
@@ -36,6 +37,8 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
     const fileInputRef = useRef<HTMLInputElement | null>(null);
     const searchInputRef = useRef<HTMLInputElement | null>(null);
     const [isExportModalOpen, setIsExportModalOpen] = useState(false);
+    const exportRef = useRef<HTMLDivElement>(null);
+    useModalFocus(isExportModalOpen, exportRef);
     const [selectedTaskIds, setSelectedTaskIds] = useState<string[]>([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [sortBy, setSortBy] = useState<TaskSort>('recent');
@@ -187,7 +190,7 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
                                 <label className="relative block w-[240px] max-sm:w-full">
                                     <TablerIcon name="search" className="absolute left-3 top-1/2 -translate-y-1/2 text-base theme-text-faint" />
                                     <input ref={searchInputRef} value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} placeholder="Search Tasks…  /" className="app-input-control w-full pl-9 pr-8" aria-label="Search Tasks" />
-                                    {searchQuery ? <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 theme-text-faint" aria-label="Clear search"><TablerIcon name="close" className="text-sm" /></button> : null}
+                                    {searchQuery ? <button onClick={() => setSearchQuery('')} className="absolute right-2.5 top-1/2 -translate-y-1/2 min-w-6 min-h-6 inline-flex items-center justify-center theme-text-faint" aria-label="Clear search"><TablerIcon name="close" className="text-sm" /></button> : null}
                                 </label>
                                 <BubblgumSelect
                                     value={sortBy}
@@ -229,17 +232,17 @@ const DashboardScreen: React.FC<DashboardScreenProps> = ({ tasks, tasksLoaded, t
             {isExportModalOpen ? (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 pb-20 sm:pb-6">
                     <div className="absolute inset-0 bg-black/80 backdrop-blur-sm" onClick={() => setIsExportModalOpen(false)} />
-                    <div className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-full slide-up">
-                        <div className="p-6 sm:p-8 shrink-0"><h3 className="text-xl font-bold text-white tracking-tight">Export Tasks</h3><p className="text-xs text-white/50 mt-2">Select the Tasks you want to export.</p></div>
+                    <div ref={exportRef} role="dialog" aria-modal="true" aria-labelledby="export-tasks-title" tabIndex={-1} onKeyDown={event => { if (event.key === 'Escape') { event.stopPropagation(); setIsExportModalOpen(false); } }} className="relative w-full max-w-lg bg-[#0a0a0a] border border-white/10 rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-full slide-up">
+                        <div className="p-6 sm:p-8 shrink-0"><h2 id="export-tasks-title" className="text-xl font-bold text-white tracking-tight">Export Tasks</h2><p className="text-xs text-white/50 mt-2">Select the Tasks you want to export.</p></div>
                         <div className="px-6 sm:px-8 pb-4 flex items-center gap-3 shrink-0 border-b border-white/5">
                             <button onClick={() => setSelectedTaskIds(tasks.flatMap((task) => task.id ? [task.id] : []))} className="text-xs font-bold tracking-wide text-blue-400 hover:text-blue-300">Select All</button>
-                            <span className="text-white/20">|</span>
+                            <span className="text-white/20" aria-hidden="true">|</span>
                             <button onClick={() => setSelectedTaskIds([])} className="text-xs font-bold tracking-wide text-white/40 hover:text-white/80">Deselect All</button>
-                            <div className="flex-1" /><span className="text-xs text-white/30">{selectedTaskIds.length} selected</span>
+                            <div className="flex-1" /><span role="status" className="text-xs theme-text-muted">{selectedTaskIds.length} selected</span>
                         </div>
                         <div className="flex-1 overflow-y-auto custom-scrollbar p-6 sm:p-8 space-y-2">
                             {tasks.map((task) => task.id ? (
-                                <button key={task.id} onClick={() => toggleExportSelection(task.id!)} className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${selectedTaskIds.includes(task.id) ? 'bg-blue-500/10 border-blue-500/30' : 'bg-white/5 border-white/5 hover:border-white/10'}`}>
+                                <button key={task.id} aria-pressed={selectedTaskIds.includes(task.id)} onClick={() => toggleExportSelection(task.id!)} className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center gap-4 ${selectedTaskIds.includes(task.id) ? 'bg-blue-500/10 border-blue-500/30' : 'bg-white/5 border-white/5 hover:border-white/10'}`}>
                                     <div className={`w-5 h-5 rounded flex items-center justify-center border ${selectedTaskIds.includes(task.id) ? 'bg-blue-500 border-blue-400 text-white' : 'border-white/20'}`}>{selectedTaskIds.includes(task.id) ? <TablerIcon name="check" className="text-[14px]" /> : null}</div>
                                     <div className="flex-1 min-w-0"><div className="text-sm font-bold text-white truncate">{task.name || 'Untitled'}</div><div className="text-xs text-white/40 truncate"><UrlVariableDisplay value={task.url} emptyLabel="No URL" /></div></div>
                                 </button>
