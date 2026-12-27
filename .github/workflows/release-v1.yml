@@ -1,0 +1,201 @@
+name: Qualify and publish Browsers v1.0.0
+
+on:
+  push:
+    branches: [main]
+    paths: ['package.json', 'package-lock.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: browsers-stable-v1-0-0
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.release.outputs.ready }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Require the approved release date and exact version
+        id: release
+        env:
+          REF: ${{ github.ref }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          if [[ "$REF" != refs/heads/main || "$(TZ=Africa/Cairo date +%F)" != 2026-12-29 || "$version" != 1.0.0 ]]; then
+            echo 'Not the approved stable-release date, branch, or version; nothing will publish.'
+            echo 'ready=false' >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          test "$(node -p 'require("./package-lock.json").version')" = "$version"
+          test "$(node -p 'require("./package-lock.json").packages[""].version')" = "$version"
+          grep -Fq '## [1.0.0] - 2026-12-29' CHANGELOG.md
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+      - name: Require compatible publicly available clients
+        if: steps.release.outputs.ready == 'true'
+        run: |
+          set -euo pipefail
+          # These client releases use the canonical 1.0 endpoint. Do not
+          # knowingly ship stable while the public SDKs still call the 410 alias.
+          curl -fsS --retry 3 https://registry.npmjs.org/@figranium%2fsdk/0.7.1 >/dev/null
+          curl -fsS --retry 3 https://pypi.org/pypi/figranium-sdk/0.3.1/json >/dev/null
+          curl -fsS --retry 3 https://api.github.com/repos/figranium/figranium-swift/git/ref/tags/v0.4.1 >/dev/null
+          curl -fsS --retry 3 https://repo.maven.apache.org/maven2/dev/figranium/figranium/0.3.1/figranium-0.3.1.pom >/dev/null
+          curl -fsS --retry 3 https://repo.maven.apache.org/maven2/dev/figranium/figranium-appfunctions/0.3.1/figranium-appfunctions-0.3.1.pom >/dev/null
+          curl -fsS --retry 3 https://registry.npmjs.org/n8n-nodes-figranium/0.8.0 >/dev/null
+          curl -fsS --retry 3 https://registry.npmjs.org/figranium-mcp/2.0.0 >/dev/null
+
+  qualify:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
+    uses: ./.github/workflows/v1-qualification.yml
+    permissions:
+      contents: read
+
+  build:
+    needs: gate
+    if: needs.gate.outputs.ready == 'true'
+    name: Native build and smoke (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Verify Playwright runtime matches locked dependency
+        run: |
+          locked=$(node -p 'require("./package-lock.json").packages["node_modules/playwright"].version')
+          image=$(sed -nE 's#^FROM mcr\.microsoft\.com/playwright:v([0-9]+\.[0-9]+\.[0-9]+)-noble AS runtime$#\1#p' Dockerfile)
+          test "$locked" = "$image"
+      - name: Build and push immutable candidate digest
+        id: image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          provenance: false
+          outputs: type=image,name=ghcr.io/${{ github.repository }},push-by-digest=true,name-canonical=true,push=true
+      - name: Smoke test the actual image on native hardware
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}@${{ steps.image.outputs.digest }}
+        run: |
+          set -euo pipefail
+          docker pull "$IMAGE"
+          docker run --rm --entrypoint node "$IMAGE" -e 'const [major,minor,patch] = process.versions.node.split(".").map(Number); if (major !== 26 || minor < 15 || (minor === 15 && patch < 1)) process.exit(1); console.log(process.versions.node);'
+          docker run --rm --entrypoint node "$IMAGE" -e 'const {chromium}=require("playwright");(async()=>{let b=await chromium.launch({headless:true,args:["--no-sandbox"]});try{let p=await b.newPage();await p.setContent("<h1>Figranium</h1>");if(await p.locator("h1").textContent()!=="Figranium")throw Error("smoke failed");}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)})'
+          docker run --rm --entrypoint python3 "$IMAGE" -c 'import folate; print("Folate import passed")'
+          mkdir -p digests
+          printf '%s\n' "${{ steps.image.outputs.digest }}" > "digests/${{ matrix.arch }}.txt"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: candidate-digest-${{ matrix.arch }}
+          path: digests/*.txt
+          if-no-files-found: error
+
+  publish:
+    name: Publish qualified stable release
+    needs: [gate, qualify, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: candidate-digest-*
+          path: digests
+          merge-multiple: true
+      - uses: docker/setup-buildx-action@v4
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Assemble the tested multi-architecture manifest
+        id: manifest
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+        run: |
+          set -euo pipefail
+          version=$(node -p 'require("./package.json").version')
+          test "$version" = '1.0.0'
+          test "$(TZ=Africa/Cairo date +%F)" = 2026-12-29
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          amd=$(cat digests/amd64.txt); arm=$(cat digests/arm64.txt)
+          test "$amd" != "$arm"
+          for digest in "$amd" "$arm"; do [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; done
+          for label in "v$version" "$version"; do
+            if existing=$(docker buildx imagetools inspect "$IMAGE:$label" --raw 2>/dev/null); then
+              echo "$existing" | jq -e --arg amd "$amd" --arg arm "$arm" '[.manifests[].digest] | sort == ([$amd,$arm] | sort)'
+            else
+              docker buildx imagetools create --tag "$IMAGE:$label" "$IMAGE@$amd" "$IMAGE@$arm"
+            fi
+          done
+          docker buildx imagetools inspect "$IMAGE:v$version" --raw | jq -e '[.manifests[].platform.architecture] | sort == ["amd64","arm64"]'
+          digest=$(docker buildx imagetools inspect "$IMAGE:v$version" | awk '/^Digest:/ { print $2; exit }')
+          [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+      - uses: actions/attest@v4
+        with:
+          subject-name: ghcr.io/${{ github.repository }}
+          subject-digest: ${{ steps.manifest.outputs.digest }}
+          push-to-registry: false
+      - name: Publish GitHub stable release for the exact tested commit
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          IMAGE_DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(TZ=Africa/Cairo date +%F)" = 2026-12-29
+          tag=v1.0.0
+          # A retry may finish an interrupted alias update, but never overwrite
+          # a release or tag belonging to any other commit.
+          git fetch --tags
+          if git rev-parse --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            test "$(git rev-list -n 1 "$tag")" = "$GITHUB_SHA"
+          fi
+          if gh release view "$tag" >/dev/null 2>&1; then
+            test "$(git rev-list -n 1 "$tag")" = "$GITHUB_SHA"
+            test "$(gh release view "$tag" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = false
+          else
+            # The stable notes contain user-facing migration steps and are
+            # assembled from the changelog at the qualified release commit.
+            awk '/^## \[1\.0\.0\]/{found=1;next} /^## \[/{if(found)exit} found' CHANGELOG.md > /tmp/release-notes.md
+            test -s /tmp/release-notes.md
+            printf '\nContainer: `ghcr.io/%s:%s` (AMD64 + ARM64)\n\nManifest: `%s`\n\nQualification and native smoke-test evidence: %s/%s/actions/runs/%s\n\nBack up your workspace before upgrading. Review the API migration notes above.\n' "$GITHUB_REPOSITORY" "$tag" "$IMAGE_DIGEST" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" >> /tmp/release-notes.md
+            gh release create "$tag" --target "$GITHUB_SHA" --title 'Figranium Browsers 1.0.0' --latest --notes-file /tmp/release-notes.md
+          fi
+      - name: Promote only the tested manifest to latest
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}
+          IMAGE_DIGEST: ${{ steps.manifest.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(TZ=Africa/Cairo date +%F)" = 2026-12-29
+          docker buildx imagetools create --tag "$IMAGE:latest" "$IMAGE@$IMAGE_DIGEST"
+          docker buildx imagetools inspect "$IMAGE:latest" --raw | jq -e '[.manifests[].platform.architecture] | sort == ["amd64","arm64"]'
