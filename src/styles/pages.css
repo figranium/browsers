@@ -187,6 +187,7 @@
 .app-button-primary:hover { transform: scale(1.05); filter: brightness(0.94); }
 .app-button-secondary:hover,
 .app-button-icon:hover { transform: scale(1.05); color: var(--app-text); border-color: var(--app-border-strong); background: var(--app-glass-card-hover); }
+[data-theme="light"] .app-button-danger { color: #a51d2d; }
 .app-button-danger:hover { transform: scale(1.05); background: rgba(239, 68, 68, 0.12); border-color: rgba(239, 68, 68, 0.3); }
 .app-button-primary:disabled:hover,
 .app-button-secondary:disabled:hover,
@@ -612,7 +613,7 @@
         transform 200ms ease;
 }
 .sticky-note-toolbar--visible {
-    max-height: 36px;
+    max-height: 68px;
     min-height: 36px;
     padding-top: 6px;
     padding-bottom: 6px;

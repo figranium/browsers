@@ -229,6 +229,44 @@ const tests = [
         }
     },
     {
+        id: 'API-COOKIE-STATE-EDGE',
+        name: 'Named cookie state validation and retired global APIs',
+        subsystem: 'api', severity: 'CRITICAL', blocksV1: true,
+        setup: 'Authenticated, isolated qualification server',
+        steps: 'Create a temporary state, try malformed payloads and retired global APIs, verify no state change, then delete.',
+        expected: 'Invalid states return 400, retired APIs return 410, and the original state remains unchanged.',
+        run: async () => {
+            const base = await ensureServerRunning();
+            const h = headers(true);
+            const url = base + '/api/cookie-states';
+            const body = { name: 'Qualification isolated state', state: { cookies: [], origins: [] } };
+            const created = await fetch(url, { method: 'POST', headers: h, body: JSON.stringify(body) });
+            assert.equal(created.status, 201);
+            const { id } = await created.json();
+            try {
+                for (const state of [null, [], {}, {cookies:[null]}, {cookies:[],origins:[null]}, {cookies:[],origins:'bad'}]) {
+                    for (const [method, endpoint] of [['POST', url], ['PATCH', url + '/' + id]]) {
+                        const invalid = await fetch(endpoint, {method, headers:h, body: JSON.stringify({state})});
+                        assert.equal(invalid.status, 400, method + ' must reject malformed state');
+                    }
+                }
+                for (const [method, path] of [
+                    ['GET', '/api/cookies'], ['POST', '/api/cookies/delete'], ['POST', '/api/clear-cookies'],
+                    ['GET', '/api/data/cookies'], ['POST', '/api/data/clear-cookies'],
+                    ['GET', '/api/settings/api-key'], ['POST', '/api/settings/api-key']
+                ]) {
+                    const retired = await fetch(base + path, {method, headers:h});
+                    assert.equal(retired.status, 410, path + ' must report replacement');
+                }
+                const item = await fetch(url + '/' + id, {headers:h});
+                assert.equal(item.status, 200);
+                assert.deepEqual((await item.json()).state, body.state);
+            } finally {
+                assert.equal((await fetch(url + '/' + id, {method:'DELETE',headers:h})).status, 200);
+            }
+        }
+    },
+    {
         id: 'API-006',
         name: 'Schedules API - Create, Read, Validate, Status, and Disable',
         subsystem: 'api',

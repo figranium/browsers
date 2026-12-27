@@ -5,6 +5,7 @@ import remarkGfm from 'remark-gfm';
 import { StickyNote as StickyNoteType, StickyNoteColor } from '../../types';
 import TablerIcon from '../TablerIcon';
 import CopyButton from '../CopyButton';
+import { useModalFocus } from '../../hooks/useModalFocus';
 import { normalizeStickyNoteContent } from '../../utils/stickyNotes';
 
 interface StickyNoteProps {
@@ -54,6 +55,7 @@ const COLOR_DOT: Record<StickyNoteColor, string> = {
 
 const ALL_COLORS: StickyNoteColor[] = ['default', 'yellow', 'pink', 'green', 'purple'];
 const MIN_NOTE_WIDTH = 180;
+const MAX_NOTE_WIDTH = 2000;
 
 const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, onUpdate, onDelete, onDuplicate }) => {
     const normalizedContent = normalizeStickyNoteContent(note.content);
@@ -62,6 +64,28 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
     const [contextMenu, setContextMenu] = useState<{ x: number; y: number } | null>(null);
     const [dragPosition, setDragPosition] = useState<{ x: number; y: number } | null>(null);
     const [resizeWidth, setResizeWidth] = useState<number | null>(null);
+    const noteRef = useRef<HTMLDivElement>(null);
+    const editButton = useRef<HTMLButtonElement>(null);
+    const optionsRef = useRef<HTMLElement>(null);
+    const [optionsOpen, setOptionsOpen] = useState(false);
+    const [geometry, setGeometry] = useState({ x: String(note.x), y: String(note.y), width: String(note.width) });
+    const [geometryError, setGeometryError] = useState('');
+    useModalFocus(optionsOpen, optionsRef);
+    const openOptions = () => {
+        setGeometry({ x: String(note.x), y: String(note.y), width: String(note.width) });
+        setGeometryError('');
+        setOptionsOpen(true);
+    };
+    const saveGeometry = (event: React.FormEvent) => {
+        event.preventDefault();
+        const x = Number(geometry.x), y = Number(geometry.y), width = Number(geometry.width);
+        if (Object.values(geometry).some(value => !value.trim()) || ![x, y, width].every(Number.isSafeInteger) || width < MIN_NOTE_WIDTH || width > MAX_NOTE_WIDTH) {
+            setGeometryError('Enter whole-number positions and a width from 180 to 2000.');
+            return;
+        }
+        onUpdate(note.id, { x, y, width });
+        setOptionsOpen(false);
+    };
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const dragRef = useRef<{ startX: number; startY: number; origX: number; origY: number } | null>(null);
     const resizeRef = useRef<{ startX: number; origWidth: number } | null>(null);
@@ -127,7 +151,7 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
     const getResizeWidth = useCallback((clientX: number) => {
         if (!resizeRef.current) return null;
         const dx = (clientX - resizeRef.current.startX) / canvasScale;
-        return Math.max(MIN_NOTE_WIDTH, Math.round(resizeRef.current.origWidth + dx));
+        return Math.min(MAX_NOTE_WIDTH, Math.max(MIN_NOTE_WIDTH, Math.round(resizeRef.current.origWidth + dx)));
     }, [canvasScale]);
 
     // Keep the resize preview local and persist the new width only when the
@@ -167,6 +191,7 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
     return (
         <>
         <div
+            ref={noteRef}
             data-sticky-note-id={note.id}
             className="absolute select-none group"
             style={{
@@ -195,11 +220,22 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
                     color: 'var(--app-sticky-text)',
                 }}
             >
+                <div className="flex items-center justify-between gap-1 px-2 py-1" style={{ background: colors.header }}>
+                    <button ref={editButton} type="button" className="sticky-note-control min-h-7 px-2 rounded focus-visible:ring-2 text-xs font-semibold"
+                        onClick={() => { if (isEditing) commitEdit(); else { setDraft(normalizedContent); setIsEditing(true); } }}>
+                        {isEditing ? 'Save note' : 'Edit note'}
+                    </button>
+                    <button type="button" className="sticky-note-control min-w-7 min-h-7 rounded focus-visible:ring-2"
+                        aria-label="Sticky note options" title="Sticky note options" onClick={openOptions}>
+                        <TablerIcon name="more_vert" className="text-sm" />
+                    </button>
+                </div>
                 {/* Edit toolbar / drag handle */}
                 <div
-                    className={`sticky-note-toolbar flex items-center justify-between px-2.5 cursor-grab active:cursor-grabbing shrink-0 touch-none ${isEditing ? 'sticky-note-toolbar--visible' : ''}`}
+                    className={`sticky-note-toolbar flex flex-wrap gap-1 items-center justify-between px-2.5 cursor-grab active:cursor-grabbing shrink-0 touch-none ${isEditing ? 'sticky-note-toolbar--visible' : ''}`}
                     style={{ background: colors.header, pointerEvents: isEditing ? 'auto' : 'none' }}
                     aria-hidden={!isEditing}
+                    inert={!isEditing}
                     onMouseDown={(e) => e.preventDefault()}
                     onPointerDown={handleDragPointerDown}
                     onPointerMove={handleDragPointerMove}
@@ -211,7 +247,7 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
                         {ALL_COLORS.map((c) => (
                             <button
                                 key={c}
-                                className="w-3 h-3 rounded-full transition-all hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
+                                className="w-6 h-6 rounded-full transition-all hover:scale-125 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/50"
                                 style={{
                                     background: COLOR_DOT[c],
                                     opacity: note.color === c ? 1 : 0.35,
@@ -223,6 +259,7 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
                                 onClick={(e) => { e.stopPropagation(); onUpdate(note.id, { color: c }); }}
                                 title={`Set color to ${c}`}
                                 aria-label={`Set color to ${c}`}
+                                aria-pressed={note.color === c}
                             />
                         ))}
                     </div>
@@ -257,10 +294,14 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
                             ref={textareaRef}
                             value={draft}
                             onChange={(e) => setDraft(e.target.value)}
-                            onBlur={commitEdit}
+                            aria-label="Sticky note content"
+                            onBlur={(e) => { if (!noteRef.current?.contains(e.relatedTarget as Node)) commitEdit(); }}
                             onKeyDown={(e) => {
-                                if (e.key === 'Escape') commitEdit();
-                                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') commitEdit();
+                                if (e.key === 'Escape' || ((e.ctrlKey || e.metaKey) && e.key === 'Enter')) {
+                                    e.preventDefault();
+                                    commitEdit();
+                                    editButton.current?.focus();
+                                }
                                 e.stopPropagation();
                             }}
                             className="sticky-note-textarea w-full min-h-[120px] resize-none overflow-hidden bg-transparent px-3 py-2 font-mono text-xs focus:outline-none leading-relaxed"
@@ -285,7 +326,7 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
                 <div
                     className="absolute right-0 top-0 h-full w-3 cursor-ew-resize touch-none opacity-0 transition-opacity group-hover:opacity-100"
                     title="Drag to resize note"
-                    aria-label="Drag to resize note horizontally"
+                    aria-hidden="true"
                     onPointerDown={handleResizePointerDown}
                     onPointerMove={handleResizePointerMove}
                     onPointerUp={handleResizePointerUp}
@@ -296,6 +337,33 @@ const StickyNote: React.FC<StickyNoteProps> = ({ note, canvasScale, isSelected, 
             </div>
         </div>
 
+        {optionsOpen && createPortal(
+            <div className="fixed inset-0 z-[205] flex items-center justify-center bg-black/70 p-4">
+                <section ref={optionsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-label="Sticky note options"
+                    className="w-full max-w-sm max-h-[90vh] overflow-auto rounded-2xl border theme-border p-5 theme-text"
+                    style={{ background: 'var(--app-glass-modal)' }}
+                    onKeyDown={e => { e.stopPropagation(); if (e.key === 'Escape') setOptionsOpen(false); }}>
+                    <h2 className="text-lg font-bold">Sticky note options</h2>
+                    <form className="mt-4 space-y-3" onSubmit={saveGeometry}>
+                        {(['x', 'y', 'width'] as const).map(key => <label key={key} className="block text-sm">
+                            {key === 'x' ? 'Horizontal position' : key === 'y' ? 'Vertical position' : 'Width'}
+                            <input type="number" step="1" required value={geometry[key]} {...(key === 'width' ? { min: MIN_NOTE_WIDTH, max: MAX_NOTE_WIDTH } : {})}
+                                onChange={e => setGeometry(old => ({ ...old, [key]: e.target.value }))}
+                                className="mt-1 w-full rounded-lg border theme-border bg-[var(--app-input)] px-3 py-2 theme-text" />
+                        </label>)}
+                        {geometryError && <p role="alert">{geometryError}</p>}
+                        <div className="flex flex-wrap gap-2">
+                            <button className="app-button-secondary min-h-9 px-3" type="button" onClick={() => setOptionsOpen(false)}>Cancel</button>
+                            <button className="app-button-primary min-h-9 px-3" type="submit">Apply position and width</button>
+                        </div>
+                    </form>
+                    <div className="mt-4 flex flex-wrap gap-2">
+                        <button className="app-button-secondary min-h-9 px-3" type="button" onClick={() => { onDuplicate(note); setOptionsOpen(false); }}>Duplicate note</button>
+                        <button className="app-button-danger min-h-9 px-3" type="button" onClick={() => { onDelete(note.id); setOptionsOpen(false); }}>Delete note</button>
+                    </div>
+                </section>
+            </div>, document.body
+        )}
         {contextMenu && createPortal(
             <>
                 <div

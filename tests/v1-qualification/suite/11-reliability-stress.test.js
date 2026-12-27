@@ -25,6 +25,21 @@ function isolatedSecretStore(script, setup = () => {}) {
 
 const tests = [
     {
+        id: 'RELIABILITY-COOKIE-STATE',
+        name: 'Cookie state concurrency, atomic writes and legacy migration',
+        subsystem: 'reliability', severity: 'CRITICAL', blocksV1: true,
+        setup: 'Isolated temporary state file',
+        steps: 'Run concurrent CRUD, reset, restore and corrupt-file preservation regression.',
+        expected: 'All writes are lossless and corrupt original bytes are preserved.',
+        run: async () => {
+            const result = spawnSync(process.execPath, ['tests/cookie-state-storage-stress.test.js'], {
+                cwd: path.resolve(__dirname, '../../..'), encoding:'utf8', timeout:30000
+            });
+            assert.equal(result.status, 0, result.stderr || result.stdout || String(result.error));
+        }
+    },
+
+    {
         id: 'RELIABILITY-001', name: 'Master key survives independent process restarts',
         subsystem: 'reliability', severity: 'CRITICAL', blocksV1: true,
         setup: 'Isolated key path', steps: 'Generate key and reopen it in a fresh process',

@@ -503,13 +503,26 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
                 onClearAutoOpenActionId={useCallback(() => setAutoOpenActionId(null), [])}
             />
 
-            {/* Zoom Controls */}
+            {/* Canvas controls */}
             <div
                 className="editor-floating-panel absolute bottom-24 left-6 z-30 flex flex-col gap-1 rounded-xl p-1"
                 style={{ boxShadow: 'none' }}
                 role="group"
                 aria-label="Zoom controls"
             >
+                <button
+                    onClick={() => {
+                        const viewport = canvas.canvasViewportRef.current;
+                        if (!viewport) return;
+                        handleAddStickyNote((viewport.clientWidth * 0.75 - canvas.canvasOffset.x) / canvas.canvasScale,
+                            (viewport.clientHeight * 0.45 - canvas.canvasOffset.y) / canvas.canvasScale);
+                    }}
+                    className="editor-floating-button w-8 h-8 rounded-lg flex items-center justify-center focus:outline-none focus-visible:ring-2"
+                    aria-label="Add sticky note"
+                    title="Add sticky note"
+                >
+                    <TablerIcon name="sticky_note_2" className="text-sm" />
+                </button>
                 <button
                     onClick={() => canvas.zoomBy(1.2)}
                     className="editor-floating-button w-8 h-8 rounded-lg transition-all flex items-center justify-center text-sm font-bold focus:outline-none focus-visible:ring-2"

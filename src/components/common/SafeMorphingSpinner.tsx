@@ -24,7 +24,7 @@ export default function SafeMorphingSpinner({ label = 'Loading', size = 'small' 
     useEffect(() => {
         const host = element.current, shape = path.current, rotation = group.current;
         if (!host || !shape || !rotation) return;
-        if (reduce) { shape.setAttribute('d', shapes.flower.path); rotation.removeAttribute('transform'); return; }
+        if (reduce || typeof shape.getTotalLength !== 'function' || typeof shape.getPointAtLength !== 'function' || typeof IntersectionObserver === 'undefined') { shape.setAttribute('d', shapes.flower.path); rotation.removeAttribute('transform'); return; }
         const loader = new MorphLoader({ settings: { duration: 550, hold: 0, rotation: 250 } });
         let disposed = false, visible = true, frame = 0, previous = 0;
         const cancel = () => { cancelAnimationFrame(frame); frame = 0; previous = 0; };

@@ -2,7 +2,6 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { requireAuth, requireAuthOrApiKey, requireScopedPermission, dataRateLimiter } = require('../middleware');
-const { getStorageStateFile } = require('../storage');
 const { DATA_DIR } = require('../constants');
 
 const router = express.Router();
@@ -97,43 +96,17 @@ router.delete('/captures/:name', requireAuth, dataRateLimiter, (req, res) => {
     res.json({ success: true });
 });
 
-router.get('/cookies', requireAuth, dataRateLimiter, (req, res) => {
-    const storageStateFile = getStorageStateFile();
-    if (!fs.existsSync(storageStateFile)) return res.json({ cookies: [], origins: [] });
-    try {
-        const data = JSON.parse(fs.readFileSync(storageStateFile, 'utf8'));
-        res.json({
-            cookies: Array.isArray(data.cookies) ? data.cookies : [],
-            origins: Array.isArray(data.origins) ? data.origins : []
-        });
-    } catch (e) {
-        res.json({ cookies: [], origins: [] });
-    }
+// Retired global storage-state APIs used to mutate a different file than
+// named cookie states. Return a migration error without touching either file.
+const retiredCookieApi = (_req, res) => res.status(410).json({
+    error: 'COOKIE_STATE_ENDPOINT_REPLACED',
+    message: 'Use /api/cookie-states/:id (read or PATCH state). The default state is cookies_default.'
 });
+router.get('/cookies', requireAuth, dataRateLimiter, retiredCookieApi);
+router.post('/cookies/delete', requireAuth, dataRateLimiter, retiredCookieApi);
+router.post('/clear-cookies', requireAuth, dataRateLimiter, retiredCookieApi);
 
-router.post('/cookies/delete', requireAuth, dataRateLimiter, (req, res) => {
-    const { name, domain, path: cookiePath } = req.body || {};
-    if (!name) return res.status(400).json({ error: 'MISSING_NAME' });
-    const storageStateFile = getStorageStateFile();
-    if (!fs.existsSync(storageStateFile)) return res.json({ success: true });
-    try {
-        const data = JSON.parse(fs.readFileSync(storageStateFile, 'utf8'));
-        const cookies = Array.isArray(data.cookies) ? data.cookies : [];
-        const filtered = cookies.filter((cookie) => {
-            if (cookie.name !== name) return true;
-            if (domain && cookie.domain !== domain) return true;
-            if (cookiePath && cookie.path !== cookiePath) return true;
-            return false;
-        });
-        data.cookies = filtered;
-        fs.writeFileSync(storageStateFile, JSON.stringify(data, null, 2));
-        res.json({ success: true });
-    } catch (e) {
-        res.status(500).json({ error: 'DELETE_FAILED' });
-    }
-});
-
-// Also handle the clear screenshots/cookies which were separate POSTs in server.js
+// Clear screenshots and recordings across both capture directories.
 router.post('/clear-screenshots', requireAuth, dataRateLimiter, async (req, res) => {
     try {
         // 1. Clear both captures dirs (screenshots and finalized recordings)
@@ -173,14 +146,6 @@ router.post('/clear-screenshots', requireAuth, dataRateLimiter, async (req, res)
         }
     } catch (e) {
         // Ignore general errors
-    }
-    res.json({ success: true });
-});
-
-router.post('/clear-cookies', requireAuth, dataRateLimiter, (req, res) => {
-    const storageStateFile = getStorageStateFile();
-    if (fs.existsSync(storageStateFile)) {
-        fs.unlinkSync(storageStateFile);
     }
     res.json({ success: true });
 });

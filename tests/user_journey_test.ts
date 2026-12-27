@@ -1,7 +1,7 @@
 import { chromium } from 'playwright';
 
 interface ApiKeyResponse {
-    apiKey?: string;
+    secret?: string;
 }
 
 interface TaskSummary {
@@ -85,29 +85,18 @@ async function run(): Promise<void> {
         await page.screenshot({ path: '/home/jules/verification/screenshots/settings.png' });
         console.log('Captured settings screenshot.');
 
-        console.log('Retrieving Tasks API Key...');
+        console.log('Creating scoped Tasks API key...');
         const apiData = await page.evaluate<ApiKeyResponse>(async () => {
-            const response = await fetch('/api/settings/api-key');
+            const response = await fetch('/api/api-keys', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                body: JSON.stringify({ name: 'User journey test', permissions: ['tasks:read', 'tasks:run'] })
+            });
+            if (!response.ok) throw new Error('API key creation failed: ' + response.status);
             return response.json() as Promise<ApiKeyResponse>;
         });
-
-        let apiKey = apiData.apiKey;
-        if (!apiKey) {
-            console.log('API key not set yet. Regenerating one...');
-            await page.click('button:has-text("Regenerate")');
-            await page.waitForTimeout(1000);
-            const freshApiData = await page.evaluate<ApiKeyResponse>(async () => {
-                const response = await fetch('/api/settings/api-key');
-                return response.json() as Promise<ApiKeyResponse>;
-            });
-            apiKey = freshApiData.apiKey;
-        }
-
-        if (!apiKey) {
-            throw new Error('Failed to retrieve Tasks API Key.');
-        }
-
-        console.log(`Successfully retrieved Tasks API Key: ${apiKey.slice(0, 8)}...`);
+        const apiKey = apiData.secret;
+        if (!apiKey) throw new Error('Failed to create scoped Tasks API key.');
         await page.waitForTimeout(1000);
 
         console.log('4. Navigating back to Dashboard...');

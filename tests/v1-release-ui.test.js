@@ -13,6 +13,8 @@ async function run() {
     });
     try {
         const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+        let fixture = { id: 'fixture-task', name: 'Fixture Task', mode: 'agent', url: 'https://example.test/',
+            actions: [], variables: {}, last_opened: 1, wait: 0 };
         await page.route('**/api/**', async route => {
             const path = new URL(route.request().url()).pathname;
             if (path === '/api/auth/me') {
@@ -24,11 +26,14 @@ async function run() {
                 if (run.failTasks && route.request().method() === 'GET') {
                     return route.fulfill({ status: 503, json: { error: 'TEST_UNAVAILABLE' } });
                 }
-                return route.fulfill({ json: [{
-                    id: 'fixture-task', name: 'Fixture Task', mode: 'agent', url: 'https://example.test/',
-                    actions: [], variables: {}, last_opened: 1, wait: 0,
-                }] });
+                if (route.request().method() === 'POST') {
+                    const task = route.request().postDataJSON();
+                    fixture = { ...task, id: 'fixture-task' };
+                    return route.fulfill({ json: fixture });
+                }
+                return route.fulfill({ json: [fixture] });
             }
+            if (path === '/api/tasks/fixture-task') return route.fulfill({ json: fixture });
             if (path.endsWith('/cookie-states')) return route.fulfill({ json: [] });
             if (path === '/api/executions') return route.fulfill({ json: { executions: [] } });
             return route.fulfill({ json: {} });
@@ -61,6 +66,10 @@ async function run() {
         assert.equal(await toggle.evaluate(el => el === document.activeElement), true);
 
         await page.getByRole('button', { name: 'Create Task', exact: true }).click();
+        const taskName = page.getByRole('textbox', { name: 'Task name' });
+        await taskName.fill('Release qualification task');
+        await taskName.press('Tab');
+        await page.waitForURL('**/tasks/fixture-task');
         const settings = page.getByRole('button', { name: 'Open Task Settings' });
         const configure = page.getByRole('button', { name: 'Configure On Execution triggers and start settings' });
         await configure.waitFor();
@@ -94,6 +103,25 @@ async function run() {
         await blockConfig.press('Enter');
         await waitConfig.waitFor();
         await waitConfig.getByRole('button', { name: 'Close', exact: true }).click();
+        await page.getByRole('button', { name: 'Add sticky note' }).press('Enter');
+        const noteContent = page.getByRole('textbox', { name: 'Sticky note content' });
+        await noteContent.fill('Keyboard-accessible note');
+        await noteContent.press('Control+Enter');
+        await page.getByText('Keyboard-accessible note').waitFor();
+        await page.getByRole('button', { name: 'Sticky note options' }).press('Enter');
+        const noteOptions = page.getByRole('dialog', { name: 'Sticky note options' });
+        await noteOptions.getByLabel('Horizontal position').fill('320');
+        await noteOptions.getByLabel('Vertical position').fill('180');
+        await noteOptions.getByLabel('Width').fill('260');
+        await noteOptions.getByRole('button', { name: 'Apply position and width' }).click();
+        await noteOptions.waitFor({state:'hidden'});
+        await page.waitForFunction(() => {
+            const note = document.querySelector('[data-sticky-note-id]');
+            return note?.style.left === '320px' && note?.style.top === '180px' && note?.style.width === '260px';
+        });
+        await page.getByRole('button', { name: 'Sticky note options' }).press('Enter');
+        await noteOptions.getByRole('button', { name: 'Delete note' }).click();
+        await page.locator('[data-sticky-note-id]').waitFor({state:'detached'});
         for (const width of [320, 390]) {
             await page.setViewportSize({ width, height: 844 });
             await page.waitForFunction(() => {

@@ -144,14 +144,13 @@ async function run() {
             }
         };
 
-        const keyRes = await fetch('/api/settings/api-key', { headers });
+        const keyRes = await fetch('/api/api-keys', {
+            method: 'POST', headers: { ...headers, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: 'Demo capture', permissions: ['tasks:read', 'tasks:run'] })
+        });
         const keyData = await safeJson(keyRes);
-        let apiKey = keyData.apiKey;
-        if (!apiKey) {
-            const regenRes = await fetch('/api/settings/api-key', { method: 'POST', headers });
-            const regenData = await safeJson(regenRes);
-            apiKey = regenData.apiKey;
-        }
+        if (!keyRes.ok || !keyData.secret) throw new Error('Could not create demo access key');
+        const apiKey = keyData.secret;
 
         // Fetch existing tasks to check if "Demo Autoscraper Task" exists
         const listRes = await fetch('/api/tasks', { headers });

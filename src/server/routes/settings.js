@@ -1,5 +1,4 @@
 const express = require('express');
-const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const fs = require('fs');
 const path = require('path');
@@ -7,7 +6,7 @@ const JSZip = require('jszip');
 const { requireAuthForSettings, csrfProtection, dataRateLimiter } = require('../middleware');
 const { validateUrl } = require('../../../url-utils');
 const {
-    loadApiKey, saveApiKey,
+    saveApiKey,
     loadThemeConfig, saveThemeConfig,
     loadCaptchaSettings, saveCaptchaSettings,
     loadSystemSettings, saveSystemSettings,
@@ -255,10 +254,6 @@ router.post('/database', csrfProtection, dataRateLimiter, requireAuthForSettings
         res.status(400).json({ error: 'INVALID_DATABASE_CONFIG', message: error.message });
     }
 });
-
-function createNewApiKey() {
-    return crypto.randomBytes(32).toString('hex');
-}
 
 async function validateProxyServer(server) {
     if (!server || typeof server !== 'string') return;

@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { ConfirmRequest, Credential } from '../types';
-import type { ApiKeyConfig, DbProviderConfig } from './settings/ApiKeysPanel';
+import React, { useState, useEffect } from 'react';
+import { ConfirmRequest } from '../types';
 import ScopedApiKeysPanel from './settings/ScopedApiKeysPanel';
 import ConnectionsPanel from './settings/ConnectionsPanel';
 import ProxiesPanel from './settings/ProxiesPanel';
@@ -14,7 +13,6 @@ import { isCloud } from '../platform/runtime';
 import AccountPanel from './settings/AccountPanel';
 import type { useTheme } from '../hooks/useTheme';
 import { useNavigate, useParams } from 'react-router-dom';
-import { formatLabel } from '../utils/taskUtils';
 
 type SettingsSection = 'api-keys' | 'connections' | 'user-agent' | 'proxies' | 'advanced' | 'appearance' | 'about' | 'account';
 
@@ -68,11 +66,6 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({
         setSection(nextSection);
         navigate(`/settings/${nextSection}`);
     };
-    const [credentials, setCredentials] = useState<Credential[]>([]);
-    const [credentialsLoading, setCredentialsLoading] = useState(true);
-    const [apiKey, setApiKey] = useState<string | null>(null);
-    const [apiKeyLoading] = useState(true);
-    const [apiKeySaving, setApiKeySaving] = useState(false);
     const [proxies, setProxies] = useState<{ id: string; server: string; username?: string; password?: string; label?: string; isRotatingPool?: boolean; estimatedPoolSize?: number }[]>([]);
     const [defaultProxyId, setDefaultProxyId] = useState<string | null>(null);
     const [includeDefaultInRotation, setIncludeDefaultInRotation] = useState(false);
@@ -83,23 +76,6 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({
     const [userAgentLoading, setUserAgentLoading] = useState(true);
 
     const { themePreference, setTheme, accent, setAccent } = appearance;
-
-    const loadCredentials = useCallback(async () => {
-        setCredentialsLoading(true);
-        try {
-            const res = await fetch('/api/credentials');
-            if (res.ok) setCredentials(await res.json());
-        } catch {
-            setCredentials([]);
-        } finally {
-            setCredentialsLoading(false);
-        }
-    }, []);
-
-    const deleteCredential = useCallback(async (id: string) => {
-        await fetch(`/api/credentials/${id}`, { method: 'DELETE' });
-        setCredentials(prev => prev.filter(c => c.id !== id));
-    }, []);
 
     const loadProxies = async () => {
         setProxiesLoading(true);
@@ -414,113 +390,10 @@ const SettingsScreen: React.FC<SettingsScreenProps> = ({
         }
     };
 
-    const regenerateApiKey = async () => {
-        setApiKeySaving(true);
-        try {
-            const res = await fetch('/api/settings/api-key', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include'
-            });
-            if (!res.ok) {
-                let detail = '';
-                try {
-                    const data = await res.json();
-                    detail = data?.error || data?.message || '';
-                } catch {
-                    detail = '';
-                }
-                if (res.status === 401) {
-                    onNotify('Session expired. Please log in again.', 'error');
-                } else {
-                    onNotify(`Failed to generate API key${detail ? `: ${detail}` : ''}.`, 'error');
-                }
-                return;
-            }
-            const data = await res.json();
-            setApiKey(data.apiKey || null);
-            onNotify('API key generated.', 'success');
-        } catch {
-            onNotify('Failed to generate API key.', 'error');
-        } finally {
-            setApiKeySaving(false);
-        }
-    };
-
     useEffect(() => {
         if (section === 'user-agent') loadUserAgent();
         if (section === 'proxies') loadProxies();
-    }, [section, loadCredentials]);
-
-    const dbProviders: DbProviderConfig[] = [
-        {
-            providerKey: 'baserow',
-            name: 'Baserow',
-            iconUrl: 'https://www.google.com/s2/favicons?domain=baserow.io&sz=128',
-        }
-    ];
-
-    const handleAddDbCredential = async (cred: { name: string; provider: 'baserow'; config: { baseUrl: string; token: string } }): Promise<boolean> => {
-        try {
-            const res = await fetch('/api/credentials', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                credentials: 'include',
-                body: JSON.stringify(cred)
-            });
-            if (!res.ok) {
-                const body = await res.json().catch(() => ({}));
-                console.error('[handleAddDbCredential] API error', res.status, body);
-                return false;
-            }
-            const created = await res.json();
-            setCredentials(prev => [...prev, created]);
-            onNotify('Credential saved.', 'success');
-            return true;
-        } catch (err) {
-            console.error('[handleAddDbCredential] fetch error:', err);
-            return false;
-        }
-    };
-
-    const apiKeysConfig: ApiKeyConfig[] = [
-        {
-            id: 'figranium_api_key',
-            name: 'Tasks API',
-            description: 'Manage task API access via `x-api-key` header',
-            icon: 'database',
-            value: apiKey,
-            saving: apiKeySaving,
-            loading: apiKeyLoading,
-            showCopyButton: true,
-            readOnly: true,
-            onSave: async () => { },
-            onRegenerate: async () => { await regenerateApiKey(); }
-        }
-    ];
-
-    credentials.forEach(cred => {
-        apiKeysConfig.push({
-            id: `db_cred_${cred.id}`,
-            name: cred.name,
-            description: `${formatLabel(cred.provider)} · ${cred.config.baseUrl}`,
-            iconUrl: 'https://www.google.com/s2/favicons?domain=baserow.io&sz=128',
-            value: cred.config.token || null,
-            saving: false,
-            loading: credentialsLoading,
-            onSave: async () => {},
-            readOnly: true,
-            onDelete: async () => {
-                const confirmed = await onConfirm(`Delete credential "${cred.name}"?`);
-                if (confirmed) await deleteCredential(cred.id);
-            }
-        });
-    });
-    // Keep the existing output-credential loader alive while the scoped-key UI
-    // owns this Settings section; the panel is shared by other settings flows.
-    void dbProviders;
-    void handleAddDbCredential;
-    void apiKeysConfig;
+    }, [section]);
 
     return (
         <div className="settings-shell animate-in fade-in duration-500">

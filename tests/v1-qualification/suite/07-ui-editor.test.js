@@ -162,6 +162,26 @@ const tests = [
                 }
                 await taskSettings.getByRole('button', { name: 'Close settings' }).click();
                 await taskSettings.waitFor({ state: 'hidden' });
+                // Sticky notes must be operable without right-click, double-click, or dragging.
+                await page.getByRole('button', { name: 'Add sticky note' }).press('Enter');
+                const noteContent = page.getByRole('textbox', { name: 'Sticky note content' });
+                await noteContent.fill('Qualification keyboard note');
+                await noteContent.press('Control+Enter');
+                await page.getByText('Qualification keyboard note', {exact:true}).waitFor();
+                await page.getByRole('button', {name:'Sticky note options'}).press('Enter');
+                const noteOptions = page.getByRole('dialog', {name:'Sticky note options'});
+                await noteOptions.getByLabel('Horizontal position').fill('320');
+                await noteOptions.getByLabel('Vertical position').fill('180');
+                await noteOptions.getByLabel('Width').fill('260');
+                await noteOptions.getByRole('button', {name:'Apply position and width'}).click();
+                await noteOptions.waitFor({state:'hidden'});
+                await page.waitForFunction(() => {
+                    const note = document.querySelector('[data-sticky-note-id]');
+                    return note?.style.left === '320px' && note?.style.top === '180px' && note?.style.width === '260px';
+                });
+                await page.getByRole('button', {name:'Sticky note options'}).press('Enter');
+                await noteOptions.getByRole('button', {name:'Delete note'}).click();
+                await page.locator('[data-sticky-note-id]').waitFor({state:'detached'});
                 await page.setViewportSize({ width: 390, height: 844 });
                 const toolGroup = page.getByRole('group', { name: 'Task tools' });
                 assert.equal(await toolGroup.getByRole('button').count(), 6);

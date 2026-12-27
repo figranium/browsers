@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased (1.0)
+
+- Removed the unused pre-scoped API-key settings UI. The retired single-key settings endpoint returns HTTP 410; use `/api/api-keys` to create named, scoped keys and keep existing keys until their integrations have migrated.
+- Retired global cookie read/delete/clear endpoints (including `/api/data` aliases) with HTTP 410. Read `GET /api/cookie-states/cookies_default` or update the chosen named state using `PATCH /api/cookie-states/:id` with a valid `state` object. Legacy files and existing state migration are preserved; the old endpoints no longer mutate storage. Malformed state inputs return 400 without writing. Serialize state reads and writes, replace files atomically, preserve corrupt originals and prevent old shared sessions from being restored after a reset or explicit import.
+- Improved keyboard navigation, modal focus, note editing/positioning, action movement, contrast, labels, and narrow-screen editor controls. Prevented loading-indicator animation callbacks after unmount.
+
 ## [1.0.0-rc.1] - 2026-12-24
 
 This is the first 1.0 release candidate, not the stable release. Back up your workspace before testing.
@@ -17,7 +23,7 @@ This is the first 1.0 release candidate, not the stable release. Back up your wo
 - Release candidates use native AMD64 and ARM64 builds and per-architecture image smoke tests. Publish the RC manifest and GitHub prerelease only after qualification succeeds; do not move stable/latest or trigger Cloud Stable.
 
 ### Compatibility
-- Existing Task JSON, REST API and automation action types are unchanged; see `AGENT_SPEC.md`. Unsuccessful one-off CLI runs now have a nonzero process exit code. Explicit `HOST` is honored; default remains `0.0.0.0` for compatible container operation.
+- At this release candidate, existing Task JSON, REST API and automation action types are unchanged; see `AGENT_SPEC.md`. Unsuccessful one-off CLI runs now have a nonzero process exit code. Explicit `HOST` is honored; default remains `0.0.0.0` for compatible container operation.
 
 ## [0.24.0] - 2026-11-28
 
