@@ -1,5 +1,6 @@
 const assert = require('assert');
 const { chromium } = require('playwright');
+const axe = require('axe-core');
 const bcrypt = require('bcryptjs');
 const storage = require('../../../src/server/storage');
 
@@ -73,6 +74,18 @@ async function closeAndRestore(browser, originalUsers) {
     }
 }
 
+async function assertAxe(page, label) {
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(450); // allow dialog and canvas transitions to settle
+    await page.evaluate(axe.source);
+    const results = await page.evaluate(() => window.axe.run(document, {
+        runOnly: {type:'tag', values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa','best-practice']},
+        resultTypes:['violations','incomplete']
+    }));
+    const failures = results.violations.map(rule => ({rule:rule.id, nodes:rule.nodes.map(node=>({target:node.target,summary:node.failureSummary}))}));
+    assert.deepEqual(failures, [], label + ' automated accessibility violations');
+}
+
 const tests = [
     {
         id: 'UI-001',
@@ -94,6 +107,7 @@ const tests = [
                 assert.strictEqual(await page.locator('h1:has-text("Overview")').count(), 1);
                 assert.strictEqual(await page.locator('input[aria-label="Search Tasks"]').count(), 1);
                 assert.ok(await page.getByRole('button', { name: 'Create Task', exact: true }).count() > 0);
+                await assertAxe(page, 'Dashboard');
             } finally {
                 await closeAndRestore(browser, originalUsers);
             }
@@ -139,6 +153,34 @@ const tests = [
                     taskId = tasks.find(t => t.name === 'V1 Qualification UI Task')?.id || null;
                 }
                 assert.ok(taskId, 'UI-created Task must be persisted with an ID');
+                // Simulate an older save taking longer than the next edit.
+                // The final edit must survive a reload, not just look correct locally.
+                const delayedName = 'First delayed qualification edit';
+                await page.route('**/api/tasks?*', async route => {
+                    if (route.request().method() === 'POST' && route.request().postDataJSON()?.name === delayedName) {
+                        await new Promise(resolve => setTimeout(resolve, 700));
+                    }
+                    await route.continue();
+                });
+                const firstSave = page.waitForRequest(request => request.method() === 'POST'
+                    && new URL(request.url()).pathname === '/api/tasks'
+                    && request.postDataJSON()?.name === delayedName);
+                await nameInput.fill(delayedName);
+                await nameInput.blur();
+                await firstSave;
+                const lastSave = page.waitForResponse(response => response.request().method() === 'POST'
+                    && new URL(response.url()).pathname === '/api/tasks'
+                    && response.request().postDataJSON()?.name === 'V1 Qualification UI Task'
+                    && response.ok());
+                await nameInput.fill('V1 Qualification UI Task');
+                await nameInput.blur();
+                await lastSave;
+                await page.unroute('**/api/tasks?*');
+                const savedName = await page.evaluate(async id => (await (await fetch('/api/tasks')).json()).find(task => task.id === id)?.name, taskId);
+                assert.equal(savedName, 'V1 Qualification UI Task', 'Latest edit must persist on server');
+                await page.reload({waitUntil:'commit'});
+                await nameInput.waitFor({state:'visible'});
+                assert.equal(await nameInput.inputValue(), 'V1 Qualification UI Task', 'Delayed old save must not overwrite latest edit');
                 const configure = page.getByRole('button', { name: 'Configure On Execution triggers and start settings' });
                 await configure.click();
                 const dialog = page.getByRole('dialog', { name: 'On Execution' });
@@ -155,6 +197,7 @@ const tests = [
                 await settings.press('Enter');
                 const taskSettings = page.getByRole('dialog', { name: 'Task Settings' });
                 await taskSettings.waitFor();
+                await assertAxe(page, 'Task Settings dialog');
                 for (let tab = 0; tab < 24; tab += 1) {
                     await page.keyboard.press('Tab');
                     assert.equal(await taskSettings.evaluate(el => el.contains(document.activeElement)), true,
@@ -166,10 +209,18 @@ const tests = [
                 await page.getByRole('button', { name: 'Add sticky note' }).press('Enter');
                 const noteContent = page.getByRole('textbox', { name: 'Sticky note content' });
                 await noteContent.fill('Qualification keyboard note');
+                await assertAxe(page, 'Editing sticky note');
+                await page.waitForTimeout(500); // let initial blank-note autosave and its SSE arrive
                 await noteContent.press('Control+Enter');
                 await page.getByText('Qualification keyboard note', {exact:true}).waitFor();
+                await assertAxe(page, 'Sticky note reading');
+                await page.waitForFunction(async () => {
+                    const task = await (await fetch('/api/tasks')).json();
+                    return task.some(item => item.stickyNotes?.some(note => note.content === 'Qualification keyboard note'));
+                });
                 await page.getByRole('button', {name:'Sticky note options'}).press('Enter');
                 const noteOptions = page.getByRole('dialog', {name:'Sticky note options'});
+                await assertAxe(page, 'Sticky note options');
                 await noteOptions.getByLabel('Horizontal position').fill('320');
                 await noteOptions.getByLabel('Vertical position').fill('180');
                 await noteOptions.getByLabel('Width').fill('260');
@@ -195,6 +246,7 @@ const tests = [
                     const canvas = document.querySelector('.canvas-workflow')?.getBoundingClientRect();
                     return bar && card && name && runBar && canvas && name.left >= bar.left && name.right <= bar.right && card.top >= bar.bottom - 1 && runBar.left >= canvas.left && runBar.right <= canvas.right;
                 });
+                await assertAxe(page, '390px editor');
                 await page.setViewportSize({ width: 1280, height: 720 });
 
                 await page.click('[data-testid="sidebar-dashboard"]');
@@ -220,7 +272,70 @@ const tests = [
                 await closeAndRestore(browser, originalUsers);
             }
         }
+    },
+    {
+        id:'UI-LARGE-WORKFLOW', name:'120-block workflow keyboard focus, responsive geometry and accessibility',
+        subsystem:'ui-editor', setup:'Real Chromium and isolated qualification storage',
+        steps:'Create 120 wait blocks, keyboard-focus first, middle and last; open and close settings repeatedly, test four viewport widths and axe.',
+        expected:'All blocks render, focused controls can be reached, no viewport overflow, no uncaught errors, no automated WCAG-tagged violations.',
+        severity:'HIGH', blocksV1:true,
+        run:async()=>{
+            await ensureServerRunning();
+            let browser, originalUsers, taskId;
+            try {
+                browser=await chromium.launch({headless:true});
+                const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'no-preference',colorScheme:'light'});
+                originalUsers=await authenticateThroughUi(page);
+                const errors=[];
+                page.on('pageerror', error=>errors.push(error.message));
+                taskId=await page.evaluate(async()=>{
+                    const response=await fetch('/api/tasks?create=true',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Qualification large workflow',mode:'agent',url:'',variables:{},actions:Array.from({length:120},(_,i)=>({id:'large_'+i,type:'wait',value:'0.1'}))})});
+                    if(!response.ok)throw Error('Task creation failed: '+response.status);
+                    return (await response.json()).id;
+                });
+                await page.goto(frontendServerUrl+'/tasks/'+taskId,{waitUntil:'domcontentloaded'});
+                await page.getByRole('button',{name:'Configure block 1: Wait'}).waitFor();
+                assert.equal(await page.getByRole('button',{name:/Configure block \d+: Wait/}).count(),120);
+                for(const index of [1,60,120]){
+                    const button=page.getByRole('button',{name:'Configure block '+index+': Wait'});
+                    await button.focus();
+                    assert(await button.evaluate(el=>{
+                        const rect=el.getBoundingClientRect(), viewport=document.querySelector('.canvas-workflow').getBoundingClientRect();
+                        return rect.top>=viewport.top-1&&rect.bottom<=viewport.bottom+1&&rect.left>=viewport.left-1&&rect.right<=viewport.right+1;
+                    }), 'Focused block '+index+' is not visible');
+                    await button.press('Enter');
+                    const config=page.getByRole('dialog',{name:'Wait'});
+                    await config.waitFor();
+                    await config.getByRole('button',{name:'Close',exact:true}).click();
+                    await config.waitFor({state:'hidden'});
+                }
+                for(let i=0;i<12;i++){
+                    await page.getByRole('button',{name:'Open Task Settings'}).press('Enter');
+                    const dialog=page.getByRole('dialog',{name:'Task Settings'});
+                    await dialog.waitFor();
+                    await page.keyboard.press('Escape');
+                    await dialog.waitFor({state:'hidden'});
+                }
+                for(const width of [320,390,768,1440]){
+                    await page.setViewportSize({width,height:844});
+                    await page.getByRole('button',{name:'Reset zoom and center'}).click();
+                    await page.waitForFunction(()=>{
+                        const run=document.querySelector('.editor-action-bar')?.getBoundingClientRect(), canvas=document.querySelector('.canvas-workflow')?.getBoundingClientRect();
+                        return run&&canvas&&run.left>=canvas.left-1&&run.right<=canvas.right+1&&document.documentElement.scrollWidth<=innerWidth;
+                    });
+                }
+                await assertAxe(page, '120-block workflow');
+                assert.deepEqual(errors, []);
+            }finally{
+                if(taskId&&browser){
+                    const page=browser.contexts()[0]?.pages()[0];
+                    if(page)await page.evaluate(id=>fetch('/api/tasks/'+id,{method:'DELETE',headers:{'X-Requested-With':'XMLHttpRequest'}}),taskId).catch(()=>{});
+                }
+                await closeAndRestore(browser,originalUsers);
+            }
+        }
     }
+
 ];
 
 module.exports = { tests };

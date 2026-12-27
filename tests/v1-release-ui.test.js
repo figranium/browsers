@@ -13,6 +13,9 @@ async function run() {
     });
     try {
         const page = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+        const saveRequests = [];
+        const pageErrors = [];
+        page.on('pageerror',error=>pageErrors.push(error.message));
         let fixture = { id: 'fixture-task', name: 'Fixture Task', mode: 'agent', url: 'https://example.test/',
             actions: [], variables: {}, last_opened: 1, wait: 0 };
         await page.route('**/api/**', async route => {
@@ -28,6 +31,9 @@ async function run() {
                 }
                 if (route.request().method() === 'POST') {
                     const task = route.request().postDataJSON();
+                    saveRequests.push({name:task.name,id:task.id,query:new URL(route.request().url()).search});
+                    if (task.name === 'Rejected edit') return route.fulfill({status:503,json:{error:'TEST_SAVE_UNAVAILABLE'}});
+                    if (task.name === 'First delayed creation') await new Promise(resolve => setTimeout(resolve, 650));
                     fixture = { ...task, id: 'fixture-task' };
                     return route.fulfill({ json: fixture });
                 }
@@ -67,9 +73,33 @@ async function run() {
 
         await page.getByRole('button', { name: 'Create Task', exact: true }).click();
         const taskName = page.getByRole('textbox', { name: 'Task name' });
+        const createdRequest = page.waitForRequest(request => request.method() === 'POST'
+            && new URL(request.url()).pathname === '/api/tasks' && request.postDataJSON()?.name === 'First delayed creation');
+        await taskName.fill('First delayed creation');
+        await taskName.blur();
+        await createdRequest;
         await taskName.fill('Release qualification task');
-        await taskName.press('Tab');
+        await taskName.blur();
         await page.waitForURL('**/tasks/fixture-task');
+        assert.equal(fixture.name, 'Release qualification task');
+        assert.equal(saveRequests.filter(request => request.query.includes('create=true')).length,1);
+        assert.equal(saveRequests.find(request => request.name === 'Release qualification task').id,'fixture-task');
+
+        // A failed autosave must preserve the current draft, notify the
+        // operator, and not poison the queued next valid save.
+        const failedSave = page.waitForResponse(response => response.request().method()==='POST'
+            && new URL(response.url()).pathname==='/api/tasks' && response.status()===503);
+        await taskName.fill('Rejected edit');
+        await taskName.blur();
+        await failedSave;
+        await page.getByText('Could not save Task. Your changes remain in the editor; try again.',{exact:true}).waitFor();
+        assert.equal(await taskName.inputValue(),'Rejected edit');
+        const recoveredSave = page.waitForResponse(response=>response.request().method()==='POST'
+            && new URL(response.url()).pathname==='/api/tasks' && response.request().postDataJSON()?.name==='Recovered edit' && response.ok());
+        await taskName.fill('Recovered edit');
+        await taskName.blur();
+        await recoveredSave;
+        assert.equal(fixture.name,'Recovered edit');
         const settings = page.getByRole('button', { name: 'Open Task Settings' });
         const configure = page.getByRole('button', { name: 'Configure On Execution triggers and start settings' });
         await configure.waitFor();
@@ -135,6 +165,7 @@ async function run() {
             assert.equal(await page.getByRole('group', { name: 'Task tools' }).getByRole('button').count(), 6);
         }
 
+        assert.deepEqual(pageErrors, [], 'Editor must not produce uncaught page errors');
     } finally {
         await browser.close();
     }

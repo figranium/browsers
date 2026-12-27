@@ -5,7 +5,7 @@ import { Task } from '../../types';
 interface EditorTopBarProps {
     currentTask: Task;
     onUpdateTaskName: (name: string) => void;
-    onAutoSave: () => void;
+    onAutoSave: (task: Task) => void;
     onOpenApi: () => void;
     onOpenSchedule: () => void;
     onOpenVariables: () => void;
@@ -33,7 +33,7 @@ const EditorTopBar: React.FC<EditorTopBarProps> = ({
                         type="text"
                         value={currentTask.name || ''}
                         onChange={(e) => onUpdateTaskName(e.target.value)}
-                        onBlur={() => onAutoSave()}
+                        onBlur={(event) => onAutoSave({ ...currentTask, name: event.currentTarget.value })}
                         placeholder="Task name"
                         aria-label="Task name"
                         title={currentTask.name || 'Task name'}

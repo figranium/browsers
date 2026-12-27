@@ -250,13 +250,13 @@ const EditorScreen: React.FC<EditorScreenProps> = ({
         const handleKeyDown = (e: KeyboardEvent) => {
             // A modal owns its keyboard input, including Escape and Enter.
             if (e.defaultPrevented || document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
+            if (isInteractiveTarget(e.target as HTMLElement)) return;
             if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
                 e.preventDefault();
                 setIsResultsOpen(true);
                 onRun();
                 return;
             }
-            if (isInteractiveTarget(e.target as HTMLElement)) return;
             if (e.key === 'Backspace' || e.key === 'Delete') {
                 if (actions.selectedActionIds.size > 0 || selectedNoteIds.size > 0) {
                     e.preventDefault();

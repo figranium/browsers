@@ -2,6 +2,10 @@
 
 ## Unreleased (1.0)
 
+- Default sticky notes now follow the selected Bubblgum accent in light and dark mode; explicitly chosen colors remain independent. Refined note backgrounds, focus rings and sizing.
+
+- Serialized autosaves so older delayed requests cannot overwrite newer edits, and subsequent saves before the first Task ID assignment update the same Task. Preserve unsaved drafts against intermediate server broadcasts; fix sticky-note editing and name blur to save the current value. Keep scaled note controls operable on mobile, expose unscaled color and geometry controls, and add WCAG-tagged axe checks and a 120-action editor stress case to release qualification.
+
 - Retired legacy `/tasks/:id/api` and `/scraper` aliases with HTTP 410. Use the documented `POST /api/tasks/:id/api` and `/scrape` routes instead. Internal child tasks now use the canonical route. Task saves reject malformed payloads with 400 and explicit creation conflicts with 409; generated task IDs use random UUIDs to avoid collisions. API key authentication now accepts the documented `x-api-key` and `Authorization: Bearer` headers only; do not send keys in request bodies or the generic `key` header.
 
 - Removed the unused pre-scoped API-key settings UI. The retired single-key settings endpoint returns HTTP 410; use `/api/api-keys` to create named, scoped keys and keep existing keys until their integrations have migrated.

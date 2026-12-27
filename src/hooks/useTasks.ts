@@ -1,8 +1,8 @@
 import { taskFetch, deleteTaskRequest, localTaskStreamUrl } from '../platform/api';
 import { isCloud } from '../platform/runtime';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, type SetStateAction } from 'react';
 import { Task } from '../types';
-import { normalizeImportedTask, buildNewTask, parseBooleanFlag, ensureActionIds, createImportedTasks } from '../utils/taskUtils';
+import { normalizeImportedTask, buildNewTask, parseBooleanFlag, ensureActionIds, createImportedTasks, serializeTaskSnapshot } from '../utils/taskUtils';
 
 export function useTasks(
     navigate: (path: string, options?: any) => void,
@@ -12,13 +12,22 @@ export function useTasks(
     const [tasks, setTasks] = useState<Task[]>([]);
     const [tasksLoaded, setTasksLoaded] = useState(false);
     const [tasksError, setTasksError] = useState<string | null>(null);
-    const [currentTask, setCurrentTask] = useState<Task | null>(null);
+    const [currentTask, setCurrentTaskState] = useState<Task | null>(null);
     const currentTaskRef = useRef<Task | null>(null);
     const latestSaveRequestRef = useRef(0);
-
-    useEffect(() => {
-        currentTaskRef.current = currentTask;
-    }, [currentTask]);
+    const saveQueueRef = useRef<Promise<unknown>>(Promise.resolve());
+    const pendingWritesRef = useRef(0);
+    const saveFailedRef = useRef(false);
+    const draftSessionRef = useRef<{ id?: string }>({});
+    // Event handlers can update and blur a field in the same frame. Keep the
+    // authoritative draft synchronous instead of waiting for an effect.
+    const setCurrentTask = useCallback((value: SetStateAction<Task | null>) => {
+        const previous = currentTaskRef.current;
+        const next = typeof value === 'function' ? value(previous) : value;
+        if (next && !next.id && (!previous || previous.id)) draftSessionRef.current = {};
+        currentTaskRef.current = next;
+        setCurrentTaskState(next);
+    }, []);
 
     const loadTasks = useCallback(async (resetLoadedState: boolean = false) => {
         if (resetLoadedState) { setTasksLoaded(false); setTasksError(null); }
@@ -55,6 +64,7 @@ export function useTasks(
     }, [loadTasks]);
 
     const createNewTask = useCallback((setResults: (val: any) => void, setHasUnsavedChanges: (val: boolean) => void) => {
+        draftSessionRef.current = {};
         const newTask = buildNewTask();
         setHasUnsavedChanges(true);
         setCurrentTask(newTask);
@@ -105,6 +115,7 @@ export function useTasks(
             setCurrentTask(null);
         }
         try {
+            await saveQueueRef.current;
             await deleteTaskRequest(id);
         } catch (error) {
             showAlert(error instanceof Error ? error.message : 'Failed to delete task.', 'error');
@@ -121,39 +132,67 @@ export function useTasks(
         const taskToUpdate = taskOverride || currentTaskRef.current;
         if (!taskToUpdate) return;
         const requestId = ++latestSaveRequestRef.current;
-        const taskToSave = { ...taskToUpdate, last_opened: Date.now() };
-        const params = new URLSearchParams();
-        params.set(currentPath === '/tasks/new' ? 'create' : 'update', 'true');
-        if (createVersion) params.set('version', 'true');
-        const res = await taskFetch(`/api/tasks?${params.toString()}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(taskToSave)
-        });
-        const saved = await res.json();
-        if (!res.ok) {
-            if (res.status === 404 && saved?.error === 'TASK_NOT_FOUND') {
-                currentTaskRef.current = null;
-                setCurrentTask(null);
-                setTasks((previous) => previous.filter((task) => task.id !== taskToSave.id));
-                navigate('/dashboard', { replace: true });
-                return;
+        const draftSession = draftSessionRef.current;
+        const submitted = serializeTaskSnapshot(taskToUpdate);
+        pendingWritesRef.current++;
+        const write = async () => {
+            // Serialize requests: a delayed older network request cannot
+            // overwrite a newer Task on the server. Multiple saves before the
+            // first ID assignment become updates to that one newly saved Task.
+            const id = taskToUpdate.id || draftSession.id;
+            const taskToSave = { ...taskToUpdate, ...(id ? { id } : {}), last_opened: Date.now() };
+            const params = new URLSearchParams();
+            params.set(currentPath === '/tasks/new' && !id ? 'create' : 'update', 'true');
+            if (createVersion) params.set('version', 'true');
+            const res = await taskFetch(`/api/tasks?${params.toString()}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(taskToSave)
+            });
+            const saved = await res.json();
+            if (!res.ok) {
+                if (res.status === 404 && saved?.error === 'TASK_NOT_FOUND' && currentTaskRef.current?.id === taskToSave.id) {
+                    setCurrentTask(null);
+                    setTasks(previous => previous.filter(task => task.id !== taskToSave.id));
+                    navigate('/dashboard', { replace: true });
+                    return;
+                }
+                throw new Error(saved?.error || 'Failed to save task');
             }
-            throw new Error(saved?.error || 'Failed to save task');
+            if (!taskToUpdate.id) draftSession.id = saved.id;
+            setTasks(previous => [saved, ...previous.filter(task => task.id !== saved.id)]);
+            // Don't apply a response to a different editor or replace an
+            // unsaved edit made while the latest save was in flight.
+            const active = currentTaskRef.current;
+            const sameEditor = !!active && (taskToUpdate.id
+                ? active.id === taskToUpdate.id
+                : draftSessionRef.current === draftSession && (!active.id || active.id === saved.id));
+            if (requestId !== latestSaveRequestRef.current || !sameEditor) return;
+            const stillSubmitted = serializeTaskSnapshot(active) === submitted;
+            const next = stillSubmitted ? saved : { ...saved, ...active, id: saved.id, versions: saved.versions, last_opened: saved.last_opened };
+            setCurrentTask(next);
+            markTaskAsSaved(saved);
+            if (saveFailedRef.current) {
+                saveFailedRef.current = false;
+                showAlert('Task saved.', 'success');
+            }
+            void loadTasks(false);
+            if (currentPath === '/tasks/new' && window.location.pathname === '/tasks/new') {
+                navigate(`/tasks/${saved.id}`, { replace: true });
+            }
+        };
+        const queued = saveQueueRef.current.then(write, write);
+        saveQueueRef.current = queued.catch(() => {});
+        try { await queued; }
+        catch (error) {
+            if (createVersion) throw error;
+            if (requestId === latestSaveRequestRef.current) {
+                saveFailedRef.current = true;
+                showAlert('Could not save Task. Your changes remain in the editor; try again.', 'error');
+            }
         }
-
-        // Autosaves can overlap. Never let an older response replace newer editor state.
-        if (requestId !== latestSaveRequestRef.current) return;
-
-        currentTaskRef.current = saved;
-        setCurrentTask(saved);
-        markTaskAsSaved(saved);
-        setTasks((previous) => [saved, ...previous.filter((task) => task.id !== saved.id)]);
-        void loadTasks(false);
-        if (currentPath === '/tasks/new') {
-            navigate(`/tasks/${saved.id}`, { replace: true });
-        }
-    }, [navigate, loadTasks]);
+        finally { pendingWritesRef.current--; }
+    }, [navigate, loadTasks, setCurrentTask, showAlert]);
 
     const exportTasks = useCallback((taskIds?: string[]) => {
         let tasksToExport = tasks;
@@ -284,7 +323,10 @@ export function useTasks(
                     return;
                 }
                 const remoteTask = payload?.task;
-                if (!remoteTask || remoteTask.id !== taskId) return;
+                // The server broadcasts each save, including intermediate
+                // snapshots. Never overwrite the live draft while its writes
+                // are still queued or awaiting an acknowledgement.
+                if (!remoteTask || remoteTask.id !== taskId || pendingWritesRef.current > 0) return;
                 const normalized = ensureActionIds(remoteTask);
                 currentTaskRef.current = normalized;
                 setCurrentTask(normalized);

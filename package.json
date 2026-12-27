@@ -113,6 +113,7 @@
     "@types/react-window": "^2.0.0",
     "@vitejs/plugin-react": "^6.0.0",
     "autoprefixer": "^10.4.23",
+    "axe-core": "4.14.1",
     "cross-env": "^10.1.0",
     "postcss": "^8.5.6",
     "tailwindcss": "^4.0.0",
