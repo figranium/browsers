@@ -362,11 +362,13 @@ const tests = [
                 for(const mode of ['Light','Dark']){
                     const automatic=new Set(),manual=new Set();
                     for(const accent of ['Pink','Coral','Lilac','Blue','Mint']){
-                        await page.goto(frontendServerUrl+'/settings/appearance',{waitUntil:'commit'});
+                        const settingsResponse=await page.goto(frontendServerUrl+'/settings/appearance',{waitUntil:'domcontentloaded'});
+                        assert.ok(settingsResponse?.ok(),mode+' '+accent+' appearance navigation HTTP '+settingsResponse?.status());
                         await page.getByRole('button',{name:mode,exact:true}).click();
                         await page.getByRole('button',{name:accent,exact:true}).click();
                         await page.waitForFunction(a=>document.documentElement.dataset.accent===a,accent.toLowerCase());
-                        await page.goto(frontendServerUrl+'/tasks/'+taskId,{waitUntil:'commit'});
+                        const editorResponse=await page.goto(frontendServerUrl+'/tasks/'+taskId,{waitUntil:'domcontentloaded'});
+                        assert.ok(editorResponse?.ok(),mode+' '+accent+' editor navigation HTTP '+editorResponse?.status());
                         const themed=page.locator('[data-sticky-note-id="theme-note"] [data-sticky-note-surface]');
                         const fixed=page.locator('[data-sticky-note-id="fixed-note"] [data-sticky-note-surface]');
                         await themed.waitFor();

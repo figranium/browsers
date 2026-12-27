@@ -23,6 +23,18 @@ const dataRateLimiter = rateLimit({
     validate: { xForwardedForHeader: false, trustProxy: false }
 });
 
+// Public SPA navigation keeps its own budget. A burst of browser reloads
+// must not exhaust the stricter authenticated data-operation quota (or vice
+// versa). Both limits still use the configured per-minute maximum.
+const navigationRateLimiter = rateLimit({
+    windowMs: 60 * 1000,
+    max: DATA_RATE_LIMIT_MAX,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'TOO_MANY_REQUESTS' },
+    validate: { xForwardedForHeader: false, trustProxy: false }
+});
+
 // Cap requests before body parsing/session I/O, including otherwise cheap
 // health/read endpoints. Existing stricter per-operation limits still apply.
 const apiBoundaryLimiter = rateLimit({
@@ -183,6 +195,7 @@ const requireScopedPermission = (permission, options = {}) => (req, res, next) =
 module.exports = {
     authRateLimiter,
     dataRateLimiter,
+    navigationRateLimiter,
     apiBoundaryLimiter,
     csrfProtection,
     requireIpAllowlist,

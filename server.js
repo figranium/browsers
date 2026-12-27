@@ -50,6 +50,7 @@ const { isValidWebSocketOrigin, fetchWithRedirectValidation } = require('./url-u
 const {
     authRateLimiter,
     dataRateLimiter,
+    navigationRateLimiter,
     apiBoundaryLimiter,
     csrfProtection,
     requireIpAllowlist,
@@ -694,7 +695,7 @@ app.use('/api', (_req, res) => res.status(404).json({ error: 'API_NOT_FOUND' }))
 // One terminal fallback owns every client-side navigation. Adding a React
 // route never requires a matching Express route: extensionless GET requests
 // receive the app shell after all APIs, browser endpoints, and static assets.
-app.use(dataRateLimiter, (req, res, next) => {
+app.use((req, res, next) => {
     if (req.method !== 'GET' || req.path.startsWith('/api/') || req.path.startsWith('/captures/') || req.path.startsWith('/screenshots/') || req.path.startsWith('/novnc/') || path.extname(req.path)) {
         return next();
     }
@@ -704,7 +705,7 @@ app.use(dataRateLimiter, (req, res, next) => {
     // shell without relying on content negotiation.
     // The shell has no private data. The client checks /api/auth/me, preserving
     // the requested route while Safari restores its session after a reload.
-    return res.sendFile(path.join(DIST_DIR, 'index.html'));
+    return navigationRateLimiter(req, res, () => res.sendFile(path.join(DIST_DIR, 'index.html')));
 });
 
 // API consumers must receive structured errors even when storage middleware fails.
