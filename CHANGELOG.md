@@ -2,6 +2,8 @@
 
 ## Unreleased (1.0)
 
+- Restore full named browser storage snapshots, including localStorage and IndexedDB, in isolated agent runs. Never merge a deprecated legacy session snapshot into a named state; fresh runs restore and update neither. Legacy session IDs still work with existing default-state Tasks.
+
 - Mounted API routes return structured JSON 401/403 responses to unauthorized SDK and HTTP clients instead of redirecting to the login page.
 
 - Default sticky notes now follow the selected Bubblgum accent in light and dark mode; explicitly chosen colors remain independent. Refined note backgrounds, focus rings and sizing.

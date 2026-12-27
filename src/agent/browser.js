@@ -116,6 +116,12 @@ async function createBrowserContext(launchOptions, options = {}) {
         }
     }
 
+    // A named state is a complete Playwright snapshot, not only cookies.
+    // Select exactly one source; legacy session IDs never merge into a Vault state.
+    if (isolatedCookies && !sessionId && cookieState) {
+        contextOptions.storageState = cookieState;
+    }
+
     if (launchOptions.proxy) {
         const cleanProxy = { server: launchOptions.proxy.server };
         if (launchOptions.proxy.username) cleanProxy.username = launchOptions.proxy.username;
@@ -144,23 +150,11 @@ async function createBrowserContext(launchOptions, options = {}) {
         });
     }
 
-    if (contextOptions.storageState && typeof contextOptions.storageState === 'string') {
-        try {
-            const raw = await fs.promises.readFile(contextOptions.storageState, 'utf8');
-            const state = JSON.parse(raw);
-            if (Array.isArray(state.cookies) && state.cookies.length > 0) {
-                await context.addCookies(state.cookies);
-            }
-        } catch { }
-    }
-
-    // Highlight-tool handoffs use a short-lived (stateless) context. Restore
-    // cookies captured from the previous interactive headful session for both
-    // context types so logging in normally carries into that handoff.
-    if (cookieState?.cookies?.length) {
-        await context.addCookies(cookieState.cookies);
-    } else if (!isolatedCookies) {
-        await injectHeadfulCookies(context);
+    // Isolated contexts restore full snapshots atomically at creation. Only
+    // the non-isolated legacy profile needs the old cookie-only handoff.
+    if (!isolatedCookies && !sessionId) {
+        if (cookieState?.cookies?.length) await context.addCookies(cookieState.cookies);
+        else if (!cookieState) await injectHeadfulCookies(context);
     }
 
     await setupNavigationProtection(context);

@@ -1,6 +1,9 @@
 const assert = require('assert');
 const fs = require('fs');
 const path = require('path');
+const { createServer } = require('node:http');
+const { randomUUID } = require('node:crypto');
+const { createCookieState, getCookieState, updateCookieState, deleteCookieState, DEFAULT_COOKIE_STATE_ID } = require('../../../src/server/cookie-states');
 const { runFigranite } = require('../../../src/agent/figranite/index');
 const { requestStop } = require('../../../src/agent/execution-control');
 const { startTortureServer } = require('../torture-server');
@@ -94,6 +97,68 @@ const tests = [
                 assert.ok(dashRes.html.includes('Protected Auth Dashboard'));
             } finally {
                 fs.rmSync(sessionPath, { force: true });
+            }
+        }
+    },
+    {
+        id: 'ENGINE-STATE-ISOLATION',
+        name: 'Engine Runtime - Named storage snapshots and legacy sessions never mix',
+        subsystem: 'engine-runtime',
+        setup: 'Local synthetic page, independent named and legacy identities',
+        steps: 'Restore cookie and localStorage from named Vault, default+legacy and fresh runs; verify write-back isolation.',
+        expected: 'Every run reads only its selected state; unrelated snapshots remain unchanged.',
+        severity: 'CRITICAL',
+        blocksV1: true,
+        run: async () => {
+            const server = createServer((_req, res) => {
+                res.writeHead(200, { 'Content-Type': 'text/html' });
+                res.end('<!doctype html><title>State fixture</title><div id="state"></div><script>document.getElementById("state").textContent=JSON.stringify({cookie:document.cookie,storage:localStorage.getItem("identity")});localStorage.setItem("updated","yes")</script>');
+            });
+            await new Promise((resolve, reject) => server.once('error', reject).listen(0, '127.0.0.1', resolve));
+            const origin = `http://127.0.0.1:${server.address().port}`;
+            const sessionId = `qual_state_${randomUUID()}`;
+            const sessionPath = path.join(__dirname, '../../../data/sessions', `${sessionId}.json`);
+            const snapshot = identity => ({
+                cookies: [{ name: 'identity', value: identity, domain: '127.0.0.1', path: '/', expires: -1, httpOnly: false, secure: false, sameSite: 'Lax' }],
+                origins: [{ origin, localStorage: [{ name: 'identity', value: identity }] }]
+            });
+            let named, defaultBefore;
+            const observe = async options => {
+                const result = await runFigranite({ url: origin, mode: 'agent', actions: [], disableRecording: true, ...options }, { headless: true });
+                assert.equal(result.outcome, 'success');
+                const raw = result.html.match(/<div id="state">(.+?)<\/div>/s)?.[1];
+                assert.ok(raw, 'Browser must expose its observed storage identity');
+                return JSON.parse(raw.trim());
+            };
+            try {
+                await fs.promises.mkdir(path.dirname(sessionPath), { recursive: true });
+                const legacyBefore = JSON.stringify(snapshot('legacy'));
+                await fs.promises.writeFile(sessionPath, legacyBefore, { flag: 'wx' });
+                defaultBefore = (await getCookieState(DEFAULT_COOKIE_STATE_ID)).state;
+                await updateCookieState(DEFAULT_COOKIE_STATE_ID, snapshot('default'));
+                named = await createCookieState('Qualification named state', snapshot('named'));
+                assert.deepEqual(await observe({ cookieStateId: named.id }), { cookie: 'identity=named', storage: 'named' });
+                assert.deepEqual(await observe({ cookieStateId: named.id, sessionId }), { cookie: 'identity=named', storage: 'named' });
+                assert.equal(await fs.promises.readFile(sessionPath, 'utf8'), legacyBefore, 'Named run must not overwrite legacy snapshot');
+                const namedAfter = (await getCookieState(named.id)).state;
+                assert.equal(namedAfter.origins[0].localStorage.find(x => x.name === 'identity').value, 'named');
+                assert.equal(namedAfter.origins[0].localStorage.find(x => x.name === 'updated').value, 'yes');
+                assert.deepEqual(await observe({ cookieStateId: DEFAULT_COOKIE_STATE_ID, sessionId }), { cookie: 'identity=legacy', storage: 'legacy' });
+                const legacyAfter = JSON.parse(await fs.promises.readFile(sessionPath, 'utf8'));
+                assert.equal(legacyAfter.origins[0].localStorage.find(x => x.name === 'identity').value, 'legacy');
+                assert.equal(legacyAfter.origins[0].localStorage.find(x => x.name === 'updated').value, 'yes');
+                assert.deepEqual((await getCookieState(named.id)).state, namedAfter);
+                assert.deepEqual((await getCookieState(DEFAULT_COOKIE_STATE_ID)).state, snapshot('default'), 'Legacy run must not overwrite Default');
+                const legacyBytes = await fs.promises.readFile(sessionPath, 'utf8');
+                assert.deepEqual(await observe({ cookieStateId: null, sessionId }), { cookie: '', storage: null });
+                assert.equal(await fs.promises.readFile(sessionPath, 'utf8'), legacyBytes, 'Fresh run must preserve legacy snapshot');
+                assert.deepEqual((await getCookieState(named.id)).state, namedAfter, 'Fresh run must preserve named snapshot');
+                assert.deepEqual((await getCookieState(DEFAULT_COOKIE_STATE_ID)).state, snapshot('default'), 'Fresh run must preserve Default');
+            } finally {
+                if (named) await deleteCookieState(named.id);
+                if (defaultBefore) await updateCookieState(DEFAULT_COOKIE_STATE_ID, defaultBefore);
+                await fs.promises.unlink(sessionPath).catch(() => {});
+                await new Promise(resolve => server.close(resolve));
             }
         }
     },

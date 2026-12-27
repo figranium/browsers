@@ -8,7 +8,7 @@ const { cleanHtml } = require('../dom-utils');
 const { launchBrowser, createBrowserContext } = require('../browser');
 const cabinets = require('../../server/cabinets');
 const { saveSharedBrowserState } = require('../../../browser-storage-state');
-const { resolveCookieStateId, getCookieState, updateCookieState } = require('../../server/cookie-states');
+const { DEFAULT_COOKIE_STATE_ID, resolveCookieStateId, getCookieState, updateCookieState } = require('../../server/cookie-states');
 
 // New Modules
 const { buildBlockMap, randomBetween, getForeachItems } = require('./helpers');
@@ -89,7 +89,15 @@ async function runFigranite(data, options = {}) {
     const disableRecordingRaw = data.disableRecording;
     const disableRecording = parseBooleanFlag(disableRecordingRaw);
     const requestedCookieStateId = resolveCookieStateId(data);
-    const attachedCookieState = requestedCookieStateId ? await getCookieState(String(requestedCookieStateId)) : null;
+    // A selected non-default Vault state wins over the deprecated sessionId.
+    // Default is also inserted automatically for old saved Tasks, so preserve
+    // legacy-session behavior there. Fresh (null) disables both state sources.
+    const legacySessionId = requestedCookieStateId === DEFAULT_COOKIE_STATE_ID && sessionId
+        ? String(sessionId).replace(/[^a-zA-Z0-9_-]/g, '')
+        : '';
+    const attachedCookieState = requestedCookieStateId && !legacySessionId
+        ? await getCookieState(String(requestedCookieStateId))
+        : null;
     const isTestMode = options.testMode === true;
     const testRunStartedAt = Date.now();
     const testTargetActionId = options.stopAfterActionId ? String(options.stopAfterActionId) : null;
@@ -154,7 +162,7 @@ async function runFigranite(data, options = {}) {
     let stopPageTranslation = () => {};
 
     const syncBrowserState = async () => {
-        if (isTestMode || !context || requestedCookieStateId === null) return;
+        if (isTestMode || !context || requestedCookieStateId === null || legacySessionId) return;
         if (attachedCookieState) {
             await updateCookieState(attachedCookieState.id, await context.storageState({ indexedDB: true }));
             return;
@@ -202,7 +210,7 @@ async function runFigranite(data, options = {}) {
             disableRecording,
             recordingsDir,
             includeShadowDom,
-            sessionId: requestedCookieStateId === null ? undefined : sessionId,
+            sessionId: legacySessionId || undefined,
             cookieState: attachedCookieState?.state,
             isolatedCookies: true,
             captchaInterceptionMode: hasCaptchaSolver ? 'solve' : (hasCaptchaWait ? 'observe' : null)
@@ -727,18 +735,15 @@ async function runFigranite(data, options = {}) {
         const rawExtraction = extraction.result !== undefined ? extraction.result : (extraction.logs.length ? extraction.logs.join('\n') : undefined);
         const formattedExtraction = extractionFormat === 'csv' ? toCsvString(rawExtraction) : rawExtraction;
 
-        if (!isTestMode && requestedCookieStateId !== null && sessionId) {
-            const cleanSessionId = String(sessionId).replace(/[^a-zA-Z0-9_-]/g, '');
-            if (cleanSessionId) {
-                const sessionPath = path.join(__dirname, '../../../data/sessions', `${cleanSessionId}.json`);
-                try {
-                    await fs.promises.mkdir(path.dirname(sessionPath), { recursive: true });
-                    await context.storageState({ path: sessionPath });
-                    logs.push(`Saved persistent session state to ${cleanSessionId}.json`);
-                } catch (e) {
-                    console.error('Failed to save session path:', e.message);
-                    logs.push(`Failed to save session state: ${e.message}`);
-                }
+        if (!isTestMode && legacySessionId) {
+            const sessionPath = path.join(__dirname, '../../../data/sessions', `${legacySessionId}.json`);
+            try {
+                await fs.promises.mkdir(path.dirname(sessionPath), { recursive: true });
+                await context.storageState({ path: sessionPath, indexedDB: true });
+                logs.push(`Saved persistent session state to ${legacySessionId}.json`);
+            } catch (e) {
+                console.error('Failed to save session path:', e.message);
+                logs.push(`Failed to save session state: ${e.message}`);
             }
         }
 
