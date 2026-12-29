@@ -36,7 +36,7 @@ Figranium Browsers reaches its first stable major release. Browsers is moving in
 ### SDK and integration migration
 
 - Upgrade JavaScript to `@figranium/sdk@0.7.1`, Python to `figranium-sdk==0.3.1`, Swift to v0.4.1, Kotlin to 0.3.1, and MCP to 2.0.0 for the canonical saved-task API.
-- The n8n 0.8.0 update is prepared but its npm publication is pending. Existing published n8n versions using the retired saved-task route may fail with HTTP 410. Use the canonical API directly until the updated node is publicly available; source is available at [n8n v0.8.0](https://github.com/figranium/n8n-nodes-figranium/tree/v0.8.0). Upgrade the node when publication completes.
+- n8n 0.7.6 has been verified against Browsers 1.0: both saved-task execution paths use the canonical API and succeeded in a local integration test. Older nodes using the retired route will receive HTTP 410. Schedule operations require a dashboard session; use the n8n Schedule Trigger with saved-task execution or configure schedules in Browsers. The 0.8.0 npm update is pending; its [source is available](https://github.com/figranium/n8n-nodes-figranium/tree/v0.8.0). Upgrade when publication completes.
 - Dify's updated source and package validation are complete; marketplace publication is separate. Activepieces' update is held pending an upstream transport issue. Make and Zapier native runtime compatibility has not been verified.
 - Use the [REST API documentation](https://figranium.dev/docs/rest-api) to migrate callers. Session-only operations require dashboard-session authentication; do not use API keys for those operations.
 

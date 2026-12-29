@@ -1,0 +1,38 @@
+name: Clarify n8n compatibility in stable release notes
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/clarify-v1-n8n-once.yml']
+permissions:
+  contents: write
+jobs:
+  clarify:
+    if: github.repository == 'figranium/browsers'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Correct only the n8n release-note bullet
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = figranium/browsers
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(TZ=Africa/Cairo date +%F)" = 2026-12-29
+          gh api repos/figranium/browsers/releases/502469555 > /tmp/release.json
+          python3 - <<'PY'
+          import json
+          r=json.load(open('/tmp/release.json'))
+          assert r['tag_name']=='v1.0.0' and r['target_commitish']=='750ae2545dd52ae8a22d6a2342195408f7a4cd43'
+          assert not r['draft'] and not r['prerelease'] and r['name']=='1.0.0'
+          old="- The n8n 0.8.0 update is prepared but its npm publication is pending. Existing published n8n versions using the retired saved-task route may fail with HTTP 410. Use the canonical API directly until the updated node is publicly available; source is available at [n8n v0.8.0](https://github.com/figranium/n8n-nodes-figranium/tree/v0.8.0). Upgrade the node when publication completes."
+          new="- n8n 0.7.6 has been verified against Browsers 1.0: both saved-task execution paths use the canonical API and succeeded in a local integration test. Older nodes using the retired route will receive HTTP 410. Schedule operations require a dashboard session; use the n8n Schedule Trigger with saved-task execution or configure schedules in Browsers. The 0.8.0 npm update is pending; its [source is available](https://github.com/figranium/n8n-nodes-figranium/tree/v0.8.0). Upgrade when publication completes."
+          if old not in r['body']:
+              assert new in r['body']
+              raise SystemExit(0)
+          assert r['body'].count(old)==1
+          json.dump({'body':r['body'].replace(old,new,1)},open('/tmp/patch.json','w'))
+          PY
+          if [[ -f /tmp/patch.json ]]; then
+            gh api --method PATCH repos/figranium/browsers/releases/502469555 --input /tmp/patch.json > /tmp/updated.json
+            jq -e --slurpfile patch /tmp/patch.json '.name=="1.0.0" and .body==$patch[0].body' /tmp/updated.json
+          fi
