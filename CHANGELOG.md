@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased (1.0)
+## [1.0.0] - 2026-12-29
+
+Figranium Browsers reaches its first stable major release. Browsers is moving into maintenance mode as Figranium focuses on newer products. Back up your workspace before upgrading.
+
+### Interface
+- Adopted Bubblgum Sans, design tokens, motion, native form controls, segmented selection, dialogs, loading indicators and QR rendering in the original Browsers workspace. Refined the sidebar, task canvas, execution entry, header tools, results drawer, appearance settings and action catalog, with responsive layouts and accessible keyboard controls.
+- Added keyboard navigation to Task creation, separated On Execution configuration from Task Settings, and exposed errors with an explicit Retry action when Tasks fail to load. Keep the editor mounted across its initial autosave route transition and prevent global canvas shortcuts from interfering with modal controls. Fit the entry node on narrow viewports, retain camera position on resize, anchor zoom at the viewport center and allow touch panning.
+- Refined the logo, banner and screenshots, restored the original workspace layout after the redesign, and updated repository references to `figranium/browsers`.
+
+### Reliability, packaging and security
+- Package the complete server and agent runtime, include the operator recovery script and expose the agent module as the Node package entry point. `--help`/`-h` are supported; the standalone agent command now calls the actual agent entry point. Validate imports from the packed archive, not just source. Standalone agent/scrape commands now exit nonzero for unsuccessful Task outcomes; successful commands preserve the existing JSON output. `HOST` now controls the server bind address; an invalid or occupied explicit `PORT` fails rather than silently switching ports.
+- Preserve malformed and partially migrated legacy state, archive the original bytes only when every destination profile has migrated successfully, and include these recovery copies in workspace reset.
+- Added a configurable API-wide request rate ceiling before request parsing, retained tighter operation limits, used unbiased secure recovery-code sampling and keyed in-memory credential deduplication. Authenticate internal child-task execution with a process-local capability limited to the requested Task; reject unauthenticated loopback headers. Updated security-sensitive dependencies and replaced Cheerio with the existing JSDOM dependency for standard CSS-based scraping, eliminating vulnerable legacy selector dependencies. Parse in an isolated worker with an 8 MiB response limit and a timeout. Revalidate redirects, reject private DNS results at connection time, and strip cross-origin credential headers. Ensure the final container Node runtime is at least 26.15.1.
+- Removed generated analysis output and local logs from version control, clarified configuration and CLI documentation, and added package completeness and migration regression tests. Preserved Cabinet qualification coverage and added assertions for the six accessible task tools.
+
+### Final release changes and breaking API migrations
 
 - Isolate client-side navigation throttling from protected data-operation throttling so reloads cannot consume the authenticated API budget. Both retain their configured limits.
 
@@ -17,6 +32,17 @@
 - Removed the unused pre-scoped API-key settings UI. The retired single-key settings endpoint returns HTTP 410; use `/api/api-keys` to create named, scoped keys and keep existing keys until their integrations have migrated.
 - Retired global cookie read/delete/clear endpoints (including `/api/data` aliases) with HTTP 410. Read `GET /api/cookie-states/cookies_default` or update the chosen named state using `PATCH /api/cookie-states/:id` with a valid `state` object. Legacy files and existing state migration are preserved; the old endpoints no longer mutate storage. Malformed state inputs return 400 without writing. Serialize state reads and writes, replace files atomically, preserve corrupt originals and prevent old shared sessions from being restored after a reset or explicit import.
 - Improved keyboard navigation, modal focus, note editing/positioning, action movement, contrast, labels, and narrow-screen editor controls. Prevented loading-indicator animation callbacks after unmount.
+
+### SDK and integration migration
+
+- Upgrade JavaScript to `@figranium/sdk@0.7.1`, Python to `figranium-sdk==0.3.1`, Swift to v0.4.1, Kotlin to 0.3.1, and MCP to 2.0.0 for the canonical saved-task API.
+- The n8n 0.8.0 update is prepared but its npm publication is pending. Existing published n8n versions using the retired saved-task route may fail with HTTP 410. Use the canonical API directly until the updated node is publicly available; source is available at [n8n v0.8.0](https://github.com/figranium/n8n-nodes-figranium/tree/v0.8.0). Upgrade the node when publication completes.
+- Dify's updated source and package validation are complete; marketplace publication is separate. Activepieces' update is held pending an upstream transport issue. Make and Zapier native runtime compatibility has not been verified.
+- Use the [REST API documentation](https://figranium.dev/docs/rest-api) to migrate callers. Session-only operations require dashboard-session authentication; do not use API keys for those operations.
+
+### Release qualification
+
+- Stable publication requires the full browser qualification suite and native AMD64 and ARM64 image smoke tests, with the tested image digests used for the stable manifest.
 
 ## [1.0.0-rc.1] - 2026-12-24
 

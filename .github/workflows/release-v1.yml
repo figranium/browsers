@@ -47,7 +47,10 @@ jobs:
           curl -fsS --retry 3 https://api.github.com/repos/figranium/figranium-swift/git/ref/tags/v0.4.1 >/dev/null
           curl -fsS --retry 3 https://repo.maven.apache.org/maven2/dev/figranium/figranium/0.3.1/figranium-0.3.1.pom >/dev/null
           curl -fsS --retry 3 https://repo.maven.apache.org/maven2/dev/figranium/figranium-appfunctions/0.3.1/figranium-appfunctions-0.3.1.pom >/dev/null
-          curl -fsS --retry 3 https://registry.npmjs.org/n8n-nodes-figranium/0.8.0 >/dev/null
+          # The owner approved shipping core before the independent n8n npm release.
+          if ! curl -fsS --retry 3 https://registry.npmjs.org/n8n-nodes-figranium/0.8.0 >/dev/null; then
+            echo "::warning::n8n 0.8.0 npm publication is pending; existing n8n saved-task callers need migration. See release notes."
+          fi
           curl -fsS --retry 3 https://registry.npmjs.org/figranium-mcp/2.0.0 >/dev/null
 
   qualify:
