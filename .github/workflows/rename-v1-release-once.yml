@@ -1,0 +1,27 @@
+name: Rename 1.0.0 release
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/rename-v1-release-once.yml']
+permissions:
+  contents: write
+jobs:
+  rename:
+    if: github.repository == 'figranium/browsers'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Rename only the authorized release title
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REPOSITORY" = figranium/browsers
+          test "$GITHUB_REF" = refs/heads/main
+          test "$(TZ=Africa/Cairo date +%F)" = 2026-12-29
+          release=$(gh api repos/figranium/browsers/releases/502469555)
+          echo "$release" | jq -e '.tag_name=="v1.0.0" and .target_commitish=="750ae2545dd52ae8a22d6a2342195408f7a4cd43" and .draft==false and .prerelease==false'
+          old=$(echo "$release" | jq -r .name)
+          if [[ "$old" == "1.0.0" ]]; then exit 0; fi
+          test "$old" = "Figranium Browsers 1.0.0"
+          gh api --method PATCH repos/figranium/browsers/releases/502469555 -f name=1.0.0 --jq '.name'
+          test "$(gh api repos/figranium/browsers/releases/502469555 --jq .name)" = 1.0.0
